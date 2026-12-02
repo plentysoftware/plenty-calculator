@@ -125,14 +125,22 @@ class MainActivity : CalcBaseActivity() {
             orientation = if (landscape) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             setBackgroundColor(page)
         }
+        val pad = dp(if (landscape) 12 else 16)
+        // Start with a safe guess (status bar + nav bar) so nothing sits under the bars,
+        // then swap in the real insets once the window hands them over.
+        fun bar(name: String): Int {
+            val id = resources.getIdentifier(name, "dimen", "android")
+            return if (id > 0) resources.getDimensionPixelSize(id) else dp(24)
+        }
+        root.setPadding(pad, bar("status_bar_height") + dp(8), pad, bar("navigation_bar_height") + pad)
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            val pad = dp(if (landscape) 12 else 16)
             v.setPadding(b.left + pad, b.top + dp(8), b.right + pad, b.bottom + pad)
             insets
         }
         if (landscape) buildLandscape(root) else buildPortrait(root)
         setContentView(root)
+        ViewCompat.requestApplyInsets(root)
         refresh()
     }
 
