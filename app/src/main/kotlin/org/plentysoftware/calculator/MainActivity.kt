@@ -73,6 +73,11 @@ class MainActivity : CalcBaseActivity() {
         answer = savedInstanceState?.getDouble("answer") ?: prefs.ans
         shownAnswer = savedInstanceState?.getBoolean("shown") ?: false
         doneSum = savedInstanceState?.getString("sum") ?: ""
+        // turned on its side mid-sum: "Can't divide by 0" and the 2nd keys stay as they were
+        problem = savedInstanceState?.getString("problem")
+        second = savedInstanceState?.getBoolean("second") ?: false
+        // a sum saved by an older version, or left far too long, is cut back rather than slowing every key
+        while (keys.size > Calc.MAX_KEYS) keys.removeAt(keys.size - 1)
         build()
         org.plentysoftware.welcome.PlentyWelcome.maybeShow(this)
     }
@@ -83,6 +88,8 @@ class MainActivity : CalcBaseActivity() {
         outState.putDouble("answer", answer)
         outState.putBoolean("shown", shownAnswer)
         outState.putString("sum", doneSum)
+        outState.putString("problem", problem)
+        outState.putBoolean("second", second)
     }
 
     override fun onResume() {
@@ -139,6 +146,7 @@ class MainActivity : CalcBaseActivity() {
             insets
         }
         if (landscape) buildLandscape(root) else buildPortrait(root)
+        relabel()
         setContentView(root)
         ViewCompat.requestApplyInsets(root)
         refresh()
@@ -250,9 +258,10 @@ class MainActivity : CalcBaseActivity() {
         }
         box.addView(resultLine, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(if (landscape) 56 else 76)).apply { topMargin = dp(6) })
         TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(resultLine, 20, if (landscape) 44 else 64, 2, TypedValue.COMPLEX_UNIT_SP)
-        // hold to copy the answer
-        box.setOnLongClickListener {
-            copy(if (shownAnswer || problem == null) currentNumberText() else "")
+        // hold for Copy (the answer) and Paste (a number or a sum copied from anywhere)
+        box.setOnLongClickListener { v ->
+            tap(v)
+            copyOrPaste(v)
             true
         }
         box.contentDescription = getString(R.string.calc_display)
@@ -439,22 +448,24 @@ class MainActivity : CalcBaseActivity() {
         shownAnswer = false
     }
 
+    /** Room for [n] more keys (a sum stops at [Calc.MAX_KEYS]). */
+    private fun room(n: Int = 1) = keys.size + n <= Calc.MAX_KEYS
+
     private fun add(k: String) {
         startFresh(fromAnswer = k == Calc.CLOSE)
-        if (keys.size >= 300) return
-        keys.add(k)
+        if (room()) keys.add(k)
     }
 
     private fun digit(d: String) {
         startFresh(false)
         // 0 then 5 is 5, not 05
         if (currentNumber() == "0" && keys.lastOrNull() == "0") keys.removeAt(keys.size - 1)
-        if (keys.size < 300) keys.add(d)
+        if (room()) keys.add(d)
     }
 
     private fun point() {
         startFresh(false)
-        if (currentNumber().contains('.') || currentNumber().contains('E')) return
+        if (currentNumber().contains('.') || currentNumber().contains('E') || !room(2)) return
         if (currentNumber().isEmpty()) keys.add("0")
         keys.add(".")
     }
@@ -462,7 +473,7 @@ class MainActivity : CalcBaseActivity() {
     private fun exponent() {
         startFresh(true)
         val n = currentNumber()
-        if (n.isEmpty() || n.contains('E')) return
+        if (n.isEmpty() || n.contains('E') || !room()) return
         keys.add(Calc.EXP)
     }
 
@@ -480,6 +491,7 @@ class MainActivity : CalcBaseActivity() {
 
     private fun operator(op: String) {
         startFresh(true)
+        if (!room(2)) return
         val last = keys.lastOrNull()
         when {
             last == null -> {
@@ -503,23 +515,23 @@ class MainActivity : CalcBaseActivity() {
     private fun postfix(p: String) {
         startFresh(true)
         val last = keys.lastOrNull() ?: return
-        if (last in Calc.OPERATORS || last.endsWith("(") || last == Calc.EXP) return
+        if (last in Calc.OPERATORS || last.endsWith("(") || last == Calc.EXP || !room()) return
         keys.add(p)
     }
 
     private fun function(f: String) {
         startFresh(false)
-        keys.add(f)
+        if (room()) keys.add(f)
     }
 
     private fun tenTo() {
         startFresh(false)
-        keys.addAll(listOf("1", "0", Calc.POW, Calc.OPEN))
+        if (room(4)) keys.addAll(listOf("1", "0", Calc.POW, Calc.OPEN))
     }
 
     private fun constant(c: String) {
         startFresh(false)
-        keys.add(c)
+        if (room()) keys.add(c)
     }
 
     private fun bracket() {
@@ -528,7 +540,7 @@ class MainActivity : CalcBaseActivity() {
         val close = keys.count { it == Calc.CLOSE }
         val last = keys.lastOrNull()
         val endsValue = last != null && last !in Calc.OPERATORS && !last.endsWith("(") && last != Calc.EXP
-        keys.add(if (open > close && endsValue) Calc.CLOSE else Calc.OPEN)
+        if (room()) keys.add(if (open > close && endsValue) Calc.CLOSE else Calc.OPEN)
     }
 
     private fun backspace() {
@@ -624,9 +636,59 @@ class MainActivity : CalcBaseActivity() {
         exprLine.contentDescription = exprLine.text.toString().replace("−", getString(R.string.calc_minus)).replace("×", getString(R.string.calc_times)).replace("÷", getString(R.string.calc_divide))
     }
 
+    /** Hold the display: Copy the answer, or Paste a number or sum copied from anywhere. */
+    private fun copyOrPaste(anchor: View) {
+        val answerText = if (shownAnswer || problem == null) currentNumberText() else ""
+        val menu = android.widget.PopupMenu(this, anchor, Gravity.END)
+        menu.menu.add(0, 1, 0, getString(R.string.calc_copy)).isEnabled = answerText.isNotEmpty()
+        menu.menu.add(0, 2, 1, getString(R.string.calc_paste)).isEnabled = clipboard()?.hasPrimaryClip() == true
+        menu.setOnMenuItemClickListener {
+            if (it.itemId == 1) copy(answerText) else paste()
+            true
+        }
+        menu.show()
+    }
+
+    private fun clipboard() = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+
+    /**
+     * Pastes what's copied: on its own it starts a new sum, after an operator or a bracket it goes on the end (so
+     * "100 × " then Paste works out 100 times the pasted number). Anything that isn't a sum is turned away.
+     */
+    private fun paste() {
+        val text = try {
+            clipboard()?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)
+        } catch (_: Exception) {
+            null
+        }
+        when (val r = Calc.fromText(text)) {
+            is Calc.Pasted.TooLong -> toast(R.string.calc_paste_too_long)
+            is Calc.Pasted.NotASum -> toast(R.string.calc_paste_not_a_sum)
+            is Calc.Pasted.Keys -> {
+                val last = keys.lastOrNull()
+                val carryOn = !shownAnswer && last != null && (last in Calc.OPERATORS || last.endsWith("(") || last == Calc.OPEN)
+                if (!carryOn) {
+                    keys.clear()
+                    shownAnswer = false
+                }
+                if (!room(r.keys.size)) {
+                    toast(R.string.calc_paste_too_long)
+                    return
+                }
+                keys.addAll(r.keys)
+                problem = null
+                refresh()
+            }
+        }
+    }
+
     private fun copy(s: String) {
         if (s.isEmpty()) return
-        (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name), s))
+        try {
+            clipboard()?.setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name), s))
+        } catch (_: Exception) {
+            return
+        }
         toast(getString(R.string.calc_copied, s))
     }
 
@@ -703,7 +765,8 @@ class MainActivity : CalcBaseActivity() {
             keys.clear()
             shownAnswer = false
         }
-        keys.addAll(Calc.keysFor(v))
+        val add = Calc.keysFor(v)
+        if (room(add.size)) keys.addAll(add)
         problem = null
         refresh()
     }

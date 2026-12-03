@@ -50,6 +50,12 @@ object Calc {
 
     val OPERATORS = setOf(ADD, SUB, MUL, DIV, POW)
 
+    /** The most keys a sum can have (typed or pasted): plenty for any real sum, and the screen stays quick. */
+    const val MAX_KEYS = 300
+
+    /** Significant digits an answer keeps: a double holds 15 exactly, the 16th and 17th are floating point noise. */
+    private const val DIGITS = 15
+
     class Problem(val why: Why) : Exception(why.name)
     enum class Why { DIVIDE_BY_ZERO, NOT_A_NUMBER, TOO_BIG, INCOMPLETE }
 
@@ -66,14 +72,30 @@ object Calc {
             if (tokens.drop(p.pos).any { it != Tok.Sym(CLOSE) }) throw Problem(Why.INCOMPLETE)
         }
         if (v.isNaN()) throw Problem(Why.NOT_A_NUMBER)
-        if (v.isInfinite()) throw Problem(Why.TOO_BIG)
-        return tidy(v)
+        // rounding can carry the biggest number a double holds over the top, so check after it
+        val r = tidy(v)
+        if (r.isInfinite()) throw Problem(Why.TOO_BIG)
+        return r
     }
 
-    /** Rounds away floating point noise (0.1 + 0.2 is 0.3, sin 30° is 0.5). */
+    /** Rounds away floating point noise (0.1 + 0.2 is 0.3, sin 30° is 0.5), keeping 15 digits (123,456,789,012,345). */
     fun tidy(v: Double): Double {
         if (v == 0.0 || v.isNaN() || v.isInfinite()) return if (v == 0.0) 0.0 else v
-        return BigDecimal(v).round(MathContext(14, RoundingMode.HALF_EVEN)).toDouble()
+        return BigDecimal(v).round(MathContext(DIGITS, RoundingMode.HALF_EVEN)).toDouble()
+    }
+
+    /**
+     * [a] + [b], rounded to the 15 digits the bigger of the two has, so what's left after taking away is exact:
+     * 1 − 0.9 − 0.1 is 0, not −2.8E−17 (adding can't make digits smaller than the numbers it started with).
+     */
+    fun plus(a: Double, b: Double): Double {
+        val r = a + b
+        val big = maxOf(abs(a), abs(b))
+        if (r == 0.0 || big == 0.0 || r.isNaN() || r.isInfinite() || big.isInfinite()) return r
+        // the bigger number's first digit, counted exactly (log10 of 999,999,999,999,999 rounds up to 15)
+        val b = BigDecimal(big)
+        val place = DIGITS - 1 - (b.precision() - b.scale() - 1)
+        return BigDecimal(r).setScale(place, RoundingMode.HALF_EVEN).toDouble().let { if (it == 0.0) 0.0 else it }
     }
 
     /** Is the sum complete enough to show its answer as you type (no operator hanging off the end)? */
@@ -154,7 +176,7 @@ object Calc {
                 var right = term()
                 // 200 + 10% is 220: a percentage after + or − is of what came before
                 if (t.getOrNull(pos - 1) == Tok.Sym(PCT) && pos - 1 > start && onlyPercentTerm(start)) right = left * right
-                left = if (plus) left + right else left - right
+                left = plus(left, if (plus) right else -right)
             }
             return left
         }
@@ -188,6 +210,8 @@ object Calc {
                 pos++
                 if (peek() == null) throw Problem(Why.INCOMPLETE)
                 val e = unary()
+                // 0 to a minus power is 1 ÷ 0
+                if (base == 0.0 && e < 0) throw Problem(Why.DIVIDE_BY_ZERO)
                 return base.pow(e)
             }
             return base
@@ -276,17 +300,20 @@ object Calc {
      * to 10), and very big or very small numbers as 1.5E20.
      */
     fun format(v: Double, places: Int? = null, group: Boolean = true): String {
-        if (v == 0.0) return "0"
+        if (v == 0.0 || v.isNaN()) return "0"
+        if (v.isInfinite()) return if (v > 0) "∞" else "−∞"
         val a = abs(v)
         if (a >= 1e15 || a < 1e-9) {
-            val s = BigDecimal(v).round(MathContext(10, RoundingMode.HALF_EVEN)).let { "%.9E".format(java.util.Locale.US, it) }
+            val s = BigDecimal.valueOf(v).round(MathContext(10, RoundingMode.HALF_UP)).let { "%.9E".format(java.util.Locale.US, it) }
             // 1.500000000E+20 -> 1.5E20
             val (m, e) = s.split("E")
             val mant = m.trimEnd('0').trimEnd('.')
             val exp = e.removePrefix("+").trimStart('0').ifEmpty { "0" }.let { if (it.startsWith("-")) "−" + it.drop(1).trimStart('0') else it }
             return (if (v < 0) "−" else "") + mant.removePrefix("-") + "E" + exp
         }
-        val bd = BigDecimal(v).setScale(places ?: 10, RoundingMode.HALF_EVEN).let { if (places == null) it.stripTrailingZeros() else it }
+        // rounded the way people do it (2.5 to no places is 3), from the number as it reads (shortest form), so
+        // 1.005 to 2 places is 1.01 like on paper, not 1.00 from the double just under it
+        val bd = BigDecimal.valueOf(v).setScale(places ?: 10, RoundingMode.HALF_UP).let { if (places == null) it.stripTrailingZeros() else it }
         val plain = bd.abs().toPlainString()
         val whole = plain.substringBefore('.')
         val frac = if (plain.contains('.')) plain.substringAfter('.') else ""
@@ -294,17 +321,124 @@ object Calc {
         return (if (bd.signum() < 0) "−" else "") + grouped + (if (frac.isNotEmpty()) ".$frac" else "")
     }
 
-    /** The keys for a number (an answer used again): "−12.5" as ["−", "1", "2", ".", "5"], 1.5E20 with E. */
+    /**
+     * The keys for a number (an answer used again): "−12.5" as ["−", "1", "2", ".", "5"], 1.5E20 with E. Its shortest
+     * form, every digit kept: 0.3 is "0.3" (not the 0.29999999999999998889… the double really holds), and
+     * 1.234567890123E20 keeps all its digits.
+     */
     fun keysFor(v: Double): List<String> {
-        val s = if (abs(v) >= 1e15 || (abs(v) < 1e-9 && v != 0.0)) format(v, group = false) else BigDecimal(v).stripTrailingZeros().toPlainString().replace("-", "−")
+        if (v == 0.0 || v.isNaN() || v.isInfinite()) return listOf("0")
+        val bd = BigDecimal.valueOf(v).stripTrailingZeros()
+        val s = if (abs(v) >= 1e15 || abs(v) < 1e-9) {
+            val digits = bd.unscaledValue().abs().toString()
+            val exp = digits.length - 1 - bd.scale()
+            digits.take(1) + (if (digits.length > 1) "." + digits.drop(1) else "") + "E" + exp
+        } else bd.abs().toPlainString()
+        return (if (v < 0) listOf(SUB) else emptyList()) + s.map { if (it == '-') SUB else it.toString() }
+    }
+
+    // ---------------------------------------------------------------- pasting
+
+    sealed class Pasted {
+        class Keys(val keys: List<String>) : Pasted()
+        object TooLong : Pasted()
+        object NotASum : Pasted()
+    }
+
+    /** Pasted text this long isn't a sum (and isn't worth reading through). */
+    const val MAX_PASTE = 1000
+
+    private val WORDS = listOf(
+        "sin⁻¹(" to "sin⁻¹(", "cos⁻¹(" to "cos⁻¹(", "tan⁻¹(" to "tan⁻¹(",
+        "asin(" to "sin⁻¹(", "acos(" to "cos⁻¹(", "atan(" to "tan⁻¹(",
+        "sin(" to "sin(", "cos(" to "cos(", "tan(" to "tan(", "ln(" to "ln(", "log(" to "log(",
+        "sqrt(" to "√(", "√(" to "√(", "abs(" to "abs(", "exp(" to "exp(", "pi" to PI_KEY, "ans" to ANS,
+    )
+
+    /**
+     * Copied text as keys: a number ("$1,284.50", "−12", "1.5e-3") or a sum ("(2+3)*4", "200 + 10%", "2×π").
+     * Spaces, thousands commas, currency signs and an "=" at either end are left out; anything else that isn't
+     * part of a sum (letters, emoji, a second line of words) means it isn't one.
+     */
+    fun fromText(raw: CharSequence?): Pasted {
+        if (raw == null) return Pasted.NotASum
+        if (raw.length > MAX_PASTE) return Pasted.TooLong
+        val s = buildString {
+            for (c in raw) {
+                val type = Character.getType(c)
+                if (Character.isWhitespace(c) || Character.isSpaceChar(c) || type == Character.FORMAT.toInt() || type == Character.CURRENCY_SYMBOL.toInt()) continue
+                append(c)
+            }
+        }.trim('=')
+        if (s.isEmpty()) return Pasted.NotASum
         val out = ArrayList<String>()
+        fun isDigitKey(k: String?) = k != null && k.length == 1 && (k[0].isDigit() || k == ".")
         var i = 0
+        var closeAfterNumber = false
         while (i < s.length) {
             val c = s[i]
-            out.add(c.toString())
+            val lower = s.substring(i).lowercase()
+            val word = WORDS.firstOrNull { lower.startsWith(it.first) }
+            when {
+                c in '0'..'9' -> out.add(c.toString())
+                c == '.' -> {
+                    // 1.2.3 is a version number or a date, not a sum
+                    if (out.takeLastWhile(::isDigitKey).contains(".")) return Pasted.NotASum
+                    out.add(".")
+                }
+                c == ',' -> {
+                    // 1,284 (thousands) is left out; 1,5 is a decimal point; anything else isn't a sum
+                    val before = s.getOrNull(i - 1)?.isDigit() == true
+                    val run = s.drop(i + 1).takeWhile { it.isDigit() }.length
+                    when {
+                        before && run == 3 -> {}
+                        before && run > 0 && !out.takeLastWhile(::isDigitKey).contains(".") -> out.add(".")
+                        else -> return Pasted.NotASum
+                    }
+                }
+                (c == 'e' || c == 'E') && isDigitKey(out.lastOrNull()) && s.getOrNull(i + 1).let { n ->
+                    n != null && (n.isDigit() || ((n == '-' || n == '+' || n == '−') && s.getOrNull(i + 2)?.isDigit() == true))
+                } -> {
+                    out.add(EXP)
+                    val n = s[i + 1]
+                    if (n == '-' || n == '−') out.add(SUB)
+                    if (!n.isDigit()) i++
+                }
+                word != null -> {
+                    out.add(word.second)
+                    i += word.first.length
+                    continue
+                }
+                c == '√' -> {
+                    // √9 is √(9): the bracket closes after the number
+                    out.add("√(")
+                    closeAfterNumber = true
+                    i++
+                    continue
+                }
+                c == '+' -> out.add(ADD)
+                c == '-' || c == '−' || c == '–' || c == '—' -> out.add(SUB)
+                c == '*' || c == '×' || c == 'x' || c == 'X' || c == '·' || c == '∙' -> out.add(MUL)
+                c == '/' || c == '÷' || c == '∕' -> out.add(DIV)
+                c == '^' -> out.add(POW)
+                c == '%' -> out.add(PCT)
+                c == '!' -> out.add(FACT)
+                c == '²' -> out.add(SQUARE)
+                c == '(' || c == '[' -> out.add(OPEN)
+                c == ')' || c == ']' -> out.add(CLOSE)
+                c == 'π' -> out.add(PI_KEY)
+                c == 'e' -> out.add(E_KEY)
+                else -> return Pasted.NotASum
+            }
             i++
+            if (closeAfterNumber && (isDigitKey(out.lastOrNull()) || out.lastOrNull() == PI_KEY || out.lastOrNull() == E_KEY) && !(s.getOrNull(i)?.let { it.isDigit() || it == '.' || it == ',' } ?: false)) {
+                out.add(CLOSE)
+                closeAfterNumber = false
+            }
+            if (out.size > MAX_KEYS) return Pasted.TooLong
         }
-        return out
+        if (out.none { isDigitKey(it) && it != "." || it in setOf(PI_KEY, E_KEY, ANS) }) return Pasted.NotASum
+        return Pasted.Keys(out)
     }
 
     /** How the keys read on screen: "sin(30)+2" with spaces round the operators. */

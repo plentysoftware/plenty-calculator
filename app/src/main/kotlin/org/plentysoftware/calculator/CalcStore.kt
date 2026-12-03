@@ -61,13 +61,29 @@ object CalcHistory {
 
     fun all(c: Context): List<Entry> = try {
         val a = JSONArray(prefs(c).getString("list", "[]"))
-        (0 until a.length()).map { i ->
-            val o = a.getJSONObject(i)
-            val k = o.optJSONArray("keys")
-            Entry(o.getString("sum"), if (k == null) emptyList() else (0 until k.length()).map { k.getString(it) }, o.getDouble("answer"), o.optLong("at"))
-        }
+        // one bad entry is skipped, not the whole history
+        (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let(::entry) }
     } catch (_: Exception) {
         emptyList()
+    }
+
+    /** The longest sum kept (as it reads on screen); a real one is far shorter. */
+    private const val MAX_SUM = 2000
+
+    /**
+     * An entry from saved or imported JSON, or null if it isn't a usable one: a sum to show, a real answer (not
+     * missing, not infinite), and no more keys than a sum can have.
+     */
+    fun entry(o: JSONObject): Entry? = try {
+        val sum = o.optString("sum", "")
+        val answer = if (o.has("answer")) o.getDouble("answer") else Double.NaN
+        val k = o.optJSONArray("keys")
+        val keys = if (k == null) emptyList() else (0 until k.length()).map { k.getString(it) }
+        val at = o.optLong("at", 0L).coerceAtLeast(0L)
+        if (sum.isBlank() || sum.length > MAX_SUM || answer.isNaN() || answer.isInfinite() || keys.size > Calc.MAX_KEYS || keys.any { it.length > 8 }) null
+        else Entry(sum, keys, answer, at)
+    } catch (_: Exception) {
+        null
     }
 
     fun add(c: Context, e: Entry) {
@@ -92,6 +108,8 @@ object CalcData : PlentyDataSource {
     override val appName = "Plenty Calculator"
     override val kind = "history"
 
+    private const val MAX_IMPORT = 5 * 1024 * 1024
+
     override fun export(context: Context) = PlentyExport(
         "plenty-calculator-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date()) + ".json",
         "application/json",
@@ -99,6 +117,8 @@ object CalcData : PlentyDataSource {
     )
 
     override fun import(context: Context, bytes: ByteArray, name: String?): String {
+        // 200 sums are a few tens of KB: anything this big isn't a calculator history
+        if (bytes.size > MAX_IMPORT) throw IllegalArgumentException(context.getString(R.string.calc_import_too_big))
         val o = try {
             JSONObject(bytes.toString(Charsets.UTF_8))
         } catch (_: Exception) {
@@ -106,12 +126,15 @@ object CalcData : PlentyDataSource {
         }
         val a = o.optJSONArray("history") ?: throw IllegalArgumentException(context.getString(R.string.calc_not_history))
         val have = CalcHistory.all(context)
-        val add = (0 until a.length()).mapNotNull { i ->
-            val e = a.optJSONObject(i) ?: return@mapNotNull null
-            val k = e.optJSONArray("keys")
-            CalcHistory.Entry(e.optString("sum"), if (k == null) emptyList() else (0 until k.length()).map { k.getString(it) }, e.optDouble("answer"), e.optLong("at"))
-        }.filter { n -> have.none { it.sum == n.sum && it.at == n.at } }
-        CalcHistory.save(context, (have + add).sortedByDescending { it.at }.take(CalcHistory.MAX))
-        return context.getString(R.string.calc_imported, add.size)
+        // only the newest MAX are kept anyway, so a huge file isn't read through to the end
+        val add = (0 until minOf(a.length(), CalcHistory.MAX * 5)).mapNotNull { i -> a.optJSONObject(i)?.let(CalcHistory::entry) }
+            .distinctBy { it.sum to it.at }
+            .filter { n -> have.none { it.sum == n.sum && it.at == n.at } }
+        if (add.isEmpty()) return context.getString(R.string.calc_import_nothing)
+        val kept = (have + add).sortedByDescending { it.at }.take(CalcHistory.MAX)
+        CalcHistory.save(context, kept)
+        // what was actually added (an old sum past the newest 200 isn't kept)
+        val n = add.count { e -> kept.any { it === e } }
+        return context.resources.getQuantityString(R.plurals.calc_imported, n, n)
     }
 }

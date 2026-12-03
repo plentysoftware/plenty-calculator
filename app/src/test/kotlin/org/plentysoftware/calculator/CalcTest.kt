@@ -126,4 +126,95 @@ class CalcTest {
         assertFalse(Calc.looksFinished(keys("12")))
         assertTrue(Calc.looksFinished(keys("{sin(}30")))
     }
+    @Test fun noFloatingPointNoise() {
+        // taking away is exact to the digits shown
+        assertEquals(0.0, calc("1−0.9−0.1"), 0.0)
+        assertEquals(0.0, calc("0.1+0.2−0.3"), 0.0)
+        assertEquals(0.01, calc("100−99.99"), 0.0)
+        assertEquals(3.3, calc("1.1+2.2"), 0.0)
+        assertEquals(1.21, calc("1.1×1.1"), 0.0)
+    }
+
+    @Test fun fifteenDigitsKept() {
+        assertEquals(123456789012345.0, calc("123456789012345+0"), 0.0)
+        assertEquals("123,456,789,012,345", Calc.format(calc("123456789012345")))
+        assertEquals("999,999,999,999,999", Calc.format(calc("999999999999999+0")))
+        assertEquals("999,999,999,999,999", Calc.format(calc("999999999999998+1")))
+    }
+
+    @Test fun biggestAndSmallest() {
+        problem("10^400", Calc.Why.TOO_BIG)
+        problem("0^−1", Calc.Why.DIVIDE_BY_ZERO)
+        // rounding the biggest double up would go past it
+        problem("1.7976931348623157E308×1", Calc.Why.TOO_BIG)
+        assertEquals(0.0, calc("10^−400"), 0.0)
+        assertEquals("1E−10", Calc.format(1e-10))
+        assertEquals("∞", Calc.format(Double.POSITIVE_INFINITY))
+        assertEquals("0", Calc.format(Double.NaN))
+    }
+
+    @Test fun roundingTheWayPeopleDo() {
+        assertEquals("3", Calc.format(2.5, places = 0))
+        assertEquals("−3", Calc.format(-2.5, places = 0))
+        assertEquals("1.01", Calc.format(1.005, places = 2))
+        assertEquals("0.67", Calc.format(2.0 / 3, places = 2))
+        assertEquals("2.00", Calc.format(2.0, places = 2))
+    }
+
+    @Test fun answersUsedAgainKeepTheirShortestForm() {
+        // 0.1 + 0.2 = then + carries on from "0.3", not from 0.2999999999999999888977697537…
+        assertEquals(listOf("0", ".", "3"), Calc.keysFor(calc("0.1+0.2")))
+        assertEquals(listOf("1", "E", "2", "0"), Calc.keysFor(1e20))
+        assertEquals("1.234567890123E20", Calc.keysFor(1.234567890123e20).joinToString(""))
+        assertEquals("−2.5E−12", Calc.keysFor(-2.5e-12).joinToString(""))
+        assertEquals("0.000000001", Calc.keysFor(1e-9).joinToString(""))
+        assertEquals(listOf("0"), Calc.keysFor(0.0))
+        for (v in listOf(0.3, 1.0 / 3, -7.0, 1e15, 1.234567890123e20, -2.5e-12, 123456789012345.0, 4.9e-324, 1e300)) {
+            assertEquals(v.toString(), Calc.tidy(v), Calc.evaluate(Calc.keysFor(v), true), 0.0)
+            assertTrue(v.toString(), Calc.keysFor(v).size <= 25)
+        }
+    }
+
+    private fun pasted(s: String): String = when (val r = Calc.fromText(s)) {
+        is Calc.Pasted.Keys -> r.keys.joinToString("")
+        is Calc.Pasted.TooLong -> "too long"
+        is Calc.Pasted.NotASum -> "not a sum"
+    }
+
+    @Test fun pasting() {
+        assertEquals("1284.50", pasted("$1,284.50"))
+        assertEquals("1284.50", pasted(" \u00A01 284.50\n"))
+        assertEquals("−12", pasted("-12"))
+        assertEquals("−12", pasted("–12"))
+        assertEquals("1.5E−3", pasted("1.5e-3"))
+        assertEquals("1.5E3", pasted("1.5E+3"))
+        assertEquals("(2+3)×4", pasted("(2+3)*4"))
+        assertEquals("2÷4", pasted("2/4"))
+        assertEquals("200+10%", pasted("200 + 10%"))
+        assertEquals("42", pasted("= 42 ="))
+        assertEquals("1.5", pasted("1,5"))
+        assertEquals("√(9)+1", pasted("√9+1"))
+        assertEquals("√(16)", pasted("sqrt(16)"))
+        assertEquals("sin⁻¹(0.5)", pasted("asin(0.5)"))
+        assertEquals("π×2", pasted("PI*2"))
+        assertEquals("1×2", pasted("1x2"))
+        // hidden characters (right-to-left marks, zero-width spaces) are left out
+        assertEquals("123", pasted("\u202E1\u200B23"))
+        assertEquals(220.0, Calc.evaluate((Calc.fromText("200 + 10%") as Calc.Pasted.Keys).keys, true), 1e-9)
+    }
+
+    @Test fun pastingOddText() {
+        for (s in listOf("", "   ", "hello", "x", "1,2,3", "1.2.3", "😀", "12 apples", "call 0400 000 000?", "<script>", "1;2", "\u0000", "%", "()"))
+            assertEquals(s, "not a sum", pasted(s))
+        assertEquals("too long", pasted("1".repeat(Calc.MAX_PASTE + 1)))
+        assertEquals("too long", pasted("1+".repeat(200)))
+        assertEquals("not a sum", Calc.fromText(null).let { if (it is Calc.Pasted.NotASum) "not a sum" else "?" })
+        // a pasted sum that doesn't work out says why, it never crashes
+        problem("1÷0", Calc.Why.DIVIDE_BY_ZERO)
+        try {
+            Calc.evaluate((Calc.fromText("((((") as? Calc.Pasted.Keys)?.keys ?: listOf("("), true)
+            fail("(((( should not work out")
+        } catch (_: Calc.Problem) {
+        }
+    }
 }

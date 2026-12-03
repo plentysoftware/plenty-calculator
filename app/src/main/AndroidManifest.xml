@@ -17,7 +17,9 @@
         android:label="@string/app_launcher_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/AppTheme">
+        android:usesCleartextTraffic="false"
+        android:theme="@style/AppTheme"
+        tools:replace="android:usesCleartextTraffic">
 
         <activity android:label="@string/app_home_name"
             android:name=".MainActivity"
@@ -40,6 +42,20 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- The calculator never joins Plenty Connect (it has no internet), so it doesn't offer to open plentyconnect://
+             join links from a server's QR code, and the Plenty Connect app can't hand it a code to join with. The join
+             screen itself stays, closed to other apps: a Connect QR code scanned inside the app still opens it (and
+             says it can't connect) rather than crashing. -->
+        <activity
+            android:name="org.plentysoftware.connect.ConnectJoinActivity"
+            android:exported="false"
+            tools:replace="android:exported">
+            <intent-filter tools:node="removeAll" />
+        </activity>
+        <activity
+            android:name="org.plentysoftware.connect.ConnectAutoJoinActivity"
+            tools:node="remove" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

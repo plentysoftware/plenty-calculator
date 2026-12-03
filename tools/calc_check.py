@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""
+Plenty Calculator's own check on an emulator: types real sums on the keys and reads the answers off the screen.
+
+Usage: calc_check.py <apk> <out folder>   (run after plenty-apps/tools/screens.py, on the same emulator)
+
+What it checks: answers as you type, 200 + 10% = 220, carrying on from an answer (0.1 + 0.2 = then + reads "0.3 +"),
+history, turning the phone on its side mid-sum, the app killed in the background, a very long sum (more keys than a sum
+can hold), dividing by 0, and that the app never crashed. Writes report.md and screenshots to the out folder.
+"""
+import os
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+APK, OUT = sys.argv[1], sys.argv[2]
+SHOTS = os.path.join(OUT, "shots")
+os.makedirs(SHOTS, exist_ok=True)
+problems, report = [], []
+count = [0]
+
+
+def run(args, timeout=60):
+    try:
+        return subprocess.run(args, capture_output=True, text=True, timeout=timeout).stdout
+    except subprocess.TimeoutExpired:
+        return ""
+
+
+def shell(cmd, timeout=60):
+    return run(["adb", "shell", cmd], timeout)
+
+
+def package():
+    out = run(["aapt2", "dump", "packagename", APK])
+    if not out.strip():
+        tools = os.path.join(os.environ.get("ANDROID_HOME", "/usr/local/lib/android/sdk"), "build-tools")
+        for v in sorted(os.listdir(tools), reverse=True):
+            out = run([os.path.join(tools, v, "aapt2"), "dump", "packagename", APK])
+            if out.strip():
+                break
+    return out.strip()
+
+
+PKG = package()
+
+
+def note(s):
+    report.append(s)
+    print(s, flush=True)
+
+
+def check(ok, what):
+    note(("- ok: " if ok else "- PROBLEM: ") + what)
+    if not ok:
+        problems.append(what)
+
+
+def shot(name):
+    count[0] += 1
+    path = os.path.join(SHOTS, f"{count[0]:03d}-{re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')}.png")
+    with open(path, "wb") as f:
+        f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=30).stdout)
+
+
+def nodes():
+    for _ in range(4):
+        xml = shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml", timeout=40)
+        try:
+            return list(ET.fromstring(xml[xml.index("<?xml"):]).iter("node"))
+        except Exception:
+            time.sleep(1)
+    return []
+
+
+def centre(n):
+    a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))
+    return (a + c) // 2, (b + d) // 2
+
+
+def find(desc=None, text=None, ns=None):
+    for n in ns if ns is not None else nodes():
+        if desc is not None and n.get("content-desc") == desc:
+            return n
+        if text is not None and n.get("text") == text:
+            return n
+    return None
+
+
+def press(*keys):
+    """Taps keys by what a screen reader calls them ("7", "plus", "Equals")."""
+    ns = nodes()
+    for k in keys:
+        n = find(desc=k, ns=ns)
+        if n is None:
+            # the layout may have changed (scientific keys opening): look again
+            ns = nodes()
+            n = find(desc=k, ns=ns)
+        if n is None:
+            check(False, f"no key called {k!r} on the screen")
+            return
+        x, y = centre(n)
+        shell(f"input tap {x} {y}")
+
+
+def texts():
+    return [n.get("text") for n in nodes() if n.get("text")]
+
+
+def screen_has(s):
+    return any(s == t or s in t for t in texts())
+
+
+def crashed():
+    out = run(["adb", "logcat", "-d", "-b", "crash"])
+    return out if PKG and PKG in out else ""
+
+
+def launch():
+    shell(f"am start -W -n {PKG}/org.plentysoftware.calculator.MainActivity", timeout=30)
+    time.sleep(2)
+    # first open: get through the welcome (privacy promise, start fresh) if it's showing
+    for _ in range(10):
+        if find(desc="Equals"):
+            return True
+        ns = nodes()
+        for word in ["Start fresh", "Get started", "Next", "Continue", "Skip", "Not now", "No", "Done", "OK", "Open the app"]:
+            n = find(text=word, ns=ns)
+            if n is not None:
+                x, y = centre(n)
+                shell(f"input tap {x} {y}")
+                time.sleep(1.5)
+                break
+        else:
+            shell("input keyevent KEYCODE_BACK")
+            time.sleep(1)
+            shell(f"am start -W -n {PKG}/org.plentysoftware.calculator.MainActivity", timeout=30)
+            time.sleep(1.5)
+    return find(desc="Equals") is not None
+
+
+def main():
+    run(["adb", "install", "-r", "-g", APK], timeout=300)
+    run(["adb", "logcat", "-c", "-b", "all"])
+    shell("settings put system accelerometer_rotation 0; settings put system user_rotation 0")
+    note(f"# Calculator check: {PKG}\n")
+    if not launch():
+        check(False, "the calculator's keys never showed (stuck on first open?)")
+        shot("stuck")
+        return
+
+    note("\n## Sums\n")
+    press("Clear", "2", "0", "0", "plus", "1", "0", "Percent")
+    time.sleep(0.5)
+    check(screen_has("= 220"), "answers as you type: 200 + 10% shows = 220 before Equals")
+    shot("as you type 200 plus 10 percent")
+    press("Equals")
+    time.sleep(0.5)
+    check("220" in texts(), "200 + 10% = 220")
+    shot("200 plus 10 percent")
+
+    press("Clear", "0", "Point", "1", "plus", "0", "Point", "2", "Equals")
+    time.sleep(0.5)
+    check("0.3" in texts(), "0.1 + 0.2 = 0.3")
+    press("plus")
+    time.sleep(0.5)
+    t = texts()
+    check("0.3 +" in t, f"carrying on from the answer reads \"0.3 +\" (screen: {[x for x in t if '+' in x][:2]})")
+    shot("carry on from 0.3")
+
+    press("Clear", "1", "divided by", "0", "Equals")
+    time.sleep(0.5)
+    check(screen_has("Can't divide by 0"), "1 ÷ 0 says it can't divide by 0")
+    shot("divide by zero")
+
+    note("\n## History\n")
+    press("Clear", "1", "2", "times", "3", "Equals")
+    time.sleep(0.5)
+    press("History")
+    time.sleep(1.5)
+    check(screen_has("= 36") and screen_has("= 220"), "history shows the sums just worked out")
+    shot("history")
+    shell("input keyevent KEYCODE_BACK")
+    time.sleep(1)
+
+    note("\n## Turned on its side mid-sum\n")
+    press("Clear", "1", "2", "times", "3")
+    time.sleep(0.5)
+    shell("settings put system user_rotation 1")
+    time.sleep(3)
+    check(screen_has("12 × 3"), "the sum is still there after turning sideways")
+    check(screen_has("= 36"), "its answer still shows as you type, sideways")
+    shot("sideways mid sum")
+    shell("settings put system user_rotation 0")
+    time.sleep(3)
+    check(screen_has("12 × 3"), "the sum is still there after turning back")
+
+    note("\n## Killed in the background\n")
+    shell("input keyevent KEYCODE_HOME")
+    time.sleep(1.5)
+    shell(f"am kill {PKG}")
+    time.sleep(1)
+    launch()
+    check(screen_has("12 × 3"), "the sum is still there after Android closed the app in the background")
+    shot("after being killed")
+
+    note("\n## A very long sum\n")
+    press("Clear")
+    n = find(desc="1")
+    if n is not None:
+        x, y = centre(n)
+        # 320 presses: more than a sum can hold (300)
+        shell(f"for i in $(seq 1 320); do input tap {x} {y}; done", timeout=600)
+        time.sleep(1)
+        press("plus", "1", "Equals")
+        time.sleep(1)
+        check(find(desc="Equals") is not None, "still working after 320 key presses")
+        shot("very long sum")
+    press("Clear")
+
+    crash = crashed()
+    check(not crash, "no crash" if not crash else "CRASH:\n```\n" + crash[-3000:] + "\n```")
+
+
+try:
+    main()
+finally:
+    with open(os.path.join(OUT, "report.md"), "w") as f:
+        f.write(f"# Calculator check: {PKG}\n\n## Problems\n\n" + ("\n".join(f"- {p}" for p in problems) if problems else "None found.") + "\n\n")
+        f.write("\n".join(report[1:]) + "\n")
+    print(f"{len(problems)} problems")

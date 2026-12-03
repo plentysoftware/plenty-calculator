@@ -52,6 +52,8 @@ class CalcSettingsActivity : CalcBaseActivity() {
                     )
                 ),
             ),
+            // no reminders or alerts: the Notifications section (and Android's notification settings) isn't shown
+            notifications = false,
             connect = false,
             bin = false,
             helpUrl = "$REPO#readme",

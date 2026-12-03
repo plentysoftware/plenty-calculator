@@ -10,7 +10,11 @@
     <string name="calc_scientific">Scientific</string>
     <string name="calc_show_scientific">Show the scientific keys</string>
     <string name="calc_hide_scientific">Hide the scientific keys</string>
-    <string name="calc_display">The sum and its answer. Hold to copy the answer.</string>
+    <string name="calc_display">The sum and its answer. Hold to copy the answer or paste a number.</string>
+    <string name="calc_copy">Copy answer</string>
+    <string name="calc_paste">Paste</string>
+    <string name="calc_paste_not_a_sum">What you copied isn\'t a number or a sum</string>
+    <string name="calc_paste_too_long">That\'s too long to paste</string>
     <string name="calc_earlier">Earlier: %1$s = %2$s</string>
     <string name="calc_copied">Copied %s</string>
     <string name="calc_in_degrees">Angles in degrees</string>
@@ -85,5 +89,10 @@
 
     <!-- Your data -->
     <string name="calc_not_history">That isn\'t a Plenty Calculator history file.</string>
-    <string name="calc_imported">Added %d sums to your history</string>
+    <string name="calc_import_too_big">That file is too big to be a Plenty Calculator history.</string>
+    <string name="calc_import_nothing">Nothing new: those sums are already in your history</string>
+    <plurals name="calc_imported">
+        <item quantity="one">Added %d sum to your history</item>
+        <item quantity="other">Added %d sums to your history</item>
+    </plurals>
 </resources>
