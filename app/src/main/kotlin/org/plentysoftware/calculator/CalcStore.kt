@@ -1,8 +1,8 @@
-package family.plenty.calculator
+package org.plentysoftware.calculator
 
 import android.content.Context
-import family.plenty.share.PlentyDataSource
-import family.plenty.share.PlentyExport
+import org.plentysoftware.share.PlentyDataSource
+import org.plentysoftware.share.PlentyExport
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat

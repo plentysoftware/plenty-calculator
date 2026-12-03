@@ -1,15 +1,15 @@
-package family.plenty.calculator
+package org.plentysoftware.calculator
 
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import family.plenty.settings.PlentySettingsScreen
-import family.plenty.settings.SettingsPage
-import family.plenty.settings.SettingsRow
-import family.plenty.settings.SettingsSection
-import family.plenty.settings.SharedPages
-import family.plenty.ui.PlentyDialogs
+import org.plentysoftware.settings.PlentySettingsScreen
+import org.plentysoftware.settings.SettingsPage
+import org.plentysoftware.settings.SettingsRow
+import org.plentysoftware.settings.SettingsSection
+import org.plentysoftware.settings.SharedPages
+import org.plentysoftware.ui.PlentyDialogs
 import org.fossify.commons.extensions.toast
 
 /** Plenty Calculator's settings: the same pages as every Plenty app, with the calculator's own first. */
@@ -120,6 +120,6 @@ class CalcSettingsActivity : CalcBaseActivity() {
     companion object {
         const val CALCULATOR = "calculator"
         const val ABOUT = "about"
-        private const val REPO = "https://github.com/d-plenty/plenty-calculator"
+        private const val REPO = "https://github.com/plentysoftware/plenty-calculator"
     }
 }

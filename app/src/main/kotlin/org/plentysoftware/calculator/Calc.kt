@@ -1,4 +1,4 @@
-package family.plenty.calculator
+package org.plentysoftware.calculator
 
 import java.math.BigDecimal
 import java.math.MathContext

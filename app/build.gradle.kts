@@ -14,7 +14,7 @@ base {
 }
 
 android {
-    namespace = "family.plenty.calculator"
+    namespace = "org.plentysoftware.calculator"
     compileSdk = libs.versions.app.build.compileSDKVersion.get().toInt()
 
     defaultConfig {

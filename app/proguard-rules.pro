@@ -1,1 +1,1 @@
--keep class family.plenty.calculator.** { *; }
+-keep class org.plentysoftware.calculator.** { *; }

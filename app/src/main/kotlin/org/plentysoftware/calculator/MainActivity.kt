@@ -1,4 +1,4 @@
-package family.plenty.calculator
+package org.plentysoftware.calculator
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -25,9 +25,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import family.plenty.theme.PlentyTheme
-import family.plenty.ui.PlentyDialogs
-import family.plenty.ui.PlentyUi
+import org.plentysoftware.theme.PlentyTheme
+import org.plentysoftware.ui.PlentyDialogs
+import org.plentysoftware.ui.PlentyUi
 import org.fossify.commons.activities.BaseSimpleActivity
 import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getProperTextColor
@@ -74,7 +74,7 @@ class MainActivity : CalcBaseActivity() {
         shownAnswer = savedInstanceState?.getBoolean("shown") ?: false
         doneSum = savedInstanceState?.getString("sum") ?: ""
         build()
-        family.plenty.welcome.PlentyWelcome.maybeShow(this)
+        org.plentysoftware.welcome.PlentyWelcome.maybeShow(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

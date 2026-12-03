@@ -1,4 +1,4 @@
-package family.plenty.calculator
+package org.plentysoftware.calculator
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
