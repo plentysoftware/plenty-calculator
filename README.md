@@ -77,6 +77,10 @@ cd plenty-calculator
 ./gradlew :app:assembleFossDebug
 ```
 
+## Credits
+
+Built on [Fossify Commons](https://github.com/FossifyOrg/Commons) (GPL-3.0). Thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
+
 ## Privacy
 
 No ads, no account, no analytics, no tracking, and no internet access at all. Your sums stay on your phone.
