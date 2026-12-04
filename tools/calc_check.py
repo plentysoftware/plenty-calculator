@@ -25,7 +25,7 @@ count = [0]
 def run(args, timeout=60):
     try:
         return subprocess.run(args, capture_output=True, text=True, timeout=timeout).stdout
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return ""
 
 
@@ -34,14 +34,12 @@ def shell(cmd, timeout=60):
 
 
 def package():
-    out = run(["aapt2", "dump", "packagename", APK])
-    if not out.strip():
-        tools = os.path.join(os.environ.get("ANDROID_HOME", "/usr/local/lib/android/sdk"), "build-tools")
-        for v in sorted(os.listdir(tools), reverse=True):
-            out = run([os.path.join(tools, v, "aapt2"), "dump", "packagename", APK])
-            if out.strip():
-                break
-    return out.strip()
+    """The installed calculator's ID (org.plentysoftware.calculator, or .debug for a debug build)."""
+    run(["adb", "install", "-r", "-g", APK], timeout=300)
+    found = sorted(l.split(":", 1)[1].strip() for l in shell("pm list packages org.plentysoftware.calculator").splitlines() if ":" in l)
+    debug = [p for p in found if p.endswith(".debug")]
+    # the CI's emulator is fresh and gets one build: the debug one if it's there
+    return (debug or found or [""])[0]
 
 
 PKG = package()
@@ -142,7 +140,9 @@ def launch():
 
 
 def main():
-    run(["adb", "install", "-r", "-g", APK], timeout=300)
+    if not PKG:
+        check(False, "the calculator didn't install")
+        return
     run(["adb", "logcat", "-c", "-b", "all"])
     shell("settings put system accelerometer_rotation 0; settings put system user_rotation 0")
     note(f"# Calculator check: {PKG}\n")

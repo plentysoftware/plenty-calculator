@@ -58,7 +58,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p calc && [ -f calc/report.md ] && cp calc/report.md calc-report.md
+          if [ -f calc/report.md ]; then cp calc/report.md calc-report.md; fi
           bash plenty-apps/tools/publish_ci_result.sh calc-check "${{ job.status }}" calc.log calc-report.md calc/shots
 
   # The same screens on a small phone, a tablet, with large text and turned sideways (and the calculator check on
@@ -123,7 +123,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          [ -f out/report.md ] && cp out/report.md report.md
-          [ -f calc/report.md ] && cp calc/report.md calc-report.md
-          [ -d calc/shots ] && mkdir -p out/shots && cp calc/shots/* out/shots/ 2>/dev/null
+          if [ -f out/report.md ]; then cp out/report.md report.md; fi
+          if [ -f calc/report.md ]; then cp calc/report.md calc-report.md; fi
+          if [ -d calc/shots ]; then mkdir -p out/shots && cp calc/shots/* out/shots/ || true; fi
           bash plenty-apps/tools/publish_ci_result.sh "screens-${{ matrix.name }}" "${{ job.status }}" build.log report.md calc-report.md out/shots
