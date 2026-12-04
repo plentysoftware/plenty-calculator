@@ -111,6 +111,21 @@ def screen_has(s):
     return any(s == t or s in t for t in texts())
 
 
+def rotate(r):
+    """Turns the screen: 0 upright, 1 on its side (the settings alone don't turn an Android 14 emulator)."""
+    shell(f"settings put system accelerometer_rotation 0; settings put system user_rotation {r}; cmd window user-rotation lock {r}")
+    time.sleep(3)
+
+
+def sideways():
+    """Is the screen wider than it is tall right now?"""
+    for n in nodes():
+        if n.get("bounds"):
+            a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))
+            return c - a > d - b
+    return False
+
+
 def crashed():
     out = run(["adb", "logcat", "-d", "-b", "crash"])
     return out if PKG and PKG in out else ""
@@ -144,7 +159,7 @@ def main():
         check(False, "the calculator didn't install")
         return
     run(["adb", "logcat", "-c", "-b", "all"])
-    shell("settings put system accelerometer_rotation 0; settings put system user_rotation 0")
+    rotate(0)
     note(f"# Calculator check: {PKG}\n")
     if not launch():
         check(False, "the calculator's keys never showed (stuck on first open?)")
@@ -188,13 +203,13 @@ def main():
     note("\n## Turned on its side mid-sum\n")
     press("Clear", "1", "2", "times", "3")
     time.sleep(0.5)
-    shell("settings put system user_rotation 1")
-    time.sleep(3)
+    rotate(1)
+    check(sideways(), "the screen really turned sideways")
     check(screen_has("12 × 3"), "the sum is still there after turning sideways")
     check(screen_has("= 36"), "its answer still shows as you type, sideways")
     shot("sideways mid sum")
-    shell("settings put system user_rotation 0")
-    time.sleep(3)
+    rotate(0)
+    check(not sideways(), "the screen turned back upright")
     check(screen_has("12 × 3"), "the sum is still there after turning back")
 
     note("\n## Killed in the background\n")

@@ -60,6 +60,10 @@ class MainActivity : CalcBaseActivity() {
     private lateinit var resultLine: TextView
     private lateinit var earlierLine: TextView
     private lateinit var angleChip: TextView
+    private lateinit var displayBox: LinearLayout
+    private var displayHead: View? = null
+    /** How tight the display is: 0 roomy, 1 tight (no Earlier line, smaller), 2 very tight (one line, no DEG chip). -1: not measured yet. */
+    private var fit = -1
     private var sciPanel: View? = null
     private var sciPill: TextView? = null
     private val secondKeys = ArrayList<Pair<TextView, Pair<String, String>>>()
@@ -126,6 +130,7 @@ class MainActivity : CalcBaseActivity() {
     // ---------------------------------------------------------------- the screen
 
     private fun build() {
+        fit = -1
         secondKeys.clear()
         angleKey = null
         val root = LinearLayout(this).apply {
@@ -181,7 +186,9 @@ class MainActivity : CalcBaseActivity() {
 
         root.addView(display(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(14) })
 
-        val sci = grid(5, sciKeysPortrait(), keyHeight = 46, gap = 8, sci = true)
+        // a short phone gets slightly shorter scientific keys, so the sum above them still has room
+        val short = resources.configuration.screenHeightDp < 700
+        val sci = grid(5, sciKeysPortrait(), keyHeight = if (short) 40 else 46, gap = if (short) 6 else 8, sci = true)
         sciPanel = sci
         root.addView(sci, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) })
 
@@ -227,6 +234,7 @@ class MainActivity : CalcBaseActivity() {
             background = PlentyUi.rounded(this@MainActivity, opBg, 10)
             setTextColor(opText)
         }
+        displayHead = head
         head.addView(angleChip)
         head.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         if (withTools) {
@@ -265,7 +273,43 @@ class MainActivity : CalcBaseActivity() {
             true
         }
         box.contentDescription = getString(R.string.calc_display)
+        displayBox = box
+        // a short screen (a small phone with the scientific keys open, large text): the display goes compact rather
+        // than cutting the sum off at the top
+        box.addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top == oldBottom - oldTop && fit >= 0) return@addOnLayoutChangeListener
+            val scale = resources.configuration.fontScale.coerceAtLeast(1f)
+            val heightDp = (bottom - top) / resources.displayMetrics.density / scale
+            val f = when {
+                heightDp < 150 -> 2
+                heightDp < 215 -> 1
+                else -> 0
+            }
+            if (f != fit) {
+                fit = f
+                v.post { applyFit(); refresh() }
+            }
+        }
         return box
+    }
+
+    private fun applyFit() {
+        val f = fit.coerceAtLeast(0)
+        displayBox.setPadding(dp(22), dp(if (f > 0) 12 else 18), dp(22), dp(if (f > 0) 12 else 20))
+        displayHead?.visibility = if (f == 2 && !landscape) View.GONE else View.VISIBLE
+        exprLine.maxLines = 3 - f
+        val height = when (f) {
+            0 -> if (landscape) 56 else 76
+            1 -> 56
+            else -> 44
+        }
+        val biggest = when (f) {
+            0 -> if (landscape) 44 else 64
+            1 -> 44
+            else -> 34
+        }
+        resultLine.layoutParams = resultLine.layoutParams.apply { this.height = dp(height) }
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(resultLine, 16, biggest, 2, TypedValue.COMPLEX_UNIT_SP)
     }
 
     private fun squareButton(icon: Int, description: String, bg: Int = card, onClick: () -> Unit) = ImageView(this).apply {
@@ -602,13 +646,19 @@ class MainActivity : CalcBaseActivity() {
         angleChip.visibility = if (landscape || prefs.scientific || keys.any { it.endsWith("(") && it.length > 1 }) View.VISIBLE else View.INVISIBLE
         val last = CalcHistory.all(this).firstOrNull()
         earlierLine.text = if (!shownAnswer && last != null) getString(R.string.calc_earlier, last.sum, Calc.format(last.answer, prefs.placesOrNull, prefs.grouping)) else ""
-        earlierLine.visibility = if (earlierLine.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        earlierLine.visibility = if (earlierLine.text.isNullOrEmpty() || fit > 0) View.GONE else View.VISIBLE
+        // the biggest the sum's text can be: smaller when the display is short
+        val cap = when (fit) {
+            1 -> 26f
+            2 -> 22f
+            else -> 32f
+        }
         val grouping = prefs.grouping
         when {
             shownAnswer -> {
                 exprLine.text = "$doneSum ="
                 exprLine.setTextColor(muted)
-                exprLine.textSize = 22f
+                exprLine.textSize = minOf(22f, cap)
                 resultLine.text = Calc.format(answer, prefs.placesOrNull, grouping)
                 resultLine.setTextColor(text)
                 resultLine.setTypeface(Typeface.DEFAULT, Typeface.NORMAL)
@@ -616,14 +666,14 @@ class MainActivity : CalcBaseActivity() {
             problem != null -> {
                 exprLine.text = Calc.show(keys, grouping)
                 exprLine.setTextColor(text)
-                exprLine.textSize = 28f
+                exprLine.textSize = minOf(28f, cap)
                 resultLine.text = problem
                 resultLine.setTextColor(clearText)
             }
             else -> {
                 exprLine.text = Calc.show(keys, grouping).ifEmpty { "0" }
                 exprLine.setTextColor(if (keys.isEmpty()) muted else text)
-                exprLine.textSize = if (keys.size > 24) 24f else 32f
+                exprLine.textSize = minOf(if (keys.size > 24) 24f else 32f, cap)
                 val preview = if (Calc.looksFinished(keys)) try {
                     "= " + Calc.format(Calc.evaluate(keys, prefs.degrees, answer), prefs.placesOrNull, grouping)
                 } catch (_: Calc.Problem) {
