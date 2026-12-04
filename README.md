@@ -33,6 +33,13 @@
 </p>
 
 
+<p align="center">
+  <img src="https://apps.plentysoftware.org/calculator/shots/1.webp" width="200" alt="Plenty Calculator: main screen">
+  <img src="https://apps.plentysoftware.org/calculator/shots/2.webp" width="200" alt="Plenty Calculator: .">
+  <img src="https://apps.plentysoftware.org/calculator/shots/3.webp" width="200" alt="Plenty Calculator: =">
+  <img src="https://apps.plentysoftware.org/calculator/shots/4.webp" width="200" alt="Plenty Calculator: main screen, dark">
+</p>
+
 Plenty Calculator is a clean, simple calculator. Tap Scientific, or turn your phone on its side, for the scientific keys. It has no internet access at all.
 
 > **Testing.** Plenty Calculator is in testing (versions 0.x; the badge above shows the newest). It works, but expect rough edges, and back up anything important. Releases marked "(testing)" may not have been tried on a phone yet.
@@ -43,6 +50,7 @@ Plenty Calculator is a clean, simple calculator. Tap Scientific, or turn your ph
 - **Scientific**: Trig in degrees or radians, powers, roots, logs, factorials, π and e.
 - **Sideways**: Turn your phone on its side and every key shows at once.
 - **History**: Your past sums, ready to use again or copy.
+- **Copy and Paste**: Hold the sum to copy the answer, or paste a number or sum from anywhere.
 - **Percentages done properly**: 200 + 10% is 220.
 - **Offline for good**: No internet permission at all.
 - **Plenty Connect**: sync and back up with your household's own server, over an encrypted link. Scan its QR code once and every Plenty app on the phone can join; an app installed later says Welcome back and joins with a tap. Syncs every 15 minutes (or as often as you pick) and a few seconds after you change something.
@@ -80,6 +88,8 @@ cd plenty-calculator
 ## Credits
 
 Built on [Fossify Commons](https://github.com/FossifyOrg/Commons) (GPL-3.0). Thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
+
+And the libraries in every Plenty app (Android Jetpack, Material Components, Glide, ZXing and more): [every one, with its licence](https://apps.plentysoftware.org/credits/).
 
 ## Privacy
 
