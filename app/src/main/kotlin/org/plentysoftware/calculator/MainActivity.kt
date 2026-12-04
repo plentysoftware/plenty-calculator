@@ -803,8 +803,20 @@ class MainActivity : CalcBaseActivity() {
             box.addView(ScrollView(this).apply { addView(rows) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             box.addView(PlentyUi.text(this, getString(R.string.calc_history_tip), 0.8f, muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) })
         }
+        // the last line stays above the gesture bar or taskbar
+        ViewCompat.setOnApplyWindowInsetsListener(box) { v, insets ->
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, dp(20) + insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
+            insets
+        }
         sheet.setContentView(box)
         (box.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
+        // open all the way (sideways or on a tablet it would only peek, under the taskbar), and not wider than a
+        // phone on a big screen
+        sheet.behavior.apply {
+            skipCollapsed = true
+            state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+            maxWidth = dp(640)
+        }
         sheet.show()
     }
 

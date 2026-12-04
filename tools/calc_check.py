@@ -80,7 +80,8 @@ def centre(n):
 
 def find(desc=None, text=None, ns=None):
     for n in ns if ns is not None else nodes():
-        if desc is not None and n.get("content-desc") == desc:
+        # keys are the tappable ones: the display reads "0" to a screen reader too
+        if desc is not None and n.get("content-desc") == desc and n.get("clickable") == "true":
             return n
         if text is not None and n.get("text") == text:
             return n
@@ -203,13 +204,31 @@ def main():
     note("\n## Turned on its side mid-sum\n")
     press("Clear", "1", "2", "times", "3")
     time.sleep(0.5)
+    # a tablet is wide to start with: what counts is that the screen turned
+    upright = sideways()
     rotate(1)
-    check(sideways(), "the screen really turned sideways")
+    check(sideways() != upright, "the screen really turned")
     check(screen_has("12 × 3"), "the sum is still there after turning sideways")
     check(screen_has("= 36"), "its answer still shows as you type, sideways")
     shot("sideways mid sum")
+    press("Equals")
+    time.sleep(0.5)
+    press("History")
+    time.sleep(1.5)
+    check(screen_has("= 36") and screen_has("= 220"), "sideways, history opens all the way and shows the sums")
+    shot("sideways history")
+    shell("input keyevent KEYCODE_BACK")
+    time.sleep(1)
+    press("Settings")
+    time.sleep(2)
+    check(screen_has("Numbers and keys"), "sideways, Settings opens")
+    shot("sideways settings")
+    shell("input keyevent KEYCODE_BACK")
+    time.sleep(1.5)
+    press("Clear", "1", "2", "times", "3")
+    time.sleep(0.5)
     rotate(0)
-    check(not sideways(), "the screen turned back upright")
+    check(sideways() == upright, "the screen turned back")
     check(screen_has("12 × 3"), "the sum is still there after turning back")
 
     note("\n## Killed in the background\n")

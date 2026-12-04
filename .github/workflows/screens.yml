@@ -61,8 +61,8 @@ jobs:
           if [ -f calc/report.md ]; then cp calc/report.md calc-report.md; fi
           bash plenty-apps/tools/publish_ci_result.sh calc-check "${{ job.status }}" calc.log calc-report.md calc/shots
 
-  # The same screens on a small phone, a tablet, with large text and turned sideways (and the calculator check on
-  # each, except sideways, which it turns itself). Results go to ci-results as screens-<name>.
+  # The same screens on a small phone, a tablet and with large text, and the calculator check on each (it turns the
+  # phone sideways itself: sums, history and settings). Results go to ci-results as screens-<name>.
   more:
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -82,10 +82,6 @@ jobs:
             profile: pixel_6
             setup: adb shell settings put system font_scale 1.5
             check: "yes"
-          - name: sideways
-            profile: pixel_6
-            setup: adb shell "settings put system accelerometer_rotation 0; settings put system user_rotation 1; cmd window user-rotation lock 1"
-            check: "no"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
