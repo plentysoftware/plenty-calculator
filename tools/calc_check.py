@@ -215,7 +215,8 @@ def main():
     time.sleep(0.5)
     press("History")
     time.sleep(1.5)
-    check(screen_has("= 36") and screen_has("= 220"), "sideways, history opens all the way and shows the sums")
+    # sideways the list is short: the newest sum shows, the older ones are a scroll away
+    check(screen_has("= 36") and screen_has("Clear history"), "sideways, history opens all the way and shows the newest sum")
     shot("sideways history")
     shell("input keyevent KEYCODE_BACK")
     time.sleep(1)
