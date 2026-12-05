@@ -30,7 +30,8 @@ import java.util.Locale
 class ToolScreens(private val a: MainActivity, private val ui: CalcUi) {
     private val prefs = ui.prefs
     private fun dp(v: Int) = ui.dp(v)
-    private fun s(id: Int, vararg args: Any) = a.getString(id, *args)
+    // with nothing to fill in, plain getString: "Tip (%)" isn't a format to fill
+    private fun s(id: Int, vararg args: Any): String = if (args.isEmpty()) a.getString(id) else a.getString(id, *args)
 
     fun view(mode: Mode): View {
         val col = LinearLayout(a).apply {

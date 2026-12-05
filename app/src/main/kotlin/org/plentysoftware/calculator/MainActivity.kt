@@ -423,7 +423,6 @@ class MainActivity : CalcBaseActivity() {
     private fun applyFit() {
         val f = fit.coerceAtLeast(0)
         displayBox.setPadding(dp(22), dp(if (f > 0) 12 else 18), dp(22), dp(if (f > 0) 12 else 20))
-        displayHead?.visibility = if (f == 2 && !landscape) View.GONE else View.VISIBLE
         exprLine.maxLines = 3 - f
         val height = when (f) {
             0 -> if (landscape) 56 else 76
@@ -813,6 +812,9 @@ class MainActivity : CalcBaseActivity() {
         angleChip.contentDescription = getString(if (prefs.degrees) R.string.calc_in_degrees else R.string.calc_in_radians)
         angleChip.visibility = if (landscape || mode == Mode.SCIENTIFIC || keys.any { it.endsWith("(") && it.length > 1 }) View.VISIBLE else View.GONE
         memoryChip.visibility = if (prefs.hasMemory) View.VISIBLE else View.GONE
+        // very tight (a small phone in Scientific): the DEG chip goes, but the M stays while memory holds something
+        if (fit == 2 && !landscape) angleChip.visibility = View.GONE
+        displayHead?.visibility = if (fit == 2 && !landscape && !prefs.hasMemory) View.GONE else View.VISIBLE
         memoryChip.contentDescription = if (prefs.hasMemory) getString(R.string.calc_memory_now, ui.show(prefs.memory)) else null
         val last = CalcHistory.all(this).firstOrNull()
         earlierLine.text = if (!shownAnswer && last != null) getString(R.string.calc_earlier, last.sum, ui.show(last.answer)) else ""
