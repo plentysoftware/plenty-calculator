@@ -104,6 +104,8 @@ def press(*keys):
             return
         x, y = centre(n)
         shell(f"input tap {x} {y}")
+        # two quick taps on the same key can count as one (a tablet missed a 0 in 200)
+        time.sleep(0.15)
 
 
 def open_mode(name):
@@ -123,8 +125,14 @@ def open_mode(name):
             shell(f"input tap {x} {y}")
             time.sleep(1.5)
             return True
-        # further down the menu
-        shell("input swipe 540 1500 540 700 300")
+        # further down the menu: swipe inside its list, whatever the screen's size
+        lists = [n for n in nodes() if n.get("class") == "android.widget.ScrollView" and n.get("scrollable") == "true"]
+        if lists:
+            a, b, c, d = map(int, re.findall(r"\d+", lists[-1].get("bounds")))
+            x = (a + c) // 2
+            shell(f"input swipe {x} {d - (d - b) // 6} {x} {b + (d - b) // 6} 400")
+        else:
+            shell("input keyevent KEYCODE_PAGE_DOWN")
         time.sleep(1)
     check(False, f"{name} isn't in the mode menu")
     shell("input keyevent KEYCODE_BACK")
