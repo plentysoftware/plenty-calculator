@@ -6,7 +6,9 @@ Usage: calc_check.py <apk> <out folder>   (run after plenty-apps/tools/screens.p
 
 What it checks: answers as you type, 200 + 10% = 220, carrying on from an answer (0.1 + 0.2 = then + reads "0.3 +"),
 history, turning the phone on its side mid-sum, the app killed in the background, a very long sum (more keys than a sum
-can hold), dividing by 0, and that the app never crashed. Writes report.md and screenshots to the out folder.
+can hold), dividing by 0, the mode menu, memory keys and fractions in Scientific, the converter (typing in either box,
+currency asking first and staying off), every tool opening, GST worked out, and that the app never crashed. Writes
+report.md and screenshots to the out folder.
 """
 import os
 import re
@@ -102,6 +104,57 @@ def press(*keys):
             return
         x, y = centre(n)
         shell(f"input tap {x} {y}")
+
+
+def open_mode(name):
+    """Opens the menu from the top bar and picks [name] (Basic, Scientific, Converter, GST...)."""
+    ns = nodes()
+    picker = next((n for n in ns if "Tap to switch" in (n.get("content-desc") or "") and n.get("clickable") == "true"), None)
+    if picker is None:
+        check(False, f"no mode menu in the top bar (wanted {name})")
+        return False
+    x, y = centre(picker)
+    shell(f"input tap {x} {y}")
+    time.sleep(1.5)
+    for _ in range(4):
+        row = find(desc=name)
+        if row is not None:
+            x, y = centre(row)
+            shell(f"input tap {x} {y}")
+            time.sleep(1.5)
+            return True
+        # further down the menu
+        shell("input swipe 540 1500 540 700 300")
+        time.sleep(1)
+    check(False, f"{name} isn't in the mode menu")
+    shell("input keyevent KEYCODE_BACK")
+    return False
+
+
+def type_in(desc, value):
+    """Types [value] into the box a screen reader calls [desc]."""
+    n = next((n for n in nodes() if n.get("content-desc") == desc and n.get("class") == "android.widget.EditText"), None)
+    if n is None:
+        check(False, f"no box called {desc!r}")
+        return
+    x, y = centre(n)
+    shell(f"input tap {x} {y}")
+    time.sleep(0.5)
+    shell("input keyevent KEYCODE_MOVE_END; for i in $(seq 1 12); do input keyevent KEYCODE_DEL; done")
+    shell(f"input text {value}")
+    time.sleep(0.8)
+    shell("input keyevent KEYCODE_BACK")
+    time.sleep(0.8)
+
+
+def tap_text(t):
+    n = find(text=t)
+    if n is None:
+        check(False, f"nothing says {t!r} on the screen")
+        return
+    x, y = centre(n)
+    shell(f"input tap {x} {y}")
+    time.sleep(1)
 
 
 def texts():
@@ -254,6 +307,61 @@ def main():
         check(find(desc="Equals") is not None, "still working after 320 key presses")
         shot("very long sum")
     press("Clear")
+
+    note("\n## Scientific: memory and fractions\n")
+    if open_mode("Scientific"):
+        press("Clear", "5", "Equals", "Memory add", "Clear")
+        time.sleep(0.5)
+        check(any(n.get("text") == "M" for n in nodes()), "M+ puts 5 in memory and the display shows M")
+        press("Memory recall")
+        time.sleep(0.5)
+        check(screen_has("5"), "MR puts 5 into the sum")
+        press("Memory clear", "Clear", "3", "divided by", "4", "Equals", "Show answers as fractions or decimals")
+        time.sleep(1)
+        check("3/4" in texts(), "a/b shows 3 ÷ 4 as 3/4")
+        shot("scientific fraction")
+        press("Show answers as fractions or decimals", "Clear")
+
+    note("\n## Converter\n")
+    if open_mode("Converter"):
+        time.sleep(1)
+        shot("converter")
+        tap_text("Length")
+        press("Clear", "2", "5", "Point", "4")
+        time.sleep(0.5)
+        t = texts()
+        check("25.4" in t and "10" in t, f"25.4 cm is 10 in (screen: {[x for x in t if x[:1].isdigit()][:4]})")
+        # type in the bottom box instead
+        n = next((n for n in nodes() if (n.get("content-desc") or "").endswith("Inch") or n.get("text") == "10"), None)
+        if n is not None:
+            x, y = centre(n)
+            shell(f"input tap {x} {y}")
+            time.sleep(0.5)
+            press("Clear", "1")
+            time.sleep(0.5)
+            check("2.54" in texts(), "typing 1 in the inch box shows 2.54 cm")
+        shot("converter either box")
+        tap_text("Currency")
+        time.sleep(1)
+        check(screen_has("Currency is off"), "currency asks before going online")
+        shot("currency asks")
+        tap_text("Keep off")
+        check(screen_has("Currency is off"), "Keep off keeps currency off")
+
+    note("\n## Tools\n")
+    for tool in ["Percent and discount", "Tip and split", "Date maths", "Loan and interest", "Unit price", "Trip fuel cost", "Number bases"]:
+        if open_mode(tool):
+            check(any(n.get("content-desc", "").startswith(tool) for n in nodes()), f"{tool} opens")
+            shot(tool)
+    if open_mode("GST"):
+        tap_text("Price has GST in it")
+        type_in("Amount", "110")
+        time.sleep(1)
+        t = texts()
+        check("$100.00" in t and "$10.00" in t, f"GST in $110 is $10, $100 before GST (screen: {[x for x in t if x.startswith('$')][:4]})")
+        shot("gst")
+    open_mode("Basic")
+    check(find(desc="Equals") is not None, "back to Basic from the menu")
 
     crash = crashed()
     check(not crash, "no crash" if not crash else "CRASH:\n```\n" + crash[-3000:] + "\n```")

@@ -7,9 +7,6 @@
     <!-- The main screen -->
     <string name="calc_history">History</string>
     <string name="calc_settings">Settings</string>
-    <string name="calc_scientific">Scientific</string>
-    <string name="calc_show_scientific">Show the scientific keys</string>
-    <string name="calc_hide_scientific">Hide the scientific keys</string>
     <string name="calc_display">The sum and its answer. Hold to copy the answer or paste a number.</string>
     <string name="calc_copy">Copy answer</string>
     <string name="calc_paste">Paste</string>
@@ -43,6 +40,191 @@
     <string name="calc_ee">Times ten to the power of</string>
     <string name="calc_random">Random number</string>
 
+    <string name="calc_mc">Memory clear</string>
+    <string name="calc_mr">Memory recall</string>
+    <string name="calc_m_plus">Memory add</string>
+    <string name="calc_m_minus">Memory take away</string>
+    <string name="calc_fraction_key">Show answers as fractions or decimals</string>
+    <string name="calc_plus_minus">Plus or minus</string>
+
+    <string name="calc_delete_key">Delete</string>
+
+    <!-- The widget and Quick Settings tile -->
+    <string name="calc_widget_description">A working calculator on your home screen</string>
+    <string name="calc_widget_open">The sum. Tap to open Plenty Calculator.</string>
+    <string name="calc_tile">Calculator</string>
+    <string name="calc_no_connect">Plenty Calculator doesn\'t use Plenty Connect, as it has nothing to sync. Scan that code in the Plenty Connect app or another Plenty app.</string>
+
+    <!-- Memory and fractions -->
+    <string name="calc_memory_now">Memory holds %s</string>
+    <string name="calc_memory_cleared">Memory cleared</string>
+    <string name="calc_memory_empty">Nothing in memory yet. M+ puts the answer in.</string>
+    <string name="calc_memory_nothing">Finish the sum first, then M+ or M−</string>
+    <string name="calc_fractions_on">Answers show as fractions when they are one</string>
+    <string name="calc_fractions_off">Answers show as decimals</string>
+    <string name="calc_show_fractions">Show as fractions</string>
+    <string name="calc_show_decimals">Show as decimals</string>
+    <string name="calc_convert_this">Convert this</string>
+    <string name="calc_copy_it">Copy</string>
+
+    <!-- The top bar and its menu -->
+    <string name="calc_mode_now">%s. Tap to switch to the converter or a tool.</string>
+    <string name="calc_menu_title">Switch to</string>
+    <string name="calc_menu_calculator">Calculator</string>
+    <string name="calc_menu_convert">Convert</string>
+    <string name="calc_menu_tools">Tools</string>
+    <string name="calc_mode_basic">Basic</string>
+    <string name="calc_mode_scientific">Scientific</string>
+    <string name="calc_mode_converter">Converter</string>
+    <string name="calc_mode_gst">GST</string>
+    <string name="calc_mode_percent">Percent and discount</string>
+    <string name="calc_mode_split">Tip and split</string>
+    <string name="calc_mode_dates">Date maths</string>
+    <string name="calc_mode_loan">Loan and interest</string>
+    <string name="calc_mode_unit_price">Unit price</string>
+    <string name="calc_mode_fuel">Trip fuel cost</string>
+    <string name="calc_mode_bases">Number bases</string>
+
+    <!-- The converter -->
+    <string name="calc_currency">Currency</string>
+    <string name="calc_swap">Swap the units</string>
+    <string name="calc_copy_result">Copy the answer</string>
+    <string name="calc_use_in_calculator">Use in calculator</string>
+    <string name="calc_save_conversion">Save this conversion</string>
+    <string name="calc_unsave_conversion">Remove from saved</string>
+    <string name="calc_conversion_saved">Saved. It\'s at the top of the converter.</string>
+    <string name="calc_conversion_unsaved">Removed from saved</string>
+    <string name="calc_saved_full">You can save up to %d. Remove one first.</string>
+    <string name="calc_saved_conversion">Saved: %s</string>
+    <string name="calc_recent_conversion">Recent: %s</string>
+    <string name="calc_from_unit">From %s. Tap to change it.</string>
+    <string name="calc_to_unit">To %s. Tap to change it.</string>
+    <string name="calc_typing_here">Typing here</string>
+    <string name="calc_convert_from">Convert from</string>
+    <string name="calc_convert_to">Convert to</string>
+    <string name="calc_search_units">Search</string>
+    <string name="calc_no_units">Nothing matches that.</string>
+    <string name="calc_currency_off_title">Currency is off</string>
+    <string name="calc_currency_off_text">Currency needs the internet to get the latest exchange rates, as they change with the market. Turn it on and the rates come from Frankfurter: free, no account, and nothing about you is sent. They\'re kept on your phone so currency works offline too. Nothing else in the app goes online.</string>
+    <string name="calc_turn_on">Turn on</string>
+    <string name="calc_keep_off">Keep off</string>
+    <string name="calc_rates_getting">Getting today\'s rates…</string>
+    <string name="calc_rates_failed_title">Couldn\'t get the rates</string>
+    <string name="calc_rates_failed">Check your phone is online and try again. Once they\'re here, currency works offline too.</string>
+    <string name="calc_rates_failed_short">Couldn\'t update the rates. The ones you have still work.</string>
+    <string name="calc_try_again">Try again</string>
+    <string name="calc_rates_from">Rates from %s, by Frankfurter. Tap to update.</string>
+    <string name="calc_rates_update">Tap to update them</string>
+    <string name="calc_rates_updating">Updating the rates…</string>
+    <string name="calc_rates_updated">Rates updated</string>
+
+    <!-- The tools -->
+    <string name="calc_tool_tip">Tap an answer to copy it. What you type stays here for next time.</string>
+    <string name="calc_results">Answers</string>
+    <string name="calc_answer">Answer</string>
+    <string name="calc_amount">Amount</string>
+    <string name="calc_gst_add">Add %s GST</string>
+    <string name="calc_gst_out">Price has GST in it</string>
+    <string name="calc_gst_before">Before GST</string>
+    <string name="calc_gst_amount">GST (%s)</string>
+    <string name="calc_gst_with">With GST</string>
+    <string name="calc_gst_rate_note">GST is %s. If the rate changes, set it in Settings, Tools.</string>
+    <string name="calc_pct_of_title">What\'s a percentage of a number</string>
+    <string name="calc_pct_what_title">A number as a percentage of another</string>
+    <string name="calc_pct_change_title">Percentage change</string>
+    <string name="calc_discount_title">Discount</string>
+    <string name="calc_percent_word">Percent</string>
+    <string name="calc_of">Of</string>
+    <string name="calc_number">Number</string>
+    <string name="calc_from">From</string>
+    <string name="calc_to">To</string>
+    <string name="calc_change">Change</string>
+    <string name="calc_rise">Up %s</string>
+    <string name="calc_fall">Down %s</string>
+    <string name="calc_no_change">No change</string>
+    <string name="calc_price">Price</string>
+    <string name="calc_percent_off">Percent off</string>
+    <string name="calc_you_save">You save</string>
+    <string name="calc_you_pay">You pay</string>
+    <string name="calc_bill">Bill</string>
+    <string name="calc_tip_percent" formatted="false">Tip (%)</string>
+    <string name="calc_tip_quick">Tip %s percent</string>
+    <string name="calc_people">People</string>
+    <string name="calc_fewer">One less: %s</string>
+    <string name="calc_more">One more: %s</string>
+    <string name="calc_exact">Exact shares</string>
+    <string name="calc_round_up">Round each up</string>
+    <string name="calc_tip">Tip</string>
+    <string name="calc_total">Total</string>
+    <string name="calc_each">Each</string>
+    <string name="calc_between">Between dates</string>
+    <string name="calc_add_take">Add or take away</string>
+    <string name="calc_end_not_counted">Don\'t count the last day</string>
+    <string name="calc_end_counted">Count the last day</string>
+    <string name="calc_days">Days</string>
+    <string name="calc_weeks">Weeks</string>
+    <string name="calc_months">Months</string>
+    <string name="calc_years">Years</string>
+    <string name="calc_weeks_days">Weeks and days</string>
+    <string name="calc_years_months_days">Years, months and days</string>
+    <string name="calc_working_days">Working days (Mon to Fri)</string>
+    <string name="calc_working_days_note">Working days don\'t take off public holidays, as they differ from state to state.</string>
+    <string name="calc_w_d">%1$d wk %2$d d</string>
+    <string name="calc_y_m_d">%1$d y %2$d m %3$d d</string>
+    <string name="calc_start_date">Start date</string>
+    <string name="calc_add">Add</string>
+    <string name="calc_take_away">Take away</string>
+    <string name="calc_date_result">Date</string>
+    <string name="calc_day_of_week">Day</string>
+    <string name="calc_loan">Loan</string>
+    <string name="calc_savings">Savings</string>
+    <string name="calc_loan_amount">Loan amount</string>
+    <string name="calc_rate" formatted="false">Interest (% a year)</string>
+    <string name="calc_repayments">Repayments</string>
+    <string name="calc_deposits">Deposits</string>
+    <string name="calc_monthly">Monthly</string>
+    <string name="calc_fortnightly">Fortnightly</string>
+    <string name="calc_weekly">Weekly</string>
+    <string name="calc_each_repayment">Each repayment</string>
+    <string name="calc_repayment_count">Number of repayments</string>
+    <string name="calc_total_paid">Total paid</string>
+    <string name="calc_total_interest">Total interest</string>
+    <string name="calc_loan_note">A guide only: the same repayment each time, with interest worked out on what\'s left. Your lender\'s fees and rate changes aren\'t in it.</string>
+    <string name="calc_start_amount">Start with</string>
+    <string name="calc_deposit">Each deposit</string>
+    <string name="calc_balance">You\'ll have</string>
+    <string name="calc_put_in">You put in</string>
+    <string name="calc_interest_earned">Interest earned</string>
+    <string name="calc_savings_note">A guide only: interest added each time a deposit goes in, at the same rate throughout, before any tax.</string>
+    <string name="calc_item">Item %s</string>
+    <string name="calc_add_item">Add another item</string>
+    <string name="calc_remove_item">Remove item %s</string>
+    <string name="calc_size">Size</string>
+    <string name="calc_per_weight">%1$s per 100 g · %2$s per kg</string>
+    <string name="calc_per_volume">%1$s per 100 mL · %2$s per L</string>
+    <string name="calc_per_each">%s each</string>
+    <string name="calc_cheapest">Cheapest</string>
+    <string name="calc_unit_price_note">Only items measured the same way (by weight, by volume, or each) are compared.</string>
+    <string name="calc_distance_km">Distance (km)</string>
+    <string name="calc_distance_mi">Distance (miles)</string>
+    <string name="calc_use_l100">Fuel use (L/100 km)</string>
+    <string name="calc_use_mpg">Fuel use (mpg)</string>
+    <string name="calc_price_cents">Fuel price (cents a litre)</string>
+    <string name="calc_price_dollars">Fuel price ($ a litre)</string>
+    <string name="calc_price_gal">Fuel price ($ a gallon)</string>
+    <string name="calc_one_way">One way</string>
+    <string name="calc_return_trip">There and back</string>
+    <string name="calc_people_sharing">People sharing</string>
+    <string name="calc_fuel_litres">Fuel needed (L)</string>
+    <string name="calc_fuel_gallons">Fuel needed (gallons)</string>
+    <string name="calc_trip_cost">Trip cost</string>
+    <string name="calc_decimal">Decimal</string>
+    <string name="calc_hex">Hexadecimal</string>
+    <string name="calc_binary">Binary</string>
+    <string name="calc_octal">Octal</string>
+    <string name="calc_not_base">That isn\'t a %s number.</string>
+    <string name="calc_bases_note">Whole numbers only. Type in any box and the others follow.</string>
+
     <!-- When it can't work it out -->
     <string name="calc_divide_by_zero">Can\'t divide by 0</string>
     <string name="calc_not_a_number">That has no answer</string>
@@ -51,17 +233,24 @@
 
     <!-- History -->
     <string name="calc_clear_history">Clear history</string>
-    <string name="calc_clear_history_sure">Your past sums are deleted from this phone. This can\'t be undone.</string>
+    <string name="calc_clear_history_sure">Your past sums are deleted from this phone. Pinned sums stay. This can\'t be undone.</string>
     <string name="calc_history_cleared">History cleared</string>
     <string name="calc_history_empty">Sums you work out show here.</string>
-    <string name="calc_history_tip">Tap one to use its answer. Hold to copy it.</string>
+    <string name="calc_history_tip">Tap a sum to use its answer. Hold it to pin, copy or delete it.</string>
+    <string name="calc_history_search">Search your sums</string>
+    <string name="calc_history_none">No sums match that.</string>
+    <string name="calc_history_row_pinned">Pinned. %1$s equals %2$s</string>
+    <string name="calc_use_answer">Use the answer</string>
+    <string name="calc_pin">Pin to the top</string>
+    <string name="calc_unpin">Unpin</string>
+    <string name="calc_delete_sum">Delete</string>
     <string name="calc_history_row">%1$s equals %2$s</string>
 
     <!-- Settings -->
-    <string name="calc_settings_desc">How numbers show, the keys, your history, and the look of the app.</string>
+    <string name="calc_settings_desc">How numbers show, the converter, the tools, your history, and the look of the app.</string>
     <string name="calc_section">Calculator</string>
     <string name="calc_page">Numbers and keys</string>
-    <string name="calc_page_desc">Degrees or radians, decimal places, the keys and your history.</string>
+    <string name="calc_page_desc">Degrees or radians, decimal places, fractions, what opens first, and your history.</string>
     <string name="calc_section_numbers">Numbers</string>
     <string name="calc_angles">Angles</string>
     <string name="calc_angles_info">What sin, cos and tan take, and what their inverses give back. The Deg key changes it too.</string>
@@ -75,21 +264,59 @@
     <string name="calc_section_keys">Keys</string>
     <string name="calc_vibrate">Vibrate on each key</string>
     <string name="calc_vibrate_info">A small tap you can feel as you type.</string>
-    <string name="calc_sci_open">Scientific keys open</string>
-    <string name="calc_sci_open_info">Show the scientific keys in portrait without tapping Scientific. Turned on its side, they always show.</string>
+    <string name="calc_fractions">Answers as fractions</string>
+    <string name="calc_fractions_info">0.75 shows as 3/4 when an answer is a fraction (with a bottom number up to 10,000). The a/b key changes it too.</string>
+    <string name="calc_mixed">Fractions over 1</string>
+    <string name="calc_mixed_info">How a fraction bigger than 1 shows.</string>
+    <string name="calc_mixed_yes">Mixed (1 1/2)</string>
+    <string name="calc_mixed_no">Top-heavy (3/2)</string>
+    <string name="calc_start_in">Open in</string>
+    <string name="calc_start_in_info">What shows when you open Plenty Calculator. Shortcuts, the widget and the Quick Settings tile open what they say.</string>
+    <string name="calc_start_last">Where I left off</string>
+    <string name="calc_shortcuts_note">Shortcuts: hold the app icon for the converter, GST and tip and split. There\'s also a calculator widget for your home screen, and a Quick Settings tile (edit your Quick Settings to add it).</string>
+    <string name="calc_currency_is_on">Currency on</string>
+    <string name="calc_currency_is_off">Currency off</string>
+    <string name="calc_gst_summary">GST %s, fuel prices</string>
+    <string name="calc_converter_desc">Currency rates, and your saved and recent conversions.</string>
+    <string name="calc_currency_rates">Currency rates</string>
+    <string name="calc_currency_rates_info">Fetches exchange rates from Frankfurter (free, no account, nothing about you sent) and keeps them on your phone. Off: currency isn\'t used and the kept rates are deleted. This is the only part of Plenty Calculator that uses the internet.</string>
+    <string name="calc_rates_update_now">Update the rates now</string>
+    <string name="calc_rates_credit">Rates are reference rates from central banks, gathered by Frankfurter (frankfurter.dev). They update through the day and are a guide: a bank or card\'s rate will differ a little.</string>
+    <string name="calc_saved_and_recent">Saved and recent</string>
+    <string name="calc_clear_saved">Clear saved conversions</string>
+    <string name="calc_clear_saved_sure">Your saved conversions are removed. The units themselves stay as they are.</string>
+    <string name="calc_clear_recent">Clear recent conversions</string>
+    <string name="calc_recent_cleared">Recent conversions cleared</string>
+    <string name="calc_units_note">Every unit uses its exact definition (an inch is exactly 2.54 cm). Australian cups are 250 mL and tablespoons 20 mL; US and UK measures are listed separately.</string>
+    <string name="calc_tools_desc">The GST rate and how fuel prices are typed.</string>
+    <string name="calc_gst_rate">GST rate</string>
+    <string name="calc_gst_rate_info" formatted="false">Australia\'s GST is 10%. If it changes, or you use another country\'s GST or VAT, set it here.</string>
+    <string name="calc_gst_rate_hint">Rate in percent, like 10</string>
+    <string name="calc_gst_rate_bad">That needs to be a percentage from 0 to 100</string>
+    <string name="calc_gst_reset" formatted="false">Back to 10%</string>
+    <string name="calc_fuel_prices">Fuel prices typed in</string>
+    <string name="calc_fuel_prices_info">Servos show cents a litre (189.9). Pick dollars if you\'d rather type 1.899.</string>
+    <string name="calc_fuel_cents">Cents a litre</string>
+    <string name="calc_fuel_dollars">Dollars a litre</string>
+    <string name="calc_tools_units_note">Trip fuel cost uses km and litres, or miles and gallons, by the Units setting under Language and region.</string>
+    <string name="calc_thanks">Made with</string>
+    <string name="calc_rates_by">Currency rates</string>
+    <string name="calc_built_on">Built on</string>
     <string name="calc_keep_history">Keep history</string>
     <string name="calc_keep_history_info">Remember the last 200 sums on this phone.</string>
     <string name="calc_about">About Plenty Calculator</string>
-    <string name="calc_about_desc">Version, licence and source code.</string>
+    <string name="calc_about_desc">Version, licence, source code, and what it\'s made with.</string>
     <string name="calc_version">Version</string>
     <string name="calc_licence">Licence</string>
     <string name="calc_source">Source code</string>
-    <string name="calc_privacy_title">Nothing leaves your phone</string>
-    <string name="calc_privacy">Plenty Calculator has no internet access at all. Your sums and history stay on this phone.</string>
+    <string name="calc_privacy_title">Your sums stay on your phone</string>
+    <string name="calc_privacy">Your sums, history, memory and conversions stay on this phone. Plenty Calculator only goes online if you turn on currency, to fetch public exchange rates, and nothing about you is sent.</string>
+    <string name="calc_privacy_internet">Internet: only for currency rates, and only once you turn currency on. One request for public rates from Frankfurter, with no account, no tracking and nothing about you or your sums in it. No ads, no analytics. Plenty Calculator never joins Plenty Connect: there\'s nothing to sync.</string>
 
     <!-- Your data -->
     <string name="calc_not_history">That isn\'t a Plenty Calculator history file.</string>
     <string name="calc_import_too_big">That file is too big to be a Plenty Calculator history.</string>
+    <string name="calc_import_extras">Added your saved conversions and memory</string>
     <string name="calc_import_nothing">Nothing new: those sums are already in your history</string>
     <plurals name="calc_imported">
         <item quantity="one">Added %d sum to your history</item>

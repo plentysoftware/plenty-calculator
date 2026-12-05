@@ -41,21 +41,24 @@
   <img src="https://apps.plentysoftware.org/calculator/shots/4.webp" width="200" alt="Plenty Calculator: main screen, dark">
 </p>
 
-Plenty Calculator is a clean, simple calculator. Tap Scientific, or turn your phone on its side, for the scientific keys. It has no internet access at all.
+Plenty Calculator is a clean calculator that grows into a full toolkit: Basic and Scientific, a converter with 18 kinds of units (currency included), and everyday tools like GST, tip and split, date maths, loans and unit prices. Everything works offline; only currency goes online, and only once you turn it on.
 
 > **Testing.** Plenty Calculator is in testing (versions 0.x; the badge above shows the newest). It works, but expect rough edges, and back up anything important. Releases marked "(testing)" may not have been tried on a phone yet.
 
 ## What it does
 
+- **One menu for everything**: tap the name in the top bar to switch between Basic, Scientific, the Converter and the tools.
 - **Answers as you type**: See the answer before you press equals.
-- **Scientific**: Trig in degrees or radians, powers, roots, logs, factorials, π and e.
-- **Sideways**: Turn your phone on its side and every key shows at once.
-- **History**: Your past sums, ready to use again or copy.
-- **Copy and Paste**: Hold the sum to copy the answer, or paste a number or sum from anywhere.
+- **Scientific**: Trig in degrees or radians, powers, roots, logs, factorials, π and e, plus memory keys (MC, MR, M+, M−). Turn your phone on its side and every key shows at once.
+- **Answers as fractions**: 0.75 as 3/4, 1.5 as 1 1/2, with the a/b key or in settings.
+- **Converter**: currency, length, weight, temperature, volume (Australian cups and 20 mL tablespoons), area (squares and acres), speed, time, data, internet speed, fuel use, power, energy, pressure, angle, force, torque and frequency. Type in either box, swap, save the ones you use, and send an answer to the calculator.
+- **Tools**: GST (rate changeable in settings), percent and discount, tip and split, date maths (days between dates, working days, add or take away), loan repayments and savings, unit price (which pack is cheaper), trip fuel cost, and number bases (decimal, hex, binary, octal).
+- **History**: Your past sums, searchable, with pins for the ones you keep coming back to.
+- **Copy and Paste**: Hold the sum to copy the answer, paste a number or sum from anywhere, or convert it.
+- **Widget, tile and shortcuts**: a working calculator on your home screen, a Quick Settings tile, and icon shortcuts to the converter, GST and tip and split.
 - **Percentages done properly**: 200 + 10% is 220.
-- **Offline for good**: No internet permission at all.
-- **Plenty Connect**: sync and back up with your household's own server, over an encrypted link. Scan its QR code once and every Plenty app on the phone can join; an app installed later says Welcome back and joins with a tap. Syncs every 15 minutes (or as often as you pick) and a few seconds after you change something.
-- **Move your data**: back up to a folder you pick, or send it to another phone by QR code over Wi-Fi.
+- **Offline**: Only currency goes online, only once you turn it on, and only for public exchange rates. Plenty Calculator doesn't sync: there's nothing to.
+- **Your data**: back up your history, memory and saved conversions to a file, or send them to another phone by QR code over Wi-Fi.
 - **Make it yours** and **Accessibility**: its own colours or the Plenty Apps family colours, any colour from a wheel, corners, spacing, date format, light, dark or true black, text size, contrast and more.
 - **Privacy and security**: App lock (fingerprint, PIN or pattern) and Hide from screenshots.
 - **For tinkerers**: save your settings as a readable JSON file, bring them into another phone, and see exactly what the app stores.
@@ -85,7 +88,42 @@ real thing (SHA-256):
 <details>
 <summary><b>Why doesn't it sync or back up to my server?</b></summary>
 
-Plenty Calculator has no internet permission at all, so it can't: your sums never leave the phone. Use **Move your data** to take your history to another phone.
+There's nothing worth syncing in a calculator, so it never joins Plenty Connect and your sums never leave the phone. Use **Your data** to take your history, memory and saved conversions to another phone.
+
+</details>
+
+<details>
+<summary><b>Does it go online?</b></summary>
+
+Only for currency, and only once you turn it on (the first time you open Currency it asks, with **Turn on** and **Keep off**). It then fetches public exchange rates from [Frankfurter](https://frankfurter.dev): one HTTPS request, no account, nothing about you or your sums in it. The rates are kept on the phone so currency works offline, and they update when they're more than 6 hours old and you open Currency, or when you tap the rates line. Turn currency off in Settings, Converter, and the kept rates are deleted.
+
+</details>
+
+<details>
+<summary><b>How do I switch to the converter or a tool?</b></summary>
+
+Tap the name in the top bar (Basic, with a ▾). The menu lists Basic and Scientific, the Converter, then the tools. Settings, Numbers and keys, **Open in** picks what shows when you open the app. You can also hold the app icon for the converter, GST and tip and split.
+
+</details>
+
+<details>
+<summary><b>How does the converter work?</b></summary>
+
+Pick a kind of unit from the row at the top, then tap a unit's name to change it. Tap either box to type in it; the other one follows. ⇅ swaps the units, ☆ saves the conversion to the row at the top, and **Use in calculator** puts the answer into a sum. From the calculator, hold the sum and tap **Convert this**.
+
+</details>
+
+<details>
+<summary><b>How do the memory keys work?</b></summary>
+
+In Scientific (or turned sideways): **M+** adds the number on screen to memory, **M−** takes it away, **MR** puts what's in memory into the sum, and **MC** empties it. An **M** on the display means memory holds something.
+
+</details>
+
+<details>
+<summary><b>Can I change the GST rate?</b></summary>
+
+Yes: Settings, Tools, GST rate. It's 10% (Australia's) to start with; set it to anything from 0 to 100% for another country's GST or VAT.
 
 </details>
 
@@ -99,7 +137,7 @@ The way you'd expect: 200 + 10% is 220 (10% of 200 added on).
 <details>
 <summary><b>Where are the scientific keys?</b></summary>
 
-Tap **Scientific**, or turn the phone on its side to see every key at once. To always show them in portrait, turn on the option in settings. Degrees or radians: the **Deg** key, or settings.
+Tap the name in the top bar and pick **Scientific**, or turn the phone on its side to see every key at once. Degrees or radians: the **Deg** key, or settings.
 
 </details>
 
@@ -113,7 +151,7 @@ Hold the sum to copy the answer, or paste a number or a whole sum from anywhere.
 <details>
 <summary><b>How much history does it keep?</b></summary>
 
-The last 200 sums, on the phone only. Tap one to use it again. You can turn history off in settings.
+The last 200 sums, on the phone only, plus any you pin (pinned sums stay at the top and aren't cleared). Tap one to use it again; hold it to pin, copy or delete it. You can search them, and turn history off in settings.
 
 </details>
 
@@ -336,11 +374,13 @@ cd plenty-calculator
 
 Built on [Fossify Commons](https://github.com/FossifyOrg/Commons) (GPL-3.0). Thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
 
+Currency rates from [Frankfurter](https://frankfurter.dev), an open-source service gathering central banks' reference rates.
+
 And the libraries in every Plenty app (Android Jetpack, Material Components, Glide, ZXing and more): [every one, with its licence](https://apps.plentysoftware.org/credits/).
 
 ## Privacy
 
-No ads, no account, no analytics, no tracking, and no internet access at all. Your sums stay on your phone.
+No ads, no account, no analytics, no tracking. Your sums stay on your phone. The only time Plenty Calculator goes online is to fetch public currency rates from Frankfurter, and only once you turn currency on.
 
 ## Part of Plenty Apps
 

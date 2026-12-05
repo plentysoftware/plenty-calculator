@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="calc_widget_bg">#F2FFF8F4</color>
+    <color name="calc_widget_key">#FFFFFFFF</color>
+    <color name="calc_widget_op">#FFFFE3D4</color>
+    <color name="calc_widget_clear">#FFFADBD8</color>
+    <color name="calc_widget_text">#FF1F1B18</color>
+    <color name="calc_widget_muted">#FF7A706A</color>
+    <color name="calc_widget_op_text">#FF9A3B14</color>
+    <color name="calc_widget_clear_text">#FFA8281E</color>
+    <color name="calc_widget_eq_text">#FF1F1B18</color>
+</resources>

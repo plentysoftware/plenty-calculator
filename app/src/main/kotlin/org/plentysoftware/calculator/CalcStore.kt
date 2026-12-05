@@ -34,10 +34,77 @@ class CalcPrefs(context: Context) {
         get() = p.getBoolean("keep_history", true)
         set(v) = p.edit().putBoolean("keep_history", v).apply()
 
-    /** The scientific keys open in portrait (sideways they always show). */
-    var scientific: Boolean
-        get() = p.getBoolean("scientific", false)
-        set(v) = p.edit().putBoolean("scientific", v).apply()
+    /** The mode on screen (Basic, Scientific, Converter or a tool), so the app opens where it was left. */
+    var mode: Mode
+        get() = Mode.of(p.getString("mode", null)) ?: if (p.getBoolean("scientific", false)) Mode.SCIENTIFIC else Mode.BASIC
+        set(v) = p.edit().putString("mode", v.id).apply()
+
+    /** What the app opens in: [START_LAST] (where you left it) or a mode's id. */
+    var startIn: String
+        get() = p.getString("start_in", START_LAST)!!
+        set(v) = p.edit().putString("start_in", v).apply()
+
+    /** The mode to open in, by the Start in setting. */
+    val startMode: Mode get() = if (startIn == START_LAST) mode else Mode.of(startIn) ?: mode
+
+    /** Answers shown as fractions when they are one (0.75 as 3/4). */
+    var fractions: Boolean
+        get() = p.getBoolean("fractions", false)
+        set(v) = p.edit().putBoolean("fractions", v).apply()
+
+    /** Fractions over 1 as 1 1/2 (mixed) rather than 3/2. */
+    var mixed: Boolean
+        get() = p.getBoolean("mixed", true)
+        set(v) = p.edit().putBoolean("mixed", v).apply()
+
+    /** The memory keys' number (M+, M−, MR, MC); NaN when memory is empty. */
+    var memory: Double
+        get() = java.lang.Double.longBitsToDouble(p.getLong("memory", java.lang.Double.doubleToRawLongBits(Double.NaN)))
+        set(v) = p.edit().putLong("memory", java.lang.Double.doubleToRawLongBits(v)).apply()
+
+    val hasMemory get() = !memory.isNaN()
+
+    /** GST (or VAT) rate, in percent. Australia's is 10%. */
+    var gstRate: Double
+        get() = p.getString("gst_rate", null)?.toDoubleOrNull()?.takeIf { it in 0.0..100.0 } ?: 10.0
+        set(v) = p.edit().putString("gst_rate", v.toString()).apply()
+
+    /** Fuel prices typed in cents a litre (189.9) rather than dollars (1.899), as servos show them. */
+    var fuelCents: Boolean
+        get() = p.getBoolean("fuel_cents", true)
+        set(v) = p.edit().putBoolean("fuel_cents", v).apply()
+
+    /** Currency: [CURRENCY_ASK] until it's first opened, then on or off. */
+    var currency: Int
+        get() = p.getInt("currency", CURRENCY_ASK)
+        set(v) = p.edit().putInt("currency", v).apply()
+
+    /** A tool's or the converter's typed values, kept between visits. */
+    fun field(key: String, default: String = ""): String = p.getString("f_$key", default) ?: default
+    fun setField(key: String, v: String) = p.edit().putString("f_$key", v).apply()
+
+    /** Saved and recent conversions, as "group|from|to". */
+    var saved: List<String>
+        get() = list("saved")
+        set(v) = setList("saved", v)
+    var recent: List<String>
+        get() = list("recent")
+        set(v) = setList("recent", v)
+
+    private fun list(k: String): List<String> = try {
+        p.getString(k, null)?.let { s -> JSONArray(s).let { a -> (0 until a.length()).map { a.getString(it) } } } ?: emptyList()
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    private fun setList(k: String, v: List<String>) = p.edit().putString(k, JSONArray(v).toString()).apply()
+
+    companion object {
+        const val START_LAST = "last"
+        const val CURRENCY_ASK = 0
+        const val CURRENCY_ON = 1
+        const val CURRENCY_OFF = 2
+    }
 
     /** The sum on screen when the app was left, so it's still there next time. */
     var keys: List<String>
@@ -55,7 +122,7 @@ class CalcPrefs(context: Context) {
 object CalcHistory {
     const val MAX = 200
 
-    class Entry(val sum: String, val keys: List<String>, val answer: Double, val at: Long)
+    class Entry(val sum: String, val keys: List<String>, val answer: Double, val at: Long, val pinned: Boolean = false)
 
     private fun prefs(c: Context) = c.getSharedPreferences("plenty_calculator_history", Context.MODE_PRIVATE)
 
@@ -80,30 +147,48 @@ object CalcHistory {
         val k = o.optJSONArray("keys")
         val keys = if (k == null) emptyList() else (0 until k.length()).map { k.getString(it) }
         val at = o.optLong("at", 0L).coerceAtLeast(0L)
+        val pinned = o.optBoolean("pinned", false)
         if (sum.isBlank() || sum.length > MAX_SUM || answer.isNaN() || answer.isInfinite() || keys.size > Calc.MAX_KEYS || keys.any { it.length > 8 }) null
-        else Entry(sum, keys, answer, at)
+        else Entry(sum, keys, answer, at, pinned)
     } catch (_: Exception) {
         null
     }
 
     fun add(c: Context, e: Entry) {
         if (!CalcPrefs(c).keepHistory) return
-        val list = listOf(e) + all(c).filterNot { it.sum == e.sum && it.answer == e.answer }
-        save(c, list.take(MAX))
+        val old = all(c)
+        // the same sum again moves to the top, keeping its pin
+        val pinned = old.any { it.sum == e.sum && it.answer == e.answer && it.pinned }
+        save(c, listOf(Entry(e.sum, e.keys, e.answer, e.at, pinned)) + old.filterNot { it.sum == e.sum && it.answer == e.answer })
     }
 
-    fun clear(c: Context) = save(c, emptyList())
+    /** Pins or unpins [e]: pinned sums sit at the top and stay when history is cleared or runs past [MAX]. */
+    fun pin(c: Context, e: Entry, on: Boolean) =
+        save(c, all(c).map { if (it.sum == e.sum && it.at == e.at) Entry(it.sum, it.keys, it.answer, it.at, on) else it })
 
+    fun delete(c: Context, e: Entry) = save(c, all(c).filterNot { it.sum == e.sum && it.at == e.at })
+
+    /** Clears history; pinned sums stay unless [pins] too. */
+    fun clear(c: Context, pins: Boolean = false) = save(c, if (pins) emptyList() else all(c).filter { it.pinned })
+
+    /** Pinned first, then newest first. */
+    fun shown(list: List<Entry>) = list.filter { it.pinned } + list.filterNot { it.pinned }
+
+    /** Saves [list], keeping every pinned sum and the newest [MAX] others. */
     fun save(c: Context, list: List<Entry>) {
-        prefs(c).edit().putString("list", toJson(list).toString()).apply()
+        val kept = list.filter { it.pinned }.take(MAX) + list.filterNot { it.pinned }.take(MAX)
+        prefs(c).edit().putString("list", toJson(kept.sortedByDescending { it.at }).toString()).apply()
     }
 
     fun toJson(list: List<Entry>) = JSONArray(list.map { e ->
-        JSONObject().put("sum", e.sum).put("keys", JSONArray(e.keys)).put("answer", e.answer).put("at", e.at)
+        JSONObject().put("sum", e.sum).put("keys", JSONArray(e.keys)).put("answer", e.answer).put("at", e.at).also { if (e.pinned) it.put("pinned", true) }
     })
 }
 
-/** Move your data: your history as one .json file. Bringing one in adds the sums you don't have. */
+/**
+ * Your data: history (with pins), the memory number, and saved and recent conversions, as one .json file. Bringing
+ * one in adds the sums and conversions you don't have; its memory number is used only if yours is empty.
+ */
 object CalcData : PlentyDataSource {
     override val appName = "Plenty Calculator"
     override val kind = "history"
@@ -113,8 +198,19 @@ object CalcData : PlentyDataSource {
     override fun export(context: Context) = PlentyExport(
         "plenty-calculator-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date()) + ".json",
         "application/json",
-        JSONObject().put("app", "calculator").put("history", CalcHistory.toJson(CalcHistory.all(context))).toString(2).toByteArray(),
+        JSONObject().put("app", "calculator").put("history", CalcHistory.toJson(CalcHistory.all(context))).also { o ->
+            val prefs = CalcPrefs(context)
+            if (prefs.hasMemory) o.put("memory", prefs.memory)
+            o.put("saved", JSONArray(prefs.saved))
+            o.put("recent", JSONArray(prefs.recent))
+        }.toString(2).toByteArray(),
     )
+
+    /** A conversion as stored ("length|cm|in"): short, and only letters, digits and _ between the bars. */
+    private val CONVERSION = Regex("^[a-z]{1,12}\\|[A-Za-z0-9_]{1,12}\\|[A-Za-z0-9_]{1,12}$")
+
+    private fun conversions(a: JSONArray?): List<String> =
+        if (a == null) emptyList() else (0 until minOf(a.length(), 100)).mapNotNull { a.optString(it, "").takeIf(CONVERSION::matches) }
 
     override fun import(context: Context, bytes: ByteArray, name: String?): String {
         // 200 sums are a few tens of KB: anything this big isn't a calculator history
@@ -125,16 +221,25 @@ object CalcData : PlentyDataSource {
             throw IllegalArgumentException(context.getString(R.string.calc_not_history))
         }
         val a = o.optJSONArray("history") ?: throw IllegalArgumentException(context.getString(R.string.calc_not_history))
+        val prefs = CalcPrefs(context)
+        val saved = conversions(o.optJSONArray("saved")).filterNot { it in prefs.saved }
+        prefs.saved = (prefs.saved + saved).take(ConverterScreen.MAX_SAVED)
+        prefs.recent = (prefs.recent + conversions(o.optJSONArray("recent"))).distinct().take(ConverterScreen.MAX_RECENT)
+        val memory = o.optDouble("memory", Double.NaN)
+        val tookMemory = !prefs.hasMemory && !memory.isNaN() && !memory.isInfinite()
+        if (tookMemory) prefs.memory = memory
         val have = CalcHistory.all(context)
         // only the newest MAX are kept anyway, so a huge file isn't read through to the end
         val add = (0 until minOf(a.length(), CalcHistory.MAX * 5)).mapNotNull { i -> a.optJSONObject(i)?.let(CalcHistory::entry) }
             .distinctBy { it.sum to it.at }
             .filter { n -> have.none { it.sum == n.sum && it.at == n.at } }
-        if (add.isEmpty()) return context.getString(R.string.calc_import_nothing)
-        val kept = (have + add).sortedByDescending { it.at }.take(CalcHistory.MAX)
-        CalcHistory.save(context, kept)
+        if (add.isEmpty()) {
+            return context.getString(if (saved.isEmpty() && !tookMemory) R.string.calc_import_nothing else R.string.calc_import_extras)
+        }
+        CalcHistory.save(context, have + add)
         // what was actually added (an old sum past the newest 200 isn't kept)
-        val n = add.count { e -> kept.any { it === e } }
+        val after = CalcHistory.all(context)
+        val n = add.count { e -> after.any { it.sum == e.sum && it.at == e.at } }
         return context.resources.getQuantityString(R.plurals.calc_imported, n, n)
     }
 }

@@ -3,8 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- a calculator never goes online -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- Only for currency rates, and only once currency is turned on (see CalcRates). Nothing else goes online. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
 
     <application
@@ -43,10 +43,10 @@
             </intent-filter>
         </activity>
 
-        <!-- The calculator never joins Plenty Connect (it has no internet), so it doesn't offer to open plentyconnect://
-             join links from a server's QR code, and the Plenty Connect app can't hand it a code to join with. The join
-             screen itself stays, closed to other apps: a Connect QR code scanned inside the app still opens it (and
-             says it can't connect) rather than crashing. -->
+        <!-- The calculator never joins Plenty Connect (it has nothing to sync), so it doesn't offer to open
+             plentyconnect:// join links from a server's QR code, and the Plenty Connect app can't hand it a code to
+             join with. The join screen itself stays, closed to other apps, so a Connect QR code scanned inside the
+             app doesn't crash it; CalcApp closes that screen at once with a note saying where to scan it. -->
         <activity
             android:name="org.plentysoftware.connect.ConnectJoinActivity"
             android:exported="false"
@@ -56,6 +56,31 @@
         <activity
             android:name="org.plentysoftware.connect.ConnectAutoJoinActivity"
             tools:node="remove" />
+
+        <!-- the home screen widget -->
+        <receiver
+            android:name=".CalcWidget"
+            android:exported="false"
+            android:label="@string/app_home_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/calc_widget_info" />
+        </receiver>
+
+        <!-- the Quick Settings tile -->
+        <service
+            android:name=".CalcTileService"
+            android:exported="true"
+            android:icon="@drawable/calc_ic_calc"
+            android:label="@string/calc_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"
