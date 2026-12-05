@@ -87,7 +87,8 @@ class MainActivity : CalcBaseActivity() {
         // a sum saved by an older version, or left far too long, is cut back rather than slowing every key
         while (keys.size > Calc.MAX_KEYS) keys.removeAt(keys.size - 1)
         // a shortcut, the Quick Settings tile or the widget can ask for a mode; otherwise the Start in setting decides
-        mode = modeFrom(intent) ?: if (savedInstanceState != null) prefs.mode else prefs.startMode
+        // (only on a fresh start: turned sideways, it stays on whatever was picked since)
+        mode = if (savedInstanceState != null) prefs.mode else modeFrom(intent) ?: prefs.startMode
         prefs.mode = mode
         build()
         org.plentysoftware.welcome.PlentyWelcome.maybeShow(this)

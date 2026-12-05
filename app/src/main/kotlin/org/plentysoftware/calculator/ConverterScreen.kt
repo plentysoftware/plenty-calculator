@@ -440,8 +440,9 @@ class ConverterScreen(private val a: MainActivity) {
             card.addView(ui.words(a.getString(R.string.calc_currency_off_text), 15f, ui.text).apply { setPadding(0, dp(8), 0, dp(16)) })
             card.addView(ui.bigButton(a.getString(R.string.calc_turn_on), true) {
                 prefs.currency = CalcPrefs.CURRENCY_ON
+                // fetch first, so the card shows "Getting today's rates" rather than a failure
+                CalcRates.fetch(a) { if (root != null) draw() }
                 draw()
-                CalcRates.fetch(a) { draw() }
             }, ui.full())
             if (state == CalcPrefs.CURRENCY_ASK) card.addView(ui.bigButton(a.getString(R.string.calc_keep_off), false) {
                 prefs.currency = CalcPrefs.CURRENCY_OFF
