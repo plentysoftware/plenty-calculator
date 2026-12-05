@@ -129,6 +129,7 @@ class CalcUi(val a: Activity) {
     /** Two things side by side, sharing the width. */
     fun pair(left: View, right: View) = LinearLayout(a).apply {
         orientation = LinearLayout.HORIZONTAL
+        isBaselineAligned = false
         addView(left, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         addView(right, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
     }
@@ -168,7 +169,8 @@ class CalcUi(val a: Activity) {
      * picked.
      */
     fun pills(box: ViewGroup, options: List<Pair<String, String>>, selected: String, scroll: Boolean = false, onPick: (String) -> Unit): (String) -> Unit {
-        val row = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL }
+        // not lined up by their words' baseline: with large text a two-line pill would sit lower than its neighbour
+        val row = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         val views = ArrayList<Pair<String, TextView>>()
         fun paint(sel: String) = views.forEach { (id, v) ->
             val on = id == sel
@@ -180,8 +182,10 @@ class CalcUi(val a: Activity) {
             val v = words(label, 14f, opText, bold = true).apply {
                 gravity = Gravity.CENTER
                 minHeight = dp(if (PlentyTheme.bigTouch(a)) 48 else 42)
-                setPadding(dp(14), 0, dp(14), 0)
-                maxLines = 1
+                setPadding(dp(14), dp(6), dp(14), dp(6))
+                // a row that shares the width can wrap onto two lines (large text); a scrolling row never needs to
+                maxLines = if (scroll) 1 else 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
@@ -192,7 +196,7 @@ class CalcUi(val a: Activity) {
             button(v)
             views.add(id to v)
             row.addView(v, if (scroll) LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) }
-            else LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (views.size > 1) marginStart = dp(8) })
+            else LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { if (views.size > 1) marginStart = dp(8) })
         }
         paint(selected)
         if (scroll) box.addView(HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; addView(row) }, full())

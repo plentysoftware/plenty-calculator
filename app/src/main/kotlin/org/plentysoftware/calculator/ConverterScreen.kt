@@ -517,7 +517,7 @@ class ConverterScreen(private val a: MainActivity) {
         val col = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
         val gap = dp(if (landscape) 8 else 10)
         keys.chunked(4).forEachIndexed { r, rowKeys ->
-            val row = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL }
+            val row = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
             rowKeys.forEachIndexed { c, k ->
                 val (bg, fg) = when (k.kind) {
                     1 -> ui.opBg to ui.opText
