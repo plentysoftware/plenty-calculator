@@ -56,7 +56,7 @@ class CalcSettingsActivity : CalcBaseActivity() {
                             s(if (prefs.currency == CalcPrefs.CURRENCY_ON) R.string.calc_currency_is_on else R.string.calc_currency_is_off)
                         }),
                         SettingsRow.Page(s(R.string.calc_menu_tools), R.drawable.calc_ic_gst, TOOLS, summary = {
-                            s(R.string.calc_gst_summary, rate())
+                            getString(R.string.calc_gst_summary, rate())
                         }),
                     )
                 ),

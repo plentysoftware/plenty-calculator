@@ -91,15 +91,17 @@ class CalcUi(val a: Activity) {
      * Typed sums work too (100/3, 2*45.5), worked out as you go.
      */
     fun numberField(label: String, key: String, default: String = "", hint: String = "0", whole: Boolean = false, onChange: () -> Unit): EditText {
+        // inside apply, "text" would be the box's own text
+        val ink = text
         val field = EditText(a).apply {
             setText(prefs.field(key, default))
             this.hint = hint
             setHintTextColor(muted)
-            setTextColor(text)
+            setTextColor(ink)
             textSize = 20f
             isSingleLine = true
             inputType = if (whole) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            background = PlentyUi.rounded(a, PlentyTheme.mix(card, text, if (dark) 0.08f else 0.05f), 16, stroke = edge)
+            background = PlentyUi.rounded(a, PlentyTheme.mix(card, ink, if (dark) 0.08f else 0.05f), 16, stroke = edge)
             setPadding(dp(14), dp(10), dp(14), dp(10))
             minHeight = dp(52)
             contentDescription = label

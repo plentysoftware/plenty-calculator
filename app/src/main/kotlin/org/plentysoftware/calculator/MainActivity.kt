@@ -948,10 +948,10 @@ class MainActivity : CalcBaseActivity() {
         val search = android.widget.EditText(this).apply {
             hint = getString(R.string.calc_history_search)
             contentDescription = hint
-            setHintTextColor(muted)
-            setTextColor(text)
+            setHintTextColor(ui.muted)
+            setTextColor(ui.text)
             isSingleLine = true
-            background = PlentyUi.rounded(this@MainActivity, card, 24, stroke = ui.edge)
+            background = PlentyUi.rounded(this@MainActivity, ui.card, 24, stroke = ui.edge)
             setPadding(dp(16), 0, dp(16), 0)
             minHeight = dp(48)
             setCompoundDrawablesRelativeWithIntrinsicBounds(org.fossify.commons.R.drawable.ic_search_vector, 0, 0, 0)
