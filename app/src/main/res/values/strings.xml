@@ -233,7 +233,7 @@
 
     <!-- History -->
     <string name="calc_clear_history">Clear history</string>
-    <string name="calc_clear_history_sure">Your past sums are deleted from this phone. Pinned sums stay. This can\'t be undone.</string>
+    <string name="calc_clear_history_sure">Your past sums go to the recycle bin, where they\'re kept for 30 days in case you want them back. Pinned sums stay.</string>
     <string name="calc_history_cleared">History cleared</string>
     <string name="calc_history_empty">Sums you work out show here.</string>
     <string name="calc_history_tip">Tap a sum to use its answer. Hold it to pin, copy or delete it.</string>
@@ -274,9 +274,6 @@
     <string name="calc_start_in_info">What shows when you open Plenty Calculator. Shortcuts, the widget and the Quick Settings tile open what they say.</string>
     <string name="calc_start_last">Where I left off</string>
     <string name="calc_shortcuts_note">Shortcuts: hold the app icon for the converter, GST and tip and split. There\'s also a calculator widget for your home screen, and a Quick Settings tile (edit your Quick Settings to add it).</string>
-    <string name="calc_currency_is_on">Currency on</string>
-    <string name="calc_currency_is_off">Currency off</string>
-    <string name="calc_gst_summary">GST %s, fuel prices</string>
     <string name="calc_converter_desc">Currency rates, and your saved and recent conversions.</string>
     <string name="calc_currency_rates">Currency rates</string>
     <string name="calc_currency_rates_info">Fetches exchange rates from Frankfurter (free, no account, nothing about you sent) and keeps them on your phone. Off: currency isn\'t used and the kept rates are deleted. This is the only part of Plenty Calculator that uses the internet.</string>
@@ -284,7 +281,7 @@
     <string name="calc_rates_credit">Rates are reference rates from central banks, gathered by Frankfurter (frankfurter.dev). They update through the day and are a guide: a bank or card\'s rate will differ a little.</string>
     <string name="calc_saved_and_recent">Saved and recent</string>
     <string name="calc_clear_saved">Clear saved conversions</string>
-    <string name="calc_clear_saved_sure">Your saved conversions are removed. The units themselves stay as they are.</string>
+    <string name="calc_clear_saved_sure">Your saved conversions go to the recycle bin for 30 days. The units themselves stay as they are.</string>
     <string name="calc_clear_recent">Clear recent conversions</string>
     <string name="calc_recent_cleared">Recent conversions cleared</string>
     <string name="calc_units_note">Every unit uses its exact definition (an inch is exactly 2.54 cm). Australian cups are 250 mL and tablespoons 20 mL; US and UK measures are listed separately.</string>
@@ -299,19 +296,11 @@
     <string name="calc_fuel_cents">Cents a litre</string>
     <string name="calc_fuel_dollars">Dollars a litre</string>
     <string name="calc_tools_units_note">Trip fuel cost uses km and litres, or miles and gallons, by the Units setting under Language and region.</string>
-    <string name="calc_thanks">Made with</string>
-    <string name="calc_rates_by">Currency rates</string>
-    <string name="calc_built_on">Built on</string>
     <string name="calc_keep_history">Keep history</string>
     <string name="calc_keep_history_info">Remember the last 200 sums on this phone.</string>
-    <string name="calc_about">About Plenty Calculator</string>
-    <string name="calc_about_desc">Version, licence, source code, and what it\'s made with.</string>
-    <string name="calc_version">Version</string>
-    <string name="calc_licence">Licence</string>
-    <string name="calc_source">Source code</string>
     <string name="calc_privacy_title">Your sums stay on your phone</string>
-    <string name="calc_privacy">Your sums, history, memory and conversions stay on this phone. Plenty Calculator only goes online if you turn on currency, to fetch public exchange rates, and nothing about you is sent.</string>
-    <string name="calc_privacy_internet">Internet: only for currency rates, and only once you turn currency on. One request for public rates from Frankfurter, with no account, no tracking and nothing about you or your sums in it. No ads, no analytics. Plenty Calculator never joins Plenty Connect: there\'s nothing to sync.</string>
+    <string name="calc_privacy">Your sums, history, memory and conversions stay on this phone. Plenty Calculator never joins Plenty Connect and sends nothing about you anywhere. It only goes online if you turn on currency, to fetch public exchange rates.</string>
+    <string name="calc_privacy_internet">The internet is used for one thing only: currency rates, once you turn currency on. That\'s one request for public rates from Frankfurter, with no account, no tracking and nothing about you or your sums in it. Move to a new phone goes straight to your other phone over your own Wi-Fi, encrypted, and never through the internet. No ads, no analytics, no crash reports sent anywhere. Plenty Calculator never joins Plenty Connect: there\'s nothing to sync.</string>
 
     <!-- Your data -->
     <string name="calc_not_history">That isn\'t a Plenty Calculator history file.</string>
@@ -322,4 +311,32 @@
         <item quantity="one">Added %d sum to your history</item>
         <item quantity="other">Added %d sums to your history</item>
     </plurals>
+    <string name="calc_privacy_online_label">Going online</string>
+    <string name="calc_credit_rates">Currency rates: Frankfurter</string>
+    <!-- Make it yours: the widget and the Quick Settings tile -->
+    <string name="calc_widgets_label">Home screen</string>
+    <string name="calc_add_widget">Add the calculator widget</string>
+    <string name="calc_add_widget_info">A working calculator on your home screen: the basic keys and the display. Tap the display to open the app.</string>
+    <string name="calc_add_widget_by_hand">Your home screen can\'t add it from here. Hold an empty spot on the home screen, tap Widgets, then find Calculator.</string>
+    <string name="calc_add_tile">Add the Quick Settings tile</string>
+    <string name="calc_add_tile_info">Opens the calculator from the Quick Settings panel you pull down from the top of the screen.</string>
+    <string name="calc_add_tile_by_hand">Pull down Quick Settings, tap the pencil to edit, then drag Calculator into place.</string>
+    <!-- the recycle bin -->
+    <string name="calc_bin_sum">A sum from History</string>
+    <string name="calc_bin_history_detail">Cleared from History</string>
+    <string name="calc_bin_saved_detail">Cleared from the converter</string>
+    <plurals name="calc_bin_history">
+        <item quantity="one">History: %d sum</item>
+        <item quantity="other">History: %d sums</item>
+    </plurals>
+    <plurals name="calc_bin_saved">
+        <item quantity="one">%d saved conversion</item>
+        <item quantity="other">%d saved conversions</item>
+    </plurals>
+    <plurals name="calc_data_sums">
+        <item quantity="one">%d sum</item>
+        <item quantity="other">%d sums</item>
+    </plurals>
+    <!-- the decimal key where the region writes a decimal comma (Settings, Format) -->
+    <string name="calc_comma">Decimal comma</string>
 </resources>

@@ -1,9 +1,8 @@
 package org.plentysoftware.calculator
 
-import android.app.Activity
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
+import org.plentysoftware.bin.PlentyBin
+import org.plentysoftware.settings.PlentyPermissions
 import org.plentysoftware.settings.PlentySettingsScreen
 import org.plentysoftware.settings.SettingsPage
 import org.plentysoftware.settings.SettingsRow
@@ -13,7 +12,10 @@ import org.plentysoftware.ui.PlentyDialogs
 import org.plentysoftware.ui.ask
 import org.fossify.commons.extensions.toast
 
-/** Plenty Calculator's settings: the same pages as every Plenty app, with the calculator's own first. */
+/**
+ * Plenty Calculator's settings: the same main page as every Plenty app (SharedPages.main), without Plenty Connect (the
+ * calculator never syncs), with the calculator's own pages where every app's own settings go.
+ */
 class CalcSettingsActivity : CalcBaseActivity() {
     private lateinit var screen: PlentySettingsScreen
     private val prefs by lazy { CalcPrefs(this) }
@@ -36,39 +38,46 @@ class CalcSettingsActivity : CalcBaseActivity() {
         CALCULATOR -> calculator()
         CONVERTER -> converter()
         TOOLS -> tools()
-        ABOUT -> about()
+        // the shared Privacy and security page, with what the calculator does online under it
+        SharedPages.PRIVACY -> SharedPages.privacy(this, { screen.draw() }, listOf(
+            SettingsSection(s(R.string.calc_privacy_online_label), listOf(SettingsRow.Note(s(R.string.calc_privacy_internet)))),
+        ))
         else -> SharedPages.shared(this, id) { screen.draw() }
     }
 
     private fun main(): SettingsPage {
         SharedPages.issuesUrl = "$REPO/issues"
-        return SharedPages.main(
+        val main = SharedPages.main(
             context = this,
             icon = R.drawable.calc_ic_calc,
             description = s(R.string.calc_settings_desc),
             appSections = listOf(
                 SettingsSection(
                     s(R.string.calc_section), listOf(
-                        SettingsRow.Page(s(R.string.calc_page), R.drawable.calc_ic_calc, CALCULATOR, summary = {
-                            s(if (prefs.degrees) R.string.calc_degrees else R.string.calc_radians)
-                        }),
-                        SettingsRow.Page(s(R.string.calc_mode_converter), R.drawable.calc_ic_convert, CONVERTER, summary = {
-                            s(if (prefs.currency == CalcPrefs.CURRENCY_ON) R.string.calc_currency_is_on else R.string.calc_currency_is_off)
-                        }),
-                        SettingsRow.Page(s(R.string.calc_menu_tools), R.drawable.calc_ic_gst, TOOLS, summary = {
-                            getString(R.string.calc_gst_summary, rate())
-                        }),
+                        SettingsRow.Page(s(R.string.calc_page), R.drawable.calc_ic_calc, CALCULATOR),
+                        SettingsRow.Page(s(R.string.calc_mode_converter), R.drawable.calc_ic_convert, CONVERTER),
+                        SettingsRow.Page(s(R.string.calc_menu_tools), R.drawable.calc_ic_gst, TOOLS),
                     )
                 ),
             ),
-            // no reminders or alerts: the Notifications section (and Android's notification settings) isn't shown
+            // no reminders or alerts: no Notifications row
             notifications = false,
+            // no Plenty Connect: the calculator has nothing to sync (Declan's decision for 0.20.0)
             connect = false,
-            bin = false,
-            privacyRows = listOf(SettingsRow.Note(s(R.string.calc_privacy_internet))),
-            helpUrl = "$REPO#readme",
-            aboutPage = ABOUT,
+            // deleted sums and cleared history go to the shared recycle bin
+            bin = true,
+            helpUrl = "$REPO#help",
+            about = SharedPages.AboutInfo(
+                sourceUrl = REPO,
+                credits = listOf(getString(R.string.calc_credit_rates) to "https://frankfurter.dev"),
+            ),
         )
+        // Permissions only when there's something to allow (the camera, for scanning the other phone's code in Move to
+        // a new phone): a page saying "none" isn't worth a row
+        if (PlentyPermissions.declared(this).isNotEmpty()) return main
+        return SettingsPage(main.id, main.title, main.icon, main.description,
+            main.sections.filterNot { section -> section.rows.any { it is SettingsRow.Page && it.pageId == SharedPages.PERMISSIONS } },
+            main.shape)
     }
 
     private fun calculator() = SettingsPage(
@@ -111,11 +120,12 @@ class CalcSettingsActivity : CalcBaseActivity() {
             SettingsSection(
                 s(R.string.calc_history), listOf(
                     SettingsRow.Toggle(s(R.string.calc_keep_history), s(R.string.calc_keep_history_info), get = { prefs.keepHistory }, set = { prefs.keepHistory = it }),
-                    SettingsRow.Action(s(R.string.calc_clear_history), danger = true, value = { CalcHistory.all(this).size.toString() }) { a ->
+                    SettingsRow.Action(s(R.string.calc_clear_history), danger = true, value = { CalcHistory.all(this).count { !it.pinned }.toString() }) { a ->
                         PlentyDialogs.show(a, s(R.string.calc_clear_history), s(R.string.calc_clear_history_sure), s(R.string.calc_clear), {
                             CalcHistory.clear(a)
                             toast(R.string.calc_history_cleared)
                             screen.draw()
+                            PlentyBin.tellIfPending(a)
                         }, s(android.R.string.cancel))
                     },
                 )
@@ -123,7 +133,7 @@ class CalcSettingsActivity : CalcBaseActivity() {
         )
     )
 
-    private fun rate() = Calc.format(prefs.gstRate, null, false) + "%"
+    private fun rate() = CalcFormat.shown(Calc.format(prefs.gstRate, null, false)) + "%"
 
     private fun converter() = SettingsPage(
         CONVERTER, s(R.string.calc_mode_converter), R.drawable.calc_ic_convert, s(R.string.calc_converter_desc), listOf(
@@ -147,8 +157,14 @@ class CalcSettingsActivity : CalcBaseActivity() {
                 s(R.string.calc_saved_and_recent), listOf(
                     SettingsRow.Action(s(R.string.calc_clear_saved), danger = true, value = { prefs.saved.size.toString() }, visible = { prefs.saved.isNotEmpty() }) { a ->
                         PlentyDialogs.show(a, s(R.string.calc_clear_saved), s(R.string.calc_clear_saved_sure), s(R.string.calc_clear), {
+                            val saved = prefs.saved
+                            if (saved.isNotEmpty()) {
+                                PlentyBin.put(a, CalcHistory.BIN_SAVED, resources.getQuantityString(R.plurals.calc_bin_saved, saved.size, saved.size),
+                                    s(R.string.calc_bin_saved_detail), org.json.JSONArray(saved).toString())
+                            }
                             prefs.saved = emptyList()
                             screen.draw()
+                            PlentyBin.tellIfPending(a)
                         }, s(android.R.string.cancel))
                     },
                     SettingsRow.Action(s(R.string.calc_clear_recent), value = { prefs.recent.size.toString() }, visible = { prefs.recent.isNotEmpty() }) { _ ->
@@ -167,7 +183,7 @@ class CalcSettingsActivity : CalcBaseActivity() {
             SettingsSection(
                 s(R.string.calc_mode_gst), listOf(
                     SettingsRow.Action(s(R.string.calc_gst_rate), s(R.string.calc_gst_rate_info), value = { rate() }) { a ->
-                        PlentyDialogs.ask(a, s(R.string.calc_gst_rate), s(R.string.calc_gst_rate_hint), Calc.format(prefs.gstRate, null, false), note = s(R.string.calc_gst_rate_info)) { t ->
+                        PlentyDialogs.ask(a, s(R.string.calc_gst_rate), s(R.string.calc_gst_rate_hint), CalcFormat.shown(Calc.format(prefs.gstRate, null, false)), note = s(R.string.calc_gst_rate_info)) { t ->
                             val v = CalcUi.number(t.removeSuffix("%"))
                             if (v == null || v < 0 || v > 100) toast(R.string.calc_gst_rate_bad) else {
                                 prefs.gstRate = v
@@ -194,35 +210,8 @@ class CalcSettingsActivity : CalcBaseActivity() {
         )
     )
 
-    private fun about() = SettingsPage(
-        ABOUT, s(R.string.calc_about), org.fossify.commons.R.drawable.plenty_ic_about, s(R.string.calc_about_desc), listOf(
-            SettingsSection(
-                null, listOf(
-                    SettingsRow.Action(s(R.string.calc_version), value = { BuildConfig.VERSION_NAME }) {},
-                    SettingsRow.Action(s(R.string.calc_licence), value = { "GPL-3.0" }) { open(it, "$REPO/blob/main/LICENSE") },
-                    SettingsRow.Action(s(R.string.calc_source), value = { REPO.removePrefix("https://") }) { open(it, REPO) },
-                )
-            ),
-            SettingsSection(
-                s(R.string.calc_thanks), listOf(
-                    SettingsRow.Action(s(R.string.calc_rates_by), value = { "frankfurter.dev" }) { open(it, "https://frankfurter.dev") },
-                    SettingsRow.Action(s(R.string.calc_built_on), value = { "Fossify Commons" }) { open(it, "https://github.com/FossifyOrg/Commons") },
-                )
-            ),
-            SettingsSection(null, listOf(SettingsRow.Note(s(R.string.calc_privacy)))),
-        )
-    )
-
-    private fun open(activity: Activity, url: String) {
-        try {
-            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (_: Exception) {
-        }
-    }
-
     companion object {
         const val CALCULATOR = "calculator"
-        const val ABOUT = "about"
         const val CONVERTER = "converter"
         const val TOOLS = "tools"
         private const val REPO = "https://github.com/plentysoftware/plenty-calculator"

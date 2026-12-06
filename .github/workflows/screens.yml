@@ -1,16 +1,20 @@
 name: Screens
 # Opens the app on an Android emulator and goes through first open, every tab, and every settings page and
 # button, in light and dark, then the icon on the home screen. Screenshots and a report go to the ci-results
-# branch (folder "screens"). Runs on every push to main, or start it by hand.
+# branch (folder "screens"; a work branch p2-x: "screens-p2-x", "calc-check-p2-x" and "screens-<variant>-p2-x").
+# Runs on every push to main and to the round's work branches, or start it by hand.
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'p2-*']
 concurrency:
   group: screens-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: write
+env:
+  # "" on main; "-p2-calculator" on a work branch, so its results don't replace main's
+  SUFFIX: ${{ github.ref_name != 'main' && format('-{0}', github.ref_name) || '' }}
 jobs:
   screens:
     runs-on: ubuntu-latest
@@ -52,14 +56,14 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           [ -f out/report.md ] && cp out/report.md report.md
-          bash plenty-apps/tools/publish_ci_result.sh screens "${{ job.status }}" build.log report.md out/shots
+          bash plenty-apps/tools/publish_ci_result.sh "screens${SUFFIX}" "${{ job.status }}" build.log report.md out/shots
       - name: Save the calculator check
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ -f calc/report.md ]; then cp calc/report.md calc-report.md; fi
-          bash plenty-apps/tools/publish_ci_result.sh calc-check "${{ job.status }}" calc.log calc-report.md calc/shots
+          bash plenty-apps/tools/publish_ci_result.sh "calc-check${SUFFIX}" "${{ job.status }}" calc.log calc-report.md calc/shots
 
   # The same screens on a small phone, a tablet and with large text, and the calculator check on each (it turns the
   # phone sideways itself: sums, history and settings). Results go to ci-results as screens-<name>.
@@ -122,4 +126,4 @@ jobs:
           if [ -f out/report.md ]; then cp out/report.md report.md; fi
           if [ -f calc/report.md ]; then cp calc/report.md calc-report.md; fi
           if [ -d calc/shots ]; then mkdir -p out/shots && cp calc/shots/* out/shots/ || true; fi
-          bash plenty-apps/tools/publish_ci_result.sh "screens-${{ matrix.name }}" "${{ job.status }}" build.log report.md calc-report.md out/shots
+          bash plenty-apps/tools/publish_ci_result.sh "screens-${{ matrix.name }}${SUFFIX}" "${{ job.status }}" build.log report.md calc-report.md out/shots

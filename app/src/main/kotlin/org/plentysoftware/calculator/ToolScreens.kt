@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.ViewCompat
+import org.fossify.commons.extensions.getDatePickerDialogTheme
 import org.plentysoftware.theme.PlentyRegion
 import org.plentysoftware.theme.PlentyTheme
 import org.plentysoftware.ui.PlentyUi
@@ -60,9 +61,9 @@ class ToolScreens(private val a: MainActivity, private val ui: CalcUi) {
     private fun num(f: EditText) = CalcUi.number(f.text.toString())
 
     /** A number with no more than 10 places (or the places setting), commas as set. */
-    private fun n(v: Double?) = if (v == null || v.isNaN() || v.isInfinite()) "—" else Calc.format(v, prefs.placesOrNull, prefs.grouping)
+    private fun n(v: Double?) = if (v == null || v.isNaN() || v.isInfinite()) "—" else CalcFormat.shown(Calc.format(v, prefs.placesOrNull, prefs.grouping))
 
-    private fun pct(v: Double?) = if (v == null || v.isNaN() || v.isInfinite()) "—" else Calc.format(v, prefs.placesOrNull ?: 2, prefs.grouping).let { if (it.contains('.')) it.trimEnd('0').trimEnd('.') else it } + "%"
+    private fun pct(v: Double?) = if (v == null || v.isNaN() || v.isInfinite()) "—" else CalcFormat.shown(Calc.format(v, prefs.placesOrNull ?: 2, prefs.grouping).let { if (it.contains('.')) it.trimEnd('0').trimEnd('.') else it }) + "%"
 
     private fun money(v: Double?) = if (v == null) "—" else ui.money(v)
 
@@ -218,9 +219,15 @@ class ToolScreens(private val a: MainActivity, private val ui: CalcUi) {
         LocalDate.now()
     }
 
-    private val dateFmt get() = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+    /** A date as Settings, Format writes dates (05/12/2026 or 2026-12-05...). */
+    private fun dateText(d: LocalDate): String = try {
+        java.text.SimpleDateFormat(PlentyRegion.dateFormat(a), Locale.ENGLISH)
+            .format(java.util.Date.from(d.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()))
+    } catch (_: Exception) {
+        d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+    }
 
-    private fun dayName(d: LocalDate) = d.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
+    private fun dayName(d: LocalDate) = d.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
 
     /** A button showing a date; tap to pick another. */
     private fun dateButton(box: LinearLayout, label: String, key: String, onChange: () -> Unit) {
@@ -235,16 +242,20 @@ class ToolScreens(private val a: MainActivity, private val ui: CalcUi) {
         }
         fun show() {
             val d = date(key)
-            btn.text = "${dayName(d).take(3)} ${d.format(dateFmt)}"
-            btn.contentDescription = "$label: ${dayName(d)} ${d.format(dateFmt)}"
+            btn.text = "${dayName(d).take(3)} ${dateText(d)}"
+            btn.contentDescription = "$label: ${dayName(d)} ${dateText(d)}"
         }
         btn.setOnClickListener {
             val d = date(key)
-            DatePickerDialog(a, { _, y, m, day ->
+            // Fossify's date picker colours (light, dark or black, with the app's accent), like the other Plenty apps
+            DatePickerDialog(a, a.getDatePickerDialogTheme(), { _, y, m, day ->
                 prefs.setField(key, LocalDate.of(y, m + 1, day).toString())
                 show()
                 onChange()
-            }, d.year, d.monthValue - 1, d.dayOfMonth).show()
+            }, d.year, d.monthValue - 1, d.dayOfMonth).apply {
+                // weeks start on the day set in Settings, Format
+                datePicker.firstDayOfWeek = PlentyRegion.firstDayOfWeek(a)
+            }.show()
         }
         ui.button(btn)
         show()
@@ -280,10 +291,10 @@ class ToolScreens(private val a: MainActivity, private val ui: CalcUi) {
         col.addView(ui.words(s(R.string.calc_working_days_note), 13f, ui.muted).apply { setPadding(dp(6), dp(10), dp(6), 0) })
         calc = {
             val b = Tools.between(date("date_from"), date("date_to"), end() == "yes")
-            days.text = Calc.format(b.days.toDouble(), 0, prefs.grouping)
+            days.text = CalcFormat.shown(Calc.format(b.days.toDouble(), 0, prefs.grouping))
             weeks.text = s(R.string.calc_w_d, b.weeks, b.weekDays)
             ymd.text = s(R.string.calc_y_m_d, b.period.years, b.period.months, b.period.days)
-            work.text = Calc.format(b.workingDays.toDouble(), 0, prefs.grouping)
+            work.text = CalcFormat.shown(Calc.format(b.workingDays.toDouble(), 0, prefs.grouping))
         }
         calc()
     }
@@ -479,7 +490,7 @@ class ToolScreens(private val a: MainActivity, private val ui: CalcUi) {
         calc = {
             val p = num(price)?.let { if (cents) it / 100 else it }
             val r = num(dist)?.let { d -> num(use)?.let { u -> p?.let { pr -> Tools.trip(d, u, pr, both() == "both", people(), metric) } } }
-            fuel.text = r?.let { Calc.format(it.fuel, 1, prefs.grouping) } ?: "—"
+            fuel.text = r?.let { CalcFormat.shown(Calc.format(it.fuel, 1, prefs.grouping)) } ?: "—"
             cost.text = money(r?.cost)
             each.text = money(r?.each)
             (each.parent as View).visibility = if (people() > 1) View.VISIBLE else View.GONE
@@ -499,8 +510,9 @@ class ToolScreens(private val a: MainActivity, private val ui: CalcUi) {
             val f = EditText(a).apply {
                 textSize = 20f
                 setTextColor(ui.text)
-                setHintTextColor(ui.muted)
                 hint = "0"
+                PlentyUi.readableHint(this, PlentyTheme.mix(ui.card, ui.text, if (ui.dark) 0.08f else 0.05f))
+                imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_NEXT or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
                 isSingleLine = true
                 inputType = if (base == 16) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                 else InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED

@@ -93,15 +93,19 @@ class CalcUi(val a: Activity) {
     fun numberField(label: String, key: String, default: String = "", hint: String = "0", whole: Boolean = false, onChange: () -> Unit): EditText {
         // inside apply, "text" would be the box's own text
         val ink = text
+        val behind = PlentyTheme.mix(card, ink, if (dark) 0.08f else 0.05f)
         val field = EditText(a).apply {
             setText(prefs.field(key, default))
             this.hint = hint
-            setHintTextColor(muted)
             setTextColor(ink)
+            // the hint reads at 4.5:1 on the box (WCAG 2.2 AA)
+            PlentyUi.readableHint(this, behind)
             textSize = 20f
             isSingleLine = true
             inputType = if (whole) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            background = PlentyUi.rounded(a, PlentyTheme.mix(card, ink, if (dark) 0.08f else 0.05f), 16, stroke = edge)
+            // Next moves to the following box; the last one closes the keyboard
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_NEXT or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            background = PlentyUi.rounded(a, behind, 16, stroke = edge)
             setPadding(dp(14), dp(10), dp(14), dp(10))
             minHeight = dp(52)
             contentDescription = label
@@ -140,7 +144,7 @@ class CalcUi(val a: Activity) {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(4), dp(if (big) 10 else 7), dp(4), dp(if (big) 10 else 7))
-            minimumHeight = dp(44)
+            minimumHeight = dp(48)
             background = ripple(card, 12)
         }
         row.addView(words(label, if (big) 16f else 15f, if (big) text else muted, bold = big), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -222,7 +226,8 @@ class CalcUi(val a: Activity) {
         scaleType = ImageView.ScaleType.CENTER
         contentDescription = description
         background = ripple(bg, 14)
-        layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+        // 48dp: big enough to tap (WCAG 2.5.8 asks 24, Android 48)
+        layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
         setOnClickListener { onClick(it) }
         button(this)
     }
@@ -230,15 +235,15 @@ class CalcUi(val a: Activity) {
     /** An answer for the screen: a fraction if that's on and it is one, otherwise the number. */
     fun show(v: Double, places: Int? = prefs.placesOrNull, group: Boolean = prefs.grouping): String {
         if (v.isNaN()) return "—"
-        if (prefs.fractions) Fractions.of(v)?.let { return Fractions.show(it, prefs.mixed, group) }
-        return Calc.format(v, places, group)
+        if (prefs.fractions) Fractions.of(v)?.let { return CalcFormat.shown(Fractions.show(it, prefs.mixed, group)) }
+        return CalcFormat.shown(Calc.format(v, places, group))
     }
 
-    /** Money: always 2 places. */
+    /** Money: always 2 places, with the sign of the currency in Settings, Format ($ in Australia, € in Germany). */
     fun money(v: Double): String {
         if (v.isNaN() || v.isInfinite()) return "—"
         val c = Tools.cents(v)
-        return (if (c < 0) "−" else "") + "$" + Calc.format(kotlin.math.abs(c), 2, prefs.grouping)
+        return (if (c < 0) "−" else "") + moneySign(a) + CalcFormat.shown(Calc.format(kotlin.math.abs(c), 2, prefs.grouping))
     }
 
     fun copy(s: String) {
@@ -254,11 +259,23 @@ class CalcUi(val a: Activity) {
 
     companion object {
         /**
+         * The currency sign for money in the tools: Format's currency, written as the region writes it ("$" for
+         * Australian dollars in Australia, "A$" elsewhere, "€" for euros).
+         */
+        fun moneySign(c: Context): String = try {
+            val code = org.plentysoftware.theme.PlentyRegion.currencyCode(c)
+            java.util.Currency.getInstance(code).getSymbol(java.util.Locale("en", org.plentysoftware.theme.PlentyRegion.country(c)))
+        } catch (_: Exception) {
+            "$"
+        }
+
+        /**
          * A number from a box: plain ("1,284.50", "−3") or a sum ("100/3"), as the calculator would work it out.
          * Null when it's empty or not a number.
          */
         fun number(s: String?): Double? {
-            val t = s?.trim().orEmpty()
+            // in the region's marks (1.284,5 in Germany) back to how the calculator reads numbers
+            val t = CalcFormat.toPlain(s?.trim().orEmpty())
             if (t.isEmpty()) return null
             t.replace(",", "").toDoubleOrNull()?.let { return it }
             val keys = (Calc.fromText(t) as? Calc.Pasted.Keys)?.keys ?: return null
