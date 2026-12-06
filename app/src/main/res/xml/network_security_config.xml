@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Plenty Calculator's network rules.
+
+    Plain http (no https) is allowed for one thing: Move to a new phone, which fetches from the other phone on your own
+    Wi-Fi by its local address (192.168..., 10..., 172.16-31...). What's sent is encrypted by the app itself with a
+    one-time key from the QR code. Android can't list "private addresses only" here, so the app checks instead: a
+    phone's code is only used when its address is on your own network (PlentyLan.parse, PlentyNet.isLocal), so nothing
+    plain ever goes to the internet.
+
+    The only internet address the calculator uses is Frankfurter's, for currency rates: https only, and only
+    certificates Android itself trusts.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">frankfurter.dev</domain>
+        <domain includeSubdomains="true">frankfurter.app</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

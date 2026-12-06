@@ -135,6 +135,13 @@ class CalcPrefs(context: Context) {
         const val CURRENCY_ON = 1
         const val CURRENCY_OFF = 2
 
+        /**
+         * What's in [FILE] that's about this phone, not a setting: the mode on screen, the sum on screen and its answer,
+         * what's typed in the converter's and tools' boxes ("f_..."), and the old Scientific switch. They stay on this
+         * phone: never in a settings file, Move to a new phone or Export everything, and never taken from one (CalcApp).
+         */
+        val PHONE_ONLY = arrayOf("mode", "keys", "ans", "scientific", "f_*")
+
         /** Every setting you can change, with its default (its kind too), for settings files and Move (CalcApp). */
         val DEFAULTS: Map<String, Any> = mapOf(
             "degrees" to true,

@@ -58,6 +58,8 @@ class CalcApp : org.fossify.commons.FossifyApp() {
      */
     private fun registerSettings() {
         PlentySettingsFile.addFile(CalcPrefs.FILE, defaults = CalcPrefs.DEFAULTS)
+        // the mode and sum on screen and what's typed in the boxes are this phone's, not settings
+        PlentySettingsFile.phoneOnly(CalcPrefs.FILE, *CalcPrefs.PHONE_ONLY)
         // A file can turn currency off but never on: going online is only ever your choice on this phone.
         PlentySettingsFile.protect(CalcPrefs.FILE, "currency", safeValue = CalcPrefs.CURRENCY_OFF)
         PlentySettingsRules.appTextRules += mapOf(

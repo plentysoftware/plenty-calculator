@@ -67,6 +67,44 @@ class CalcFormatTest {
         assertTrue(g != d)
     }
 
+    @Test fun regionMarksAreKeptReadable() {
+        // what PlentyRegion gives for Australia, Germany, France and Switzerland, as the calculator shows them
+        assertEquals('.' to ',', CalcFormat.clean('.', ','))
+        assertEquals(',' to '.', CalcFormat.clean(',', '.'))
+        assertEquals(',' to '\u202F', CalcFormat.clean(',', '\u202F'))
+        assertEquals('.' to '’', CalcFormat.clean('.', '’'))
+        // a mark the calculator can't type (Arabic's decimal mark) or a clash falls back
+        assertEquals('.' to ',', CalcFormat.clean('\u066B', '\u066C'))
+        assertEquals(',' to '.', CalcFormat.clean(',', ','))
+        assertEquals('.' to ',', CalcFormat.clean('.', '.'))
+    }
+
+    @Test fun thisPhonesStateIsNotASetting() {
+        val local = CalcPrefs.PHONE_ONLY.toSet()
+        listOf("mode", "keys", "ans", "scientific", "f_loan_kind", "f_up_count").forEach {
+            assertTrue(it, org.plentysoftware.settings.PlentySettingsRules.isThisPhoneOnly(it, local))
+        }
+        // and every real setting still travels
+        CalcPrefs.DEFAULTS.keys.forEach { assertTrue(it, !org.plentysoftware.settings.PlentySettingsRules.isThisPhoneOnly(it, local)) }
+    }
+
+    @Test fun plainHttpOnlyForTheWifiNeverForRates() {
+        // Move to a new phone fetches from the other phone over plain http on the Wi-Fi: blocking it broke receiving
+        val f = listOf("src/main/res/xml/network_security_config.xml", "app/src/main/res/xml/network_security_config.xml")
+            .map { java.io.File(it) }.first { it.exists() }
+        val doc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(f)
+        val base = doc.getElementsByTagName("base-config").item(0) as org.w3c.dom.Element
+        assertEquals("true", base.getAttribute("cleartextTrafficPermitted"))
+        val rates = doc.getElementsByTagName("domain-config").item(0) as org.w3c.dom.Element
+        assertEquals("false", rates.getAttribute("cleartextTrafficPermitted"))
+        val domains = (0 until rates.getElementsByTagName("domain").length).map { rates.getElementsByTagName("domain").item(it).textContent.trim() }
+        assertTrue(java.net.URI(Rates.URL).host.let { h -> domains.any { h == it || h.endsWith(".$it") } })
+        assertTrue(Rates.URL.startsWith("https://"))
+        // no user-added certificates
+        val certs = doc.getElementsByTagName("certificates")
+        (0 until certs.length).forEach { assertEquals("system", (certs.item(it) as org.w3c.dom.Element).getAttribute("src")) }
+    }
+
     @Test fun settingsDefaultsAreEveryChangeableSetting() {
         val keys = CalcPrefs.DEFAULTS.keys
         listOf("degrees", "places", "grouping", "vibrate", "keep_history", "start_in", "fractions", "mixed", "gst_rate", "fuel_cents", "currency")
