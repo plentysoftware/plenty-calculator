@@ -1,38 +1,15 @@
-# build-p2-calculator: failure
+# build-p2-calculator: success
 
-- commit: a21b48dcfc97f8d35c9f138750ddc29837ef7ae7
+- commit: 5b9ac0e867f6ef274df11061f153048f8ae313ec
 - ref: p2-calculator
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47627000831
-- time: 2026-12-06T08:28:21Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47628696138
+- time: 2026-12-06T08:40:19Z
 
 ## Errors
 ```
-e: file:///home/runner/work/plenty-calculator/plenty-calculator/app/src/main/kotlin/org/plentysoftware/calculator/ToolScreens.kt:324:37 Unresolved reference 'dateFmt'.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796545586507.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/plenty-calculator/plenty-calculator/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileFossDebugKotlin' (registered by plugin 'com.android.internal.application').
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_REFERENCE
-       Kotlin compiler error
-         Unresolved reference 'dateFmt'.
-         Location: /home/runner/work/plenty-calculator/plenty-calculator/app/src/main/kotlin/org/plentysoftware/calculator/ToolScreens.kt:324
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
 ```
 ## End of the log
 ```
-w: file:///home/runner/work/plenty-calculator/plenty-calculator/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:417:60 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-calculator/plenty-calculator/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:418:59 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-calculator/plenty-calculator/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:418:62 'static field PROTOCOL: String' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-calculator/plenty-calculator/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:419:63 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-calculator/plenty-calculator/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:419:66 'static field CUSTOM_PROTOCOL: String' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-calculator/plenty-calculator/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1040:84 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-calculator/plenty-calculator/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1040:87 'static field CONTENT_ITEM_TYPE: String' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-calculator/plenty-calculator/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1049:62 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-calculator/plenty-calculator/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1049:65 'static field CONTENT_ITEM_TYPE: String' is deprecated. Deprecated in Java.
@@ -117,27 +94,32 @@ w: file:///home/runner/work/plenty-calculator/plenty-calculator/plenty-apps/comm
 > Task :plenty-apps:commons:bundleLibRuntimeToJarDebug
 > Task :plenty-apps:commons:bundleLibRuntimeToDirDebug
 
-> Task :app:compileFossDebugKotlin FAILED
-e: file:///home/runner/work/plenty-calculator/plenty-calculator/app/src/main/kotlin/org/plentysoftware/calculator/ToolScreens.kt:324:37 Unresolved reference 'dateFmt'.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796545586507.json
+> Task :app:compileFossDebugKotlin
+w: file:///home/runner/work/plenty-calculator/plenty-calculator/app/src/main/kotlin/org/plentysoftware/calculator/CalcFormat.kt:31:19 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-calculator/plenty-calculator/app/src/main/kotlin/org/plentysoftware/calculator/CalcUi.kt:267:70 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-calculator/plenty-calculator/app/src/main/kotlin/org/plentysoftware/calculator/MainActivity.kt:291:26 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-calculator/plenty-calculator/app/src/main/kotlin/org/plentysoftware/calculator/MainActivity.kt:778:20 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-calculator/plenty-calculator/app/src/main/kotlin/org/plentysoftware/calculator/ToolScreens.kt:89:19 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+
+> Task :app:compileFossDebugJavaWithJavac
+> Task :app:compressFossDebugJavaRes
+> Task :app:mergeFossDebugJavaResource
+> Task :app:dexBuilderFossDebug
+> Task :app:bundleFossDebugClassesToCompileJar
+> Task :app:bundleFossDebugClassesToRuntimeJar
+> Task :app:mergeProjectDexFossDebug
+> Task :app:compileFossDebugUnitTestKotlin
+> Task :app:compileFossDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:compressFossDebugUnitTestJavaRes
+> Task :app:extractFossDebugUnitTestJavaRes
+> Task :app:testFossDebugUnitTest
+> Task :app:mergeLibDexFossDebug
+> Task :app:packageFossDebug
+> Task :app:createFossDebugApkListingFileRedirect
+> Task :app:assembleFossDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796546304003.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-calculator/plenty-calculator/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileFossDebugKotlin' (registered by plugin 'com.android.internal.application').
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: UNRESOLVED_REFERENCE
-       Kotlin compiler error
-         Unresolved reference 'dateFmt'.
-         Location: /home/runner/work/plenty-calculator/plenty-calculator/app/src/main/kotlin/org/plentysoftware/calculator/ToolScreens.kt:324
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -145,6 +127,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 55s
-56 actionable tasks: 56 executed
+BUILD SUCCESSFUL in 1m 54s
+70 actionable tasks: 70 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 ```
