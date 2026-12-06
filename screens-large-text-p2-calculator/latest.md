@@ -1,9 +1,9 @@
 # screens-large-text-p2-calculator: success
 
-- commit: 5b9ac0e867f6ef274df11061f153048f8ae313ec
+- commit: 514ca0038362aeac6dffac7bdb1e3a8f82b91026
 - ref: p2-calculator
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47628696122
-- time: 2026-12-06T09:18:26Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47634110374
+- time: 2026-12-06T11:24:08Z
 
 ## Errors
 ```
