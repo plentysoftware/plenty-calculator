@@ -1,8 +1,8 @@
 package org.plentysoftware.calculator
 
 import android.os.Bundle
+import android.text.InputType
 import org.plentysoftware.bin.PlentyBin
-import org.plentysoftware.settings.PlentyPermissions
 import org.plentysoftware.settings.PlentySettingsScreen
 import org.plentysoftware.settings.SettingsPage
 import org.plentysoftware.settings.SettingsRow
@@ -47,7 +47,7 @@ class CalcSettingsActivity : CalcBaseActivity() {
 
     private fun main(): SettingsPage {
         SharedPages.issuesUrl = "$REPO/issues"
-        val main = SharedPages.main(
+        return SharedPages.main(
             context = this,
             icon = R.drawable.calc_ic_calc,
             description = s(R.string.calc_settings_desc),
@@ -71,13 +71,10 @@ class CalcSettingsActivity : CalcBaseActivity() {
                 sourceUrl = REPO,
                 credits = listOf(getString(R.string.calc_credit_rates) to "https://frankfurter.dev"),
             ),
+            // Permissions only when there's something to allow (the camera, for scanning the other phone's code in
+            // Move to a new phone): a page saying "none" isn't worth a row
+            hidePermissionsWhenNone = true,
         )
-        // Permissions only when there's something to allow (the camera, for scanning the other phone's code in Move to
-        // a new phone): a page saying "none" isn't worth a row
-        if (PlentyPermissions.declared(this).isNotEmpty()) return main
-        return SettingsPage(main.id, main.title, main.icon, main.description,
-            main.sections.filterNot { section -> section.rows.any { it is SettingsRow.Page && it.pageId == SharedPages.PERMISSIONS } },
-            main.shape)
     }
 
     private fun calculator() = SettingsPage(
@@ -183,7 +180,12 @@ class CalcSettingsActivity : CalcBaseActivity() {
             SettingsSection(
                 s(R.string.calc_mode_gst), listOf(
                     SettingsRow.Action(s(R.string.calc_gst_rate), s(R.string.calc_gst_rate_info), value = { rate() }) { a ->
-                        PlentyDialogs.ask(a, s(R.string.calc_gst_rate), s(R.string.calc_gst_rate_hint), CalcFormat.shown(Calc.format(prefs.gstRate, null, false)), note = s(R.string.calc_gst_rate_info)) { t ->
+                        // the number keys, as in the calculator's other number boxes (a point works too where the region writes a comma)
+                        PlentyDialogs.ask(
+                            a, s(R.string.calc_gst_rate), s(R.string.calc_gst_rate_hint), CalcFormat.shown(Calc.format(prefs.gstRate, null, false)),
+                            note = s(R.string.calc_gst_rate_info),
+                            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL,
+                        ) { t ->
                             val v = CalcUi.number(t.removeSuffix("%"))
                             if (v == null || v < 0 || v > 100) toast(R.string.calc_gst_rate_bad) else {
                                 prefs.gstRate = v

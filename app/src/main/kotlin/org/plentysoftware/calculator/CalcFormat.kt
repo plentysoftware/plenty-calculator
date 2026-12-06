@@ -25,10 +25,13 @@ object CalcFormat {
     /** Thousands marks a region can use. Anything else is written as ",". */
     private val GROUPS = setOf(',', '.', ' ', ' ', ' ', '\'', '’')
 
-    /** Reads the region's marks. Call when the app starts and whenever a screen comes back (Format may have changed). */
+    /**
+     * Reads the region's marks (PlentyRegion, the same as every Plenty app's Format). Call when the app starts and
+     * whenever a screen comes back (the region may have changed).
+     */
     fun load(c: Context) {
         val (d, g) = try {
-            marks(Locale("en", PlentyRegion.country(c)))
+            clean(PlentyRegion.decimalSeparator(c), PlentyRegion.thousandsSeparator(c))
         } catch (_: Exception) {
             '.' to ','
         }
@@ -38,8 +41,13 @@ object CalcFormat {
     /** The decimal and thousands marks for [locale], kept to ones that read clearly. */
     fun marks(locale: Locale): Pair<Char, Char> {
         val s = DecimalFormatSymbols.getInstance(locale)
-        val d = s.decimalSeparator.takeIf { it == '.' || it == ',' } ?: '.'
-        var g = s.groupingSeparator.takeIf { it in GROUPS } ?: ','
+        return clean(s.decimalSeparator, s.groupingSeparator)
+    }
+
+    /** A region's marks kept to ones that read clearly: "." or "," for the point, a thousands mark that differs. */
+    fun clean(decimal: Char, thousands: Char): Pair<Char, Char> {
+        val d = decimal.takeIf { it == '.' || it == ',' } ?: '.'
+        var g = thousands.takeIf { it in GROUPS } ?: ','
         if (g == d) g = if (d == ',') '.' else ','
         return d to g
     }
