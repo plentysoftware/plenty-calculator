@@ -283,7 +283,8 @@ def main():
     time.sleep(1)
     press("Settings")
     time.sleep(2)
-    check(screen_has("Numbers and keys"), "sideways, Settings opens")
+    # the family order puts Your data first; the calculator's own pages can be below the fold on a small phone
+    check(screen_has("Your data"), "sideways, Settings opens")
     shot("sideways settings")
     shell("input keyevent KEYCODE_BACK")
     time.sleep(1.5)
