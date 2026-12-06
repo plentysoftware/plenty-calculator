@@ -2,7 +2,7 @@
 
 ## Problems
 
-- sideways, Settings opens
+None found.
 
 
 ## Sums
@@ -23,7 +23,7 @@
 - ok: the sum is still there after turning sideways
 - ok: its answer still shows as you type, sideways
 - ok: sideways, history opens all the way and shows the newest sum
-- PROBLEM: sideways, Settings opens
+- ok: sideways, Settings opens
 - ok: the screen turned back
 - ok: the sum is still there after turning back
 

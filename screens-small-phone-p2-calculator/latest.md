@@ -1,9 +1,9 @@
 # screens-small-phone-p2-calculator: success
 
-- commit: 5b9ac0e867f6ef274df11061f153048f8ae313ec
+- commit: 514ca0038362aeac6dffac7bdb1e3a8f82b91026
 - ref: p2-calculator
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47628696122
-- time: 2026-12-06T09:22:24Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47634110374
+- time: 2026-12-06T10:43:43Z
 
 ## Errors
 ```
@@ -72,7 +72,7 @@
 - ok: the sum is still there after turning sideways
 - ok: its answer still shows as you type, sideways
 - ok: sideways, history opens all the way and shows the newest sum
-- PROBLEM: sideways, Settings opens
+- ok: sideways, Settings opens
 - ok: the screen turned back
 - ok: the sum is still there after turning back
 
@@ -129,5 +129,5 @@
 - ok: GST in $110 is $10, $100 before GST (screen: ['$100.00', '$10.00', '$110.00'])
 - ok: back to Basic from the menu
 - ok: no crash
-1 problems
+0 problems
 ```
