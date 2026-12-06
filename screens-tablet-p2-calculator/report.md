@@ -177,87 +177,96 @@ dark (true black): first open 2
 ![dark (true black): first open 3](shots/040-dark-true-black-first-open-3.png)  
 dark (true black): first open 3
 
-![dark (true black): main screen](shots/041-dark-true-black-main-screen.png)  
+![dark (true black): first open 4](shots/041-dark-true-black-first-open-4.png)  
+dark (true black): first open 4
+
+![dark (true black): first open 5](shots/042-dark-true-black-first-open-5.png)  
+dark (true black): first open 5
+
+![dark (true black): first open 6](shots/043-dark-true-black-first-open-6.png)  
+dark (true black): first open 6
+
+![dark (true black): main screen](shots/044-dark-true-black-main-screen.png)  
 dark (true black): main screen
 
-![dark (true black): main screen: xʸ](shots/042-dark-true-black-main-screen-x.png)  
+![dark (true black): main screen: xʸ](shots/045-dark-true-black-main-screen-x.png)  
 dark (true black): main screen: xʸ
 
 - dark (true black): main screen: opened xʸ
 
-![dark (true black): main screen: xʸ > Basic. Tap to switch to the converter or a tool. (changed)](shots/043-dark-true-black-main-screen-x-basic-tap-to-switch-to-the-con.png)  
+![dark (true black): main screen: xʸ > Basic. Tap to switch to the converter or a tool. (changed)](shots/046-dark-true-black-main-screen-x-basic-tap-to-switch-to-the-con.png)  
 dark (true black): main screen: xʸ > Basic. Tap to switch to the converter or a tool. (changed)
 
-![dark (true black): main screen: xʸ > History (changed)](shots/044-dark-true-black-main-screen-x-history-changed.png)  
+![dark (true black): main screen: xʸ > History (changed)](shots/047-dark-true-black-main-screen-x-history-changed.png)  
 dark (true black): main screen: xʸ > History (changed)
 
-![dark (true black): main screen: xʸ > Settings](shots/045-dark-true-black-main-screen-x-settings.png)  
+![dark (true black): main screen: xʸ > Settings](shots/048-dark-true-black-main-screen-x-settings.png)  
 dark (true black): main screen: xʸ > Settings
 
-![dark (true black): main screen: xʸ > 2nd (changed)](shots/046-dark-true-black-main-screen-x-2nd-changed.png)  
+![dark (true black): main screen: xʸ > 2nd (changed)](shots/049-dark-true-black-main-screen-x-2nd-changed.png)  
 dark (true black): main screen: xʸ > 2nd (changed)
 
-![dark (true black): top bar Basic. Tap to switch to the converter or a tool.](shots/047-dark-true-black-top-bar-basic-tap-to-switch-to-the-converter.png)  
+![dark (true black): top bar Basic. Tap to switch to the converter or a tool.](shots/050-dark-true-black-top-bar-basic-tap-to-switch-to-the-converter.png)  
 dark (true black): top bar Basic. Tap to switch to the converter or a tool.
 
-![dark (true black): top bar History](shots/048-dark-true-black-top-bar-history.png)  
+![dark (true black): top bar History](shots/051-dark-true-black-top-bar-history.png)  
 dark (true black): top bar History
 
-![dark (true black): top bar 2nd](shots/049-dark-true-black-top-bar-2nd.png)  
+![dark (true black): top bar 2nd](shots/052-dark-true-black-top-bar-2nd.png)  
 dark (true black): top bar 2nd
 
-![dark (true black): top bar Deg](shots/050-dark-true-black-top-bar-deg.png)  
+![dark (true black): top bar Deg](shots/053-dark-true-black-top-bar-deg.png)  
 dark (true black): top bar Deg
 
-![dark (true black): top bar sin](shots/051-dark-true-black-top-bar-sin.png)  
+![dark (true black): top bar sin](shots/054-dark-true-black-top-bar-sin.png)  
 dark (true black): top bar sin
 
-![dark (true black): top bar cos](shots/052-dark-true-black-top-bar-cos.png)  
+![dark (true black): top bar cos](shots/055-dark-true-black-top-bar-cos.png)  
 dark (true black): top bar cos
 
-![dark (true black): top bar tan](shots/053-dark-true-black-top-bar-tan.png)  
+![dark (true black): top bar tan](shots/056-dark-true-black-top-bar-tan.png)  
 dark (true black): top bar tan
 
-![dark (true black): top bar AC](shots/054-dark-true-black-top-bar-ac.png)  
+![dark (true black): top bar AC](shots/057-dark-true-black-top-bar-ac.png)  
 dark (true black): top bar AC
 
-![dark (true black): top bar ( )](shots/055-dark-true-black-top-bar.png)  
+![dark (true black): top bar ( )](shots/058-dark-true-black-top-bar.png)  
 dark (true black): top bar ( )
 
-![dark (true black): settings](shots/056-dark-true-black-settings.png)  
+![dark (true black): settings](shots/059-dark-true-black-settings.png)  
 dark (true black): settings
 
-![Settings > Your data](shots/057-settings-your-data.png)  
+![Settings > Your data](shots/060-settings-your-data.png)  
 Settings > Your data
 
 - Settings > Your data: opened a new screen or dialog
 
-![Settings > Recycle bin](shots/058-settings-recycle-bin.png)  
+![Settings > Recycle bin](shots/061-settings-recycle-bin.png)  
 Settings > Recycle bin
 
 - Settings > Recycle bin: opened a new screen or dialog
 
-![Settings > Numbers and keys](shots/059-settings-numbers-and-keys.png)  
+![Settings > Numbers and keys](shots/062-settings-numbers-and-keys.png)  
 Settings > Numbers and keys
 
 - Settings > Numbers and keys: opened a new screen or dialog
 
-![Settings > Converter](shots/060-settings-converter.png)  
+![Settings > Converter](shots/063-settings-converter.png)  
 Settings > Converter
 
 - Settings > Converter: opened a new screen or dialog
 
-![Settings > Tools](shots/061-settings-tools.png)  
+![Settings > Tools](shots/064-settings-tools.png)  
 Settings > Tools
 
 - Settings > Tools: opened a new screen or dialog
 
-![Settings > Permissions](shots/062-settings-permissions.png)  
+![Settings > Permissions](shots/065-settings-permissions.png)  
 Settings > Permissions
 
 - Settings > Permissions: opened a new screen or dialog
 
-![Settings > Make it yours](shots/063-settings-make-it-yours.png)  
+![Settings > Make it yours](shots/066-settings-make-it-yours.png)  
 Settings > Make it yours
 
 - Settings > Make it yours: opened a new screen or dialog
@@ -268,5 +277,5 @@ Settings > Make it yours
 ## The icon on the home screen
 
 
-![app drawer](shots/064-app-drawer.png)  
+![app drawer](shots/067-app-drawer.png)  
 app drawer
