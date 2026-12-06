@@ -10,7 +10,7 @@ None found.
 - ok: answers as you type: 200 + 10% shows = 220 before Equals
 - ok: 200 + 10% = 220
 - ok: 0.1 + 0.2 = 0.3
-- ok: carrying on from the answer reads "0.3 +" (screen: ['0.3 +', '+'])
+- ok: carrying on from the answer reads "0.3 +" (screen: ['Earlier: 0.1 + 0.2 = 0.3', '0.3 +'])
 - ok: 1 ÷ 0 says it can't divide by 0
 
 ## History

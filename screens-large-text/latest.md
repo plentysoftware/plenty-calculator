@@ -1,30 +1,30 @@
 # screens-large-text: success
 
-- commit: 3e3906fc8c660a4fb2fedff30528e80b4b90776f
+- commit: 514ca0038362aeac6dffac7bdb1e3a8f82b91026
 - ref: main
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47545139329
-- time: 2026-12-05T17:35:18Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47643186084
+- time: 2026-12-06T11:56:23Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- dark: main screen: opened ( )
-- dark: tab 1: opened AC
-- dark: tab 2: opened AC
-- dark: tab 3: opened AC
-- dark: tab +: opened AC
-- dark: tab .: opened AC
-- Settings > Numbers and keys, Degrees: opened a new screen or dialog
-- Settings > Converter, Currency off: opened a new screen or dialog
-- Settings > Tools, GST 10%, fuel prices: opened a new screen or dialog
+
+- dark (true black): main screen: opened ( )
+- dark (true black): tab 0: opened AC
+- dark (true black): tab .: opened AC
+- Settings > Your data: opened a new screen or dialog
+- Settings > Recycle bin: opened a new screen or dialog
+- Settings > Numbers and keys: opened a new screen or dialog
+- Settings > Converter: opened a new screen or dialog
+- Settings > Tools: opened a new screen or dialog
+- Settings > Permissions: opened a new screen or dialog
 - Settings > Make it yours: opened a new screen or dialog
 - Settings > Accessibility: opened a new screen or dialog
 - Settings > Language and region: opened a new screen or dialog
-- Settings > Your data: opened a new screen or dialog
+- Settings > Format: opened a new screen or dialog
 - Settings > Privacy and security: opened a new screen or dialog
-- Settings > Advanced: opened a new screen or dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen or dialog
 
@@ -59,7 +59,7 @@
 - ok: answers as you type: 200 + 10% shows = 220 before Equals
 - ok: 200 + 10% = 220
 - ok: 0.1 + 0.2 = 0.3
-- ok: carrying on from the answer reads "0.3 +" (screen: ['0.3 +', '+'])
+- ok: carrying on from the answer reads "0.3 +" (screen: ['Earlier: 0.1 + 0.2 = 0.3', '0.3 +'])
 - ok: 1 ÷ 0 says it can't divide by 0
 
 ## History
