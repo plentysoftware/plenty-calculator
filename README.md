@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/plentysoftware/plenty-calculator/releases"><img alt="Testing version" src="https://img.shields.io/github/v/release/plentysoftware/plenty-calculator?include_prereleases&label=testing&color=ffcd00"></a>
+  <a href="https://github.com/plentysoftware/plenty-calculator/releases"><img alt="Beta version" src="https://img.shields.io/github/v/release/plentysoftware/plenty-calculator?include_prereleases&label=beta&color=ffcd00"></a>
   <img alt="Android 8.0 or newer" src="https://img.shields.io/badge/Android-8.0%2B-0B6E4F">
   <img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-0F1F3A">
   <img alt="No account, no ads, no tracking" src="https://img.shields.io/badge/no%20account%20·%20no%20ads%20·%20no%20tracking-grey">
@@ -43,7 +43,7 @@
 
 Plenty Calculator is a clean calculator that grows into a full toolkit: Basic and Scientific, a converter with 18 kinds of units (currency included), and everyday tools like GST, tip and split, date maths, loans and unit prices. Everything works offline; only currency goes online, and only once you turn it on.
 
-> **Testing.** Plenty Calculator is in testing (versions 0.x; the badge above shows the newest). It works, but expect rough edges, and back up anything important. Releases marked "(testing)" may not have been tried on a phone yet.
+> **Beta.** Plenty Calculator is in beta (versions 0.x; the badge above shows the newest). It works and is used every day, but expect the odd rough edge, and back up anything important.
 
 ## What it does
 
@@ -53,15 +53,16 @@ Plenty Calculator is a clean calculator that grows into a full toolkit: Basic an
 - **Answers as fractions**: 0.75 as 3/4, 1.5 as 1 1/2, with the a/b key or in settings.
 - **Converter**: currency, length, weight, temperature, volume (Australian cups and 20 mL tablespoons), area (squares and acres), speed, time, data, internet speed, fuel use, power, energy, pressure, angle, force, torque and frequency. Type in either box, swap, save the ones you use, and send an answer to the calculator.
 - **Tools**: GST (rate changeable in settings), percent and discount, tip and split, date maths (days between dates, working days, add or take away), loan repayments and savings, unit price (which pack is cheaper), trip fuel cost, and number bases (decimal, hex, binary, octal).
-- **History**: Your past sums, searchable, with pins for the ones you keep coming back to.
+- **History**: Your past sums, searchable, with pins for the ones you keep coming back to. Deleted sums go to the recycle bin for 30 days.
 - **Copy and Paste**: Hold the sum to copy the answer, paste a number or sum from anywhere, or convert it.
 - **Widget, tile and shortcuts**: a working calculator on your home screen, a Quick Settings tile, and icon shortcuts to the converter, GST and tip and split.
 - **Percentages done properly**: 200 + 10% is 220.
-- **Offline**: Only currency goes online, only once you turn it on, and only for public exchange rates. Plenty Calculator doesn't sync: there's nothing to.
-- **Your data**: back up your history, memory and saved conversions to a file, or send them to another phone by QR code over Wi-Fi.
-- **Make it yours** and **Accessibility**: its own colours or the Plenty Apps family colours, any colour from a wheel, corners, spacing, date format, light, dark or true black, text size, contrast and more.
+- **Offline**: Only currency goes online, only once you turn it on, and only for public exchange rates. Plenty Calculator doesn't sync and never joins Plenty Connect: there's nothing to sync.
+- **Your data**: choose what to export (history, memory and saved conversions, your settings) to a file, or move everything to a new phone by QR code over your own Wi-Fi.
+- **Numbers the way your region writes them**: 1,284.5 in Australia, 1.284,5 in Germany, 1 284,5 in France (Settings › Language and region). Money in the tools uses the currency in Settings › Format.
+- **Make it yours** and **Accessibility**: its own colours or the Plenty Apps family colours, any colour from a wheel, corners, spacing, light, dark or true black, text size, contrast and more. Add the widget or the Quick Settings tile from Make it yours.
 - **Privacy and security**: App lock (fingerprint, PIN or pattern) and Hide from screenshots.
-- **For tinkerers**: save your settings as a readable JSON file, bring them into another phone, and see exactly what the app stores.
+- **For tinkerers**: export just your settings as a readable JSON file (Your data › Choose what to export), bring them into another phone, and see exactly what the app stores.
 
 ## Install
 
@@ -88,14 +89,14 @@ real thing (SHA-256):
 <details>
 <summary><b>Why doesn't it sync or back up to my server?</b></summary>
 
-There's nothing worth syncing in a calculator, so it never joins Plenty Connect and your sums never leave the phone. Use **Your data** to take your history, memory and saved conversions to another phone.
+There's nothing worth syncing in a calculator, so it never joins Plenty Connect and your sums never leave the phone. Use **Settings › Your data** to take your history, memory, saved conversions and settings to another phone: **Choose what to export** saves a file, and **Move to a new phone** sends everything straight to the other phone over your Wi-Fi.
 
 </details>
 
 <details>
 <summary><b>Does it go online?</b></summary>
 
-Only for currency, and only once you turn it on (the first time you open Currency it asks, with **Turn on** and **Keep off**). It then fetches public exchange rates from [Frankfurter](https://frankfurter.dev): one HTTPS request, no account, nothing about you or your sums in it. The rates are kept on the phone so currency works offline, and they update when they're more than 6 hours old and you open Currency, or when you tap the rates line. Turn currency off in Settings, Converter, and the kept rates are deleted.
+For the internet, only for currency, and only once you turn it on (the first time you open Currency it asks, with **Turn on** and **Keep off**). It then fetches public exchange rates from [Frankfurter](https://frankfurter.dev): one HTTPS request, no account, nothing about you or your sums in it. The rates are kept on the phone so currency works offline, and they update when they're more than 6 hours old and you open Currency, or when you tap the rates line. Turn currency off in Settings, Converter, and the kept rates are deleted. A settings file or Move to a new phone can turn currency off but never on: going online is only ever your choice on that phone. (**Move to a new phone** talks to your other phone over your own Wi-Fi, encrypted, never through the internet.)
 
 </details>
 
@@ -151,7 +152,7 @@ Hold the sum to copy the answer, or paste a number or a whole sum from anywhere.
 <details>
 <summary><b>How much history does it keep?</b></summary>
 
-The last 200 sums, on the phone only, plus any you pin (pinned sums stay at the top and aren't cleared). Tap one to use it again; hold it to pin, copy or delete it. You can search them, and turn history off in settings.
+The last 200 sums, on the phone only, plus any you pin (pinned sums stay at the top and aren't cleared). Tap one to use it again; hold it to pin, copy or delete it. You can search them, and turn history off in settings. A deleted sum, or a cleared history, goes to **Settings › Recycle bin** for 30 days, where you can put it back.
 
 </details>
 
@@ -159,6 +160,13 @@ The last 200 sums, on the phone only, plus any you pin (pinned sums stay at the 
 <summary><b>Can I change decimal places or number grouping?</b></summary>
 
 Yes: **Auto** shows as many decimal places as the answer needs (up to 10), or pick a fixed number. Grouping shows 1,284,000 rather than 1284000.
+
+</details>
+
+<details>
+<summary><b>Can it use a decimal comma?</b></summary>
+
+Yes: numbers follow your region (**Settings › Language and region**). Where a region writes 1.284,5, the decimal key shows a comma and answers are written that way. You can still type a point on a keyboard that only has one, and pasting 1.284,50 or 1,284.50 both work.
 
 </details>
 
@@ -197,9 +205,9 @@ If you installed from the [Plenty F-Droid repo](https://apps.plentysoftware.org/
 </details>
 
 <details>
-<summary><b>Why is it called "testing"?</b></summary>
+<summary><b>Why is it called "beta"?</b></summary>
 
-Versions starting with 0 (like 0.9.0) are testing releases: they work, and people use them every day, but expect the odd rough edge and keep a backup of anything important. Version 1.0 means the app is finished and checked on real phones.
+Versions starting with 0 (like 0.20.0) are beta releases: they work, and people use them every day, but expect the odd rough edge and keep a backup of anything important. Version 1.0 means the app is finished and checked on real phones.
 
 </details>
 
@@ -229,7 +237,7 @@ On your phone. It only leaves when you send it: to your own Plenty Connect serve
 <details>
 <summary><b>How do I back up?</b></summary>
 
-Open **Settings › Backups and moving**. **Export everything** saves one file with all your data, settings and look, locked with a password if you like: keep it somewhere safe, like a USB stick or a cloud folder. Some apps (Notes, To Do and others) also make automatic backups to a folder you pick. With Plenty Connect, your things are on your server too, and the server backs itself up every night.
+Open **Settings › Your data**. **Choose what to export** saves one file with the parts you tick (your data, your settings and look), locked with a password if you like: keep it somewhere safe, like a USB stick or a cloud folder. Some apps (Notes, To Do and others) also make automatic backups to a folder you pick. With Plenty Connect, your things are on your server too, and the server backs itself up every night.
 
 </details>
 
@@ -238,7 +246,7 @@ Open **Settings › Backups and moving**. **Export everything** saves one file w
 
 **With Plenty Connect:** install the apps on the new phone and join (scan the QR code in the Plenty Connect app and tap **Join all my apps**, or answer **Use Plenty Connect?** when an app starts for the first time). Everything of yours comes straight down.
 
-**Without a server:** on the old phone, open **Settings › Backups and moving › Move your data › Send to a phone nearby**. On the new phone, open the same app, then **Move your data › Scan another phone's code**. Both phones need the same Wi-Fi (or one phone's hotspot). It's encrypted and goes straight from phone to phone. Or save a file on the old phone and bring it in on the new one.
+**Without a server:** on the old phone, open **Settings › Your data › Move to a new phone**. On the new phone, open the same app and do the same, then scan the old phone's code. Both phones need the same Wi-Fi (or one phone's hotspot). It's encrypted and goes straight from phone to phone. Or save a file on the old phone and bring it in on the new one.
 
 </details>
 
@@ -319,14 +327,14 @@ Open **Settings › Privacy and security › App lock** and choose fingerprint o
 <details>
 <summary><b>Every app's settings are in the same order</b></summary>
 
-On purpose: **Search settings**, then the app's own settings, **Make it yours** (colours, dark mode, text size), **Notifications**, **Plenty Connect**, **Backups and moving**, **Privacy and security**, and **Help and About**.
+On purpose, in the same order in every app: **Plenty Connect** (apps that sync), **Your data**, **Backups** and **Recycle bin**, the app's own settings, **Notifications**, **Permissions**, **Make it yours**, **Accessibility**, **Language and region** and **Format**, **Privacy and security**, then **Help**, **Send feedback** and **About**. Rows an app has nothing for aren't there (Plenty Calculator has no Plenty Connect, Backups or Notifications). **Search settings** at the top finds any setting.
 
 </details>
 
 <details>
 <summary><b>Can I copy my look and settings to another app or phone?</b></summary>
 
-Yes: **Settings › Backups and moving › Save my settings to a file**, then bring the file in on the other phone. It holds settings only (colours, layout, accessibility), never your data or anything secret. **Reset settings** puts every setting back without touching your data or app lock.
+Yes: **Settings › Your data › Choose what to export**, tick only **Settings**, then bring the file in on the other phone (**Choose what to import**). It holds settings only (colours, layout, accessibility), never your data or anything secret. **Reset all settings** (Your data, at the bottom) puts every setting back without touching your data or app lock.
 
 </details>
 
@@ -342,7 +350,7 @@ Some phones close apps in the background to save battery. In the app's settings,
 <details>
 <summary><b>The app closed unexpectedly</b></summary>
 
-Sorry about that. The next time you open it, it says so and offers **Copy details**. Those details stay on your phone: nothing is sent anywhere. Paste them into a GitHub issue (or **Settings › Help and About › Send feedback**) and we'll fix it.
+Sorry about that. The next time you open it, it says so and offers **Copy details**. Those details stay on your phone: nothing is sent anywhere. Paste them into **Settings › Send feedback** (email Plenty Software, or report it on GitHub) and we'll fix it.
 
 </details>
 
@@ -380,7 +388,7 @@ And the libraries in every Plenty app (Android Jetpack, Material Components, Gli
 
 ## Privacy
 
-No ads, no account, no analytics, no tracking. Your sums stay on your phone. The only time Plenty Calculator goes online is to fetch public currency rates from Frankfurter, and only once you turn currency on.
+No ads, no account, no analytics, no tracking, and no Plenty Connect: Plenty Calculator sends nothing about you anywhere, and your sums stay on your phone. The only time it uses the internet is to fetch public currency rates from Frankfurter, and only once you turn currency on. **Move to a new phone** goes straight to your other phone over your own Wi-Fi, encrypted. The camera is only used to scan the other phone's code when you move to a new phone.
 
 ## Part of Plenty Apps
 

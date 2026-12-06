@@ -26,8 +26,12 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import org.plentysoftware.theme.PlentyTheme
+import org.plentysoftware.bin.PlentyBin
 import org.plentysoftware.ui.PlentyDialogs
+import org.plentysoftware.ui.PlentyListItem
+import org.plentysoftware.ui.PlentyMenu
 import org.plentysoftware.ui.PlentyUi
+import org.plentysoftware.ui.listRows
 import org.plentysoftware.ui.showPlenty
 import org.fossify.commons.activities.BaseSimpleActivity
 import org.fossify.commons.extensions.getProperBackgroundColor
@@ -114,7 +118,8 @@ class MainActivity : CalcBaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        // colours or settings may have changed in Settings
+        // colours, settings or the region's number marks (Settings, Format) may have changed
+        CalcFormat.load(this)
         build()
         window.setStatusBarAppearance(PlentyTheme.shownBarColor(this))
         window.setNavigationBarAppearance(getProperBackgroundColor())
@@ -249,51 +254,25 @@ class MainActivity : CalcBaseActivity() {
         return row
     }
 
-    /** The menu of modes: Calculator (Basic, Scientific), Converter, then the tools. In the middle of the screen. */
+    /**
+     * The menu of modes: Calculator (Basic, Scientific), Converter, then the tools. In the middle of the screen, in
+     * the same rows as every Plenty picker (an icon, the name, a tick on the one showing).
+     */
     private fun modeMenu() {
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(4), dp(16), dp(8))
+            setPadding(0, dp(4), 0, dp(8))
         }
         var dialog: androidx.appcompat.app.AlertDialog? = null
-        var lastSection = -1
         val headings = mapOf(Mode.BASIC.section to R.string.calc_menu_calculator, Mode.CONVERTER.section to R.string.calc_menu_convert, Mode.GST.section to R.string.calc_menu_tools)
-        for (m in Mode.entries) {
-            if (m.section != lastSection) {
-                lastSection = m.section
-                list.addView(ui.heading(getString(headings[m.section]!!)).apply { setPadding(dp(8), dp(if (list.childCount == 0) 4 else 14), dp(8), dp(6)) })
-            }
-            val on = m == mode
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(8), dp(6), dp(12), dp(6))
-                minimumHeight = dp(52)
-                background = ripple(if (on) opBg else card, 16)
-                isClickable = true
-                isFocusable = true
-                contentDescription = getString(m.label)
-                isSelected = on
-                setOnClickListener {
+        Mode.entries.groupBy { it.section }.forEach { (section, modes) ->
+            list.addView(ui.heading(getString(headings[section]!!)).apply { setPadding(dp(24), dp(if (list.childCount == 0) 4 else 14), dp(24), dp(4)) })
+            list.addView(PlentyDialogs.listRows(this, modes.map { m ->
+                PlentyListItem(getString(m.label), icon = m.icon, picked = m == mode) {
                     dialog?.dismiss()
                     switchTo(m)
                 }
-            }
-            ui.button(row)
-            row.addView(ImageView(this).apply {
-                setImageResource(m.icon)
-                imageTintList = ColorStateList.valueOf(opText)
-                scaleType = ImageView.ScaleType.CENTER
-                background = PlentyUi.rounded(this@MainActivity, if (on) card else opBg, 12)
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(14) })
-            row.addView(ui.words(getString(m.label), 16f, text, bold = on), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            if (on) row.addView(ImageView(this).apply {
-                setImageResource(org.fossify.commons.R.drawable.ic_check_vector)
-                imageTintList = ColorStateList.valueOf(opText)
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, LinearLayout.LayoutParams(dp(22), dp(22)))
-            list.addView(row, ui.full(2))
+            }) { it.onPick() })
         }
         dialog = androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(R.string.calc_menu_title)
@@ -457,7 +436,8 @@ class MainActivity : CalcBaseActivity() {
             num("1"), num("2"), num("3"),
             Key(Calc.ADD, Kind.OP, getString(R.string.calc_plus)) { operator(Calc.ADD) },
             num("0"),
-            Key(".", Kind.NUM, getString(R.string.calc_point)) { point() },
+            // the region's decimal mark (a comma in much of Europe); inside it's always a point
+            Key(CalcFormat.decimal.toString(), Kind.NUM, getString(if (CalcFormat.decimal == ',') R.string.calc_comma else R.string.calc_point)) { point() },
             Key("", Kind.NUM, getString(R.string.calc_delete), icon = R.drawable.calc_ic_backspace, long = { clearAll() }) { backspace() },
             Key("=", Kind.EQ, getString(R.string.calc_equals)) { equals() },
         )
@@ -800,9 +780,9 @@ class MainActivity : CalcBaseActivity() {
 
     // ---------------------------------------------------------------- showing it
 
-    private fun currentNumberText(): String = if (shownAnswer) Calc.format(answer, prefs.placesOrNull, false).replace("−", "-") else
+    private fun currentNumberText(): String = if (shownAnswer) CalcFormat.shown(Calc.format(answer, prefs.placesOrNull, false)).replace("−", "-") else
         try {
-            Calc.format(Calc.evaluate(keys, prefs.degrees, answer), prefs.placesOrNull, false).replace("−", "-")
+            CalcFormat.shown(Calc.format(Calc.evaluate(keys, prefs.degrees, answer), prefs.placesOrNull, false)).replace("−", "-")
         } catch (_: Exception) {
             ""
         }
@@ -817,7 +797,7 @@ class MainActivity : CalcBaseActivity() {
         displayHead?.visibility = if (fit == 2 && !landscape && !prefs.hasMemory) View.GONE else View.VISIBLE
         memoryChip.contentDescription = if (prefs.hasMemory) getString(R.string.calc_memory_now, ui.show(prefs.memory)) else null
         val last = CalcHistory.all(this).firstOrNull()
-        earlierLine.text = if (!shownAnswer && last != null) getString(R.string.calc_earlier, last.sum, ui.show(last.answer)) else ""
+        earlierLine.text = if (!shownAnswer && last != null) getString(R.string.calc_earlier, CalcFormat.shown(last.sum), ui.show(last.answer)) else ""
         earlierLine.visibility = if (earlierLine.text.isNullOrEmpty() || fit > 0) View.GONE else View.VISIBLE
         // the biggest the sum's text can be: smaller when the display is short
         val cap = when (fit) {
@@ -828,7 +808,7 @@ class MainActivity : CalcBaseActivity() {
         val grouping = prefs.grouping
         when {
             shownAnswer -> {
-                exprLine.text = "$doneSum ="
+                exprLine.text = CalcFormat.shown(doneSum) + " ="
                 exprLine.setTextColor(muted)
                 exprLine.textSize = minOf(22f, cap)
                 resultLine.text = ui.show(answer)
@@ -836,14 +816,14 @@ class MainActivity : CalcBaseActivity() {
                 resultLine.setTypeface(Typeface.DEFAULT, Typeface.NORMAL)
             }
             problem != null -> {
-                exprLine.text = Calc.show(keys, grouping)
+                exprLine.text = CalcFormat.shown(Calc.show(keys, grouping))
                 exprLine.setTextColor(text)
                 exprLine.textSize = minOf(28f, cap)
                 resultLine.text = problem
                 resultLine.setTextColor(clearText)
             }
             else -> {
-                exprLine.text = Calc.show(keys, grouping).ifEmpty { "0" }
+                exprLine.text = CalcFormat.shown(Calc.show(keys, grouping)).ifEmpty { "0" }
                 exprLine.setTextColor(if (keys.isEmpty()) muted else text)
                 exprLine.textSize = minOf(if (keys.size > 24) 24f else 32f, cap)
                 val preview = if (Calc.looksFinished(keys)) try {
@@ -861,22 +841,18 @@ class MainActivity : CalcBaseActivity() {
     /** Hold the display: Copy the answer, or Paste a number or sum copied from anywhere. */
     private fun copyOrPaste(anchor: View) {
         val answerText = if (shownAnswer || problem == null) currentNumberText() else ""
-        val menu = android.widget.PopupMenu(this, anchor, Gravity.END)
-        menu.menu.add(0, 1, 0, getString(R.string.calc_copy)).isEnabled = answerText.isNotEmpty()
-        menu.menu.add(0, 2, 1, getString(R.string.calc_paste)).isEnabled = clipboard()?.hasPrimaryClip() == true
         val value = currentValue()
-        menu.menu.add(0, 3, 2, getString(R.string.calc_convert_this)).isEnabled = value != null && problem == null
-        menu.menu.add(0, 4, 3, getString(if (prefs.fractions) R.string.calc_show_decimals else R.string.calc_show_fractions))
-        menu.setOnMenuItemClickListener {
-            when (it.itemId) {
-                1 -> copy(answerText)
-                2 -> paste()
-                3 -> value?.let { v -> converter.start(v); switchTo(Mode.CONVERTER) }
-                4 -> { toggleFractions(); refresh() }
-            }
-            true
-        }
-        menu.show()
+        PlentyMenu.show(anchor, listOf(
+            PlentyListItem(getString(R.string.calc_copy), enabled = answerText.isNotEmpty()) { copy(answerText) },
+            PlentyListItem(getString(R.string.calc_paste), enabled = clipboard()?.hasPrimaryClip() == true) { paste() },
+            PlentyListItem(getString(R.string.calc_convert_this), enabled = value != null && problem == null) {
+                value?.let { v -> converter.start(v); switchTo(Mode.CONVERTER) }
+            },
+            PlentyListItem(getString(if (prefs.fractions) R.string.calc_show_decimals else R.string.calc_show_fractions)) {
+                toggleFractions()
+                refresh()
+            },
+        ))
     }
 
     private fun clipboard() = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -891,7 +867,7 @@ class MainActivity : CalcBaseActivity() {
         } catch (_: Exception) {
             null
         }
-        when (val r = Calc.fromText(text)) {
+        when (val r = Calc.fromText(text?.let { CalcFormat.toPlain(it.toString()) })) {
             is Calc.Pasted.TooLong -> toast(R.string.calc_paste_too_long)
             is Calc.Pasted.NotASum -> toast(R.string.calc_paste_not_a_sum)
             is Calc.Pasted.Keys -> {
@@ -942,18 +918,24 @@ class MainActivity : CalcBaseActivity() {
             text = getString(R.string.calc_clear_history)
             setTextColor(PlentyTheme.textAccent(this@MainActivity))
             setTypeface(typeface, Typeface.BOLD)
-            minHeight = dp(44)
+            minHeight = dp(48)
             gravity = Gravity.CENTER
             setPadding(dp(12), 0, dp(12), 0)
+            isClickable = true
+            isFocusable = true
         }
+        ui.button(clear)
         head.addView(clear)
         box.addView(head)
         val search = android.widget.EditText(this).apply {
             hint = getString(R.string.calc_history_search)
             contentDescription = hint
-            setHintTextColor(ui.muted)
             setTextColor(ui.text)
+            // hint words that read at 4.5:1 on the box (WCAG 2.2 AA)
+            PlentyUi.readableHint(this, ui.card)
             isSingleLine = true
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
             background = PlentyUi.rounded(this@MainActivity, ui.card, 24, stroke = ui.edge)
             setPadding(dp(16), 0, dp(16), 0)
             minHeight = dp(48)
@@ -972,7 +954,11 @@ class MainActivity : CalcBaseActivity() {
             rows.removeAllViews()
             val all = CalcHistory.all(this)
             val q = search.text.toString().trim().lowercase()
-            val list = CalcHistory.shown(all).filter { e -> q.isEmpty() || e.sum.lowercase().contains(q) || ui.show(e.answer).replace(",", "").contains(q.replace(",", "")) }
+            // as the sums read on screen (1.284,5 in Germany), with or without thousands marks
+            val g = CalcFormat.group.toString()
+            val list = CalcHistory.shown(all).filter { e ->
+                q.isEmpty() || CalcFormat.shown(e.sum).lowercase().contains(q) || ui.show(e.answer).replace(g, "").contains(q.replace(g, ""))
+            }
             clear.visibility = if (all.any { !it.pinned }) View.VISIBLE else View.GONE
             search.visibility = if (all.size > 3) View.VISIBLE else View.GONE
             tip.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
@@ -1000,31 +986,22 @@ class MainActivity : CalcBaseActivity() {
                 }, LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginEnd = dp(6) })
                 top.addView(PlentyUi.text(this, whenFmt.format(Date(e.at)), 0.75f, muted), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 row.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-                row.addView(PlentyUi.text(this, e.sum, 0.95f, muted).apply { gravity = Gravity.END })
+                row.addView(PlentyUi.text(this, CalcFormat.shown(e.sum), 0.95f, muted).apply { gravity = Gravity.END })
                 row.addView(PlentyUi.text(this, "= " + ui.show(e.answer), 1.25f, text, bold = true).apply { gravity = Gravity.END })
-                row.contentDescription = getString(if (e.pinned) R.string.calc_history_row_pinned else R.string.calc_history_row, e.sum, ui.show(e.answer))
+                row.contentDescription = getString(if (e.pinned) R.string.calc_history_row_pinned else R.string.calc_history_row, CalcFormat.shown(e.sum), ui.show(e.answer))
                 row.setOnLongClickListener { v ->
                     tap(v)
-                    val menu = android.widget.PopupMenu(this, v, Gravity.END)
-                    menu.menu.add(0, 1, 0, getString(R.string.calc_use_answer))
-                    menu.menu.add(0, 2, 1, getString(R.string.calc_copy))
-                    menu.menu.add(0, 3, 2, getString(if (e.pinned) R.string.calc_unpin else R.string.calc_pin))
-                    menu.menu.add(0, 4, 3, getString(R.string.calc_delete_sum))
-                    menu.setOnMenuItemClickListener {
-                        when (it.itemId) {
-                            1 -> { useAnswer(e.answer); sheet.dismiss() }
-                            2 -> copy(Calc.format(e.answer, prefs.placesOrNull, false).replace("−", "-"))
-                            3 -> { CalcHistory.pin(this, e, !e.pinned); fill() }
-                            4 -> { CalcHistory.delete(this, e); fill(); refresh() }
-                        }
-                        true
-                    }
-                    menu.show()
+                    PlentyMenu.show(v, listOf(
+                        PlentyListItem(getString(R.string.calc_use_answer)) { useAnswer(e.answer); sheet.dismiss() },
+                        PlentyListItem(getString(R.string.calc_copy)) { copy(CalcFormat.shown(Calc.format(e.answer, prefs.placesOrNull, false)).replace("−", "-")) },
+                        PlentyListItem(getString(if (e.pinned) R.string.calc_unpin else R.string.calc_pin)) { CalcHistory.pin(this, e, !e.pinned); fill() },
+                        PlentyListItem(getString(R.string.calc_delete_sum), danger = true) { deleteSum(e); fill() },
+                    ))
                     true
                 }
                 // the menu's actions for screen readers too
                 ViewCompat.addAccessibilityAction(row, getString(if (e.pinned) R.string.calc_unpin else R.string.calc_pin)) { _, _ -> CalcHistory.pin(this, e, !e.pinned); fill(); true }
-                ViewCompat.addAccessibilityAction(row, getString(R.string.calc_delete_sum)) { _, _ -> CalcHistory.delete(this, e); fill(); refresh(); true }
+                ViewCompat.addAccessibilityAction(row, getString(R.string.calc_delete_sum)) { _, _ -> deleteSum(e); fill(); true }
                 rows.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
             }
         }
@@ -1033,6 +1010,8 @@ class MainActivity : CalcBaseActivity() {
                 CalcHistory.clear(this@MainActivity)
                 fill()
                 refresh()
+                // the first time anything goes to the recycle bin, say so (30 days, put back, Empty bin)
+                PlentyBin.tellIfPending(this@MainActivity)
             }, getString(android.R.string.cancel))
         }
         search.addTextChangedListener(object : android.text.TextWatcher {
@@ -1057,6 +1036,13 @@ class MainActivity : CalcBaseActivity() {
             maxWidth = dp(640)
         }
         sheet.show()
+    }
+
+    /** Deletes a sum from History: to the recycle bin, and the first time, a note saying so. */
+    private fun deleteSum(e: CalcHistory.Entry) {
+        CalcHistory.delete(this, e)
+        refresh()
+        PlentyBin.tellIfPending(this)
     }
 
     /** A past answer goes into the sum: on its own, or after an operator. */

@@ -3,9 +3,13 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Only for currency rates, and only once currency is turned on (see CalcRates). Nothing else goes online. -->
+    <!-- The internet: only for currency rates, and only once currency is turned on (see CalcRates). Move to a new phone
+         also needs it to reach your other phone over your own Wi-Fi (PlentyLan: local addresses only, encrypted). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
+    <!-- Other ways to sync (finding a paired phone on the Wi-Fi) isn't in the calculator: it has nothing to sync -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
 
     <application
         android:name=".CalcApp"
@@ -17,9 +21,7 @@
         android:label="@string/app_launcher_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:usesCleartextTraffic="false"
-        android:theme="@style/AppTheme"
-        tools:replace="android:usesCleartextTraffic">
+        android:theme="@style/AppTheme">
 
         <activity android:label="@string/app_home_name"
             android:name=".MainActivity"
@@ -32,16 +34,23 @@
             </intent-filter>
         </activity>
 
+        <!-- Settings: not open to other apps; Android's "app settings" link comes in through the alias below and
+             always lands on the main page (PlentySettingsScreen.isFromInside) -->
         <activity
             android:name=".CalcSettingsActivity"
+            android:exported="false"
+            android:label="@string/calc_settings"
+            android:parentActivityName=".MainActivity" />
+        <activity-alias
+            android:name=".SettingsEntry"
             android:exported="true"
             android:label="@string/calc_settings"
-            android:parentActivityName=".MainActivity">
+            android:targetActivity=".CalcSettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <!-- The calculator never joins Plenty Connect (it has nothing to sync), so it doesn't offer to open
              plentyconnect:// join links from a server's QR code, and the Plenty Connect app can't hand it a code to
@@ -55,6 +64,16 @@
         </activity>
         <activity
             android:name="org.plentysoftware.connect.ConnectAutoJoinActivity"
+            tools:node="remove" />
+        <!-- Nothing for other Plenty apps to ask: the calculator never joins Plenty Connect (join once for the whole
+             phone) and has no Other ways to sync to pair (pair once) -->
+        <provider
+            android:name="org.plentysoftware.connect.ConnectFamilyProvider"
+            android:authorities="${applicationId}.plentyconnect"
+            tools:node="remove" />
+        <provider
+            android:name="org.plentysoftware.sync.PlentyPairProvider"
+            android:authorities="${applicationId}.plentypair"
             tools:node="remove" />
 
         <!-- the home screen widget -->

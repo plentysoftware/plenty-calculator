@@ -1,6 +1,7 @@
 package org.plentysoftware.calculator
 
 import android.content.Context
+import org.plentysoftware.bin.PlentyBin
 import org.plentysoftware.share.PlentyDataSource
 import org.plentysoftware.share.PlentyExport
 import org.json.JSONArray
@@ -11,7 +12,13 @@ import java.util.Locale
 
 /** Plenty Calculator's own settings. */
 class CalcPrefs(context: Context) {
-    private val p = context.getSharedPreferences("plenty_calculator", Context.MODE_PRIVATE)
+    private val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    /**
+     * Your data that isn't a setting (the memory number, saved and recent conversions): kept apart, so Reset all
+     * settings leaves them alone. They travel with History in Your data's export and Move (CalcData).
+     */
+    private val d = context.getSharedPreferences(DATA_FILE, Context.MODE_PRIVATE)
 
     var degrees: Boolean
         get() = p.getBoolean("degrees", true)
@@ -19,7 +26,8 @@ class CalcPrefs(context: Context) {
 
     /** Decimal places to show: -1 is as many as it needs. */
     var places: Int
-        get() = p.getInt("places", -1)
+        // a settings file can't ask for more than the Places setting offers
+        get() = p.getInt("places", -1).coerceIn(-1, 10)
         set(v) = p.edit().putInt("places", v).apply()
 
     var grouping: Boolean
@@ -59,8 +67,8 @@ class CalcPrefs(context: Context) {
 
     /** The memory keys' number (M+, M−, MR, MC); NaN when memory is empty. */
     var memory: Double
-        get() = java.lang.Double.longBitsToDouble(p.getLong("memory", java.lang.Double.doubleToRawLongBits(Double.NaN)))
-        set(v) = p.edit().putLong("memory", java.lang.Double.doubleToRawLongBits(v)).apply()
+        get() = java.lang.Double.longBitsToDouble(d.getLong("memory", java.lang.Double.doubleToRawLongBits(Double.NaN)))
+        set(v) = d.edit().putLong("memory", java.lang.Double.doubleToRawLongBits(v)).apply()
 
     val hasMemory get() = !memory.isNaN()
 
@@ -92,18 +100,55 @@ class CalcPrefs(context: Context) {
         set(v) = setList("recent", v)
 
     private fun list(k: String): List<String> = try {
-        p.getString(k, null)?.let { s -> JSONArray(s).let { a -> (0 until a.length()).map { a.getString(it) } } } ?: emptyList()
+        d.getString(k, null)?.let { s -> JSONArray(s).let { a -> (0 until a.length()).map { a.getString(it) } } } ?: emptyList()
     } catch (_: Exception) {
         emptyList()
     }
 
-    private fun setList(k: String, v: List<String>) = p.edit().putString(k, JSONArray(v).toString()).apply()
+    private fun setList(k: String, v: List<String>) = d.edit().putString(k, JSONArray(v).toString()).apply()
 
     companion object {
+        const val FILE = "plenty_calculator"
+        const val DATA_FILE = "plenty_calculator_data"
+
+        /**
+         * Before 0.20.0 the memory number and saved and recent conversions were in the settings file: moved once to
+         * [DATA_FILE], so Reset all settings and settings files leave them alone.
+         */
+        fun moveData(c: Context) {
+            val p = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            val keys = listOf("memory", "saved", "recent").filter { p.contains(it) }
+            if (keys.isEmpty()) return
+            val d = c.getSharedPreferences(DATA_FILE, Context.MODE_PRIVATE)
+            val e = d.edit()
+            keys.filterNot { d.contains(it) }.forEach { k ->
+                when (val v = p.all[k]) {
+                    is Long -> e.putLong(k, v)
+                    is String -> e.putString(k, v)
+                }
+            }
+            e.commit()
+            p.edit().apply { keys.forEach { remove(it) } }.commit()
+        }
         const val START_LAST = "last"
         const val CURRENCY_ASK = 0
         const val CURRENCY_ON = 1
         const val CURRENCY_OFF = 2
+
+        /** Every setting you can change, with its default (its kind too), for settings files and Move (CalcApp). */
+        val DEFAULTS: Map<String, Any> = mapOf(
+            "degrees" to true,
+            "places" to -1,
+            "grouping" to true,
+            "vibrate" to true,
+            "keep_history" to true,
+            "start_in" to START_LAST,
+            "fractions" to false,
+            "mixed" to true,
+            "gst_rate" to "10.0",
+            "fuel_cents" to true,
+            "currency" to CURRENCY_ASK,
+        )
     }
 
     /** The sum on screen when the app was left, so it's still there next time. */
@@ -166,10 +211,59 @@ object CalcHistory {
     fun pin(c: Context, e: Entry, on: Boolean) =
         save(c, all(c).map { if (it.sum == e.sum && it.at == e.at) Entry(it.sum, it.keys, it.answer, it.at, on) else it })
 
-    fun delete(c: Context, e: Entry) = save(c, all(c).filterNot { it.sum == e.sum && it.at == e.at })
+    /** Deletes [e]: it goes to the recycle bin first (kept 30 days, and can be put back). */
+    fun delete(c: Context, e: Entry) {
+        val gone = all(c).filter { it.sum == e.sum && it.at == e.at }
+        if (gone.isEmpty()) return
+        PlentyBin.put(c, BIN_SUM, line(e), c.getString(R.string.calc_bin_sum), toJson(gone).toString())
+        save(c, all(c).filterNot { it.sum == e.sum && it.at == e.at })
+    }
 
-    /** Clears history; pinned sums stay unless [pins] too. */
-    fun clear(c: Context, pins: Boolean = false) = save(c, if (pins) emptyList() else all(c).filter { it.pinned })
+    /**
+     * Clears history; pinned sums stay unless [pins] too. What's cleared goes to the recycle bin as one item, so it
+     * can all be put back for 30 days.
+     */
+    fun clear(c: Context, pins: Boolean = false) {
+        val all = all(c)
+        val gone = if (pins) all else all.filterNot { it.pinned }
+        if (gone.isEmpty()) return
+        PlentyBin.put(c, BIN_HISTORY, c.resources.getQuantityString(R.plurals.calc_bin_history, gone.size, gone.size),
+            c.getString(R.string.calc_bin_history_detail), toJson(gone).toString())
+        save(c, if (pins) emptyList() else all.filter { it.pinned })
+    }
+
+    /** "12 × 3 = 36", in the region's marks, for the recycle bin. */
+    private fun line(e: Entry) = CalcFormat.shown(e.sum + " = " + Calc.format(e.answer, null, true))
+
+    /** Bin kinds: one sum, a cleared history, cleared saved conversions. */
+    const val BIN_SUM = "calc_sum"
+    const val BIN_HISTORY = "calc_history"
+    const val BIN_SAVED = "calc_saved"
+
+    /** Puts something from the recycle bin back (see [PlentyBin.restorers]). True if it worked. */
+    fun restore(c: Context, e: PlentyBin.Entry): Boolean = try {
+        when (e.kind) {
+            BIN_SUM, BIN_HISTORY -> {
+                val a = JSONArray(e.data)
+                val back = (0 until minOf(a.length(), MAX * 2)).mapNotNull { i -> a.optJSONObject(i)?.let(::entry) }
+                if (back.isEmpty()) false else {
+                    val have = all(c)
+                    save(c, have + back.filter { n -> have.none { it.sum == n.sum && it.at == n.at } })
+                    true
+                }
+            }
+            BIN_SAVED -> {
+                val a = JSONArray(e.data)
+                val prefs = CalcPrefs(c)
+                val back = (0 until minOf(a.length(), 100)).mapNotNull { a.optString(it, "").takeIf(CalcData::isConversion) }
+                prefs.saved = (prefs.saved + back.filterNot { it in prefs.saved }).take(ConverterScreen.MAX_SAVED)
+                true
+            }
+            else -> false
+        }
+    } catch (_: Exception) {
+        false
+    }
 
     /** Pinned first, then newest first. */
     fun shown(list: List<Entry>) = list.filter { it.pinned } + list.filterNot { it.pinned }
@@ -195,6 +289,14 @@ object CalcData : PlentyDataSource {
 
     private const val MAX_IMPORT = 5 * 1024 * 1024
 
+    /** The line on Your data's export card: "42 sums, 3 saved conversions". */
+    override fun partLine(context: Context, part: String): String {
+        val sums = CalcHistory.all(context).size
+        val saved = CalcPrefs(context).saved.size
+        val r = context.resources
+        return r.getQuantityString(R.plurals.calc_data_sums, sums, sums) + ", " + r.getQuantityString(R.plurals.calc_bin_saved, saved, saved)
+    }
+
     override fun export(context: Context) = PlentyExport(
         "plenty-calculator-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date()) + ".json",
         "application/json",
@@ -208,6 +310,8 @@ object CalcData : PlentyDataSource {
 
     /** A conversion as stored ("length|cm|in"): short, and only letters, digits and _ between the bars. */
     private val CONVERSION = Regex("^[a-z]{1,12}\\|[A-Za-z0-9_]{1,12}\\|[A-Za-z0-9_]{1,12}$")
+
+    fun isConversion(s: String) = CONVERSION.matches(s)
 
     private fun conversions(a: JSONArray?): List<String> =
         if (a == null) emptyList() else (0 until minOf(a.length(), 100)).mapNotNull { a.optString(it, "").takeIf(CONVERSION::matches) }

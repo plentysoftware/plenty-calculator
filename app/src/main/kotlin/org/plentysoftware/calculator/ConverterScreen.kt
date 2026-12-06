@@ -23,7 +23,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.widget.TextViewCompat
 import org.fossify.commons.extensions.toast
 import org.plentysoftware.theme.PlentyTheme
+import org.plentysoftware.ui.PlentyDialogs
+import org.plentysoftware.ui.PlentyListItem
 import org.plentysoftware.ui.PlentyUi
+import org.plentysoftware.ui.list
+import org.plentysoftware.ui.listRows
 import org.plentysoftware.ui.showPlenty
 import java.text.DateFormat
 import java.time.LocalDate
@@ -80,7 +84,8 @@ class ConverterScreen(private val a: MainActivity) {
         if (groupId != Units.CURRENCY) return Units.group(groupId) ?: Units.LENGTH
         val rates = CalcRates.rates(a)
         if (prefs.currency != CalcPrefs.CURRENCY_ON || rates.isEmpty()) return null
-        val local = CalcRates.local().takeIf { it in rates } ?: "AUD"
+        // your currency is the one in Settings, Format (from the region unless you changed it)
+        val local = org.plentysoftware.theme.PlentyRegion.currencyCode(a).takeIf { it in rates } ?: CalcRates.local().takeIf { it in rates } ?: "AUD"
         return Units.currency(rates, CalcRates::name, local, if (local == "USD") "EUR" else "USD")
     }
 
@@ -313,7 +318,8 @@ class ConverterScreen(private val a: MainActivity) {
         val whole = body.substringBefore('.')
         val rest = if (body.contains('.')) "." + body.substringAfter('.') else ""
         val grouped = if (prefs.grouping && whole.length > 3) whole.reversed().chunked(3).joinToString(",").reversed() else whole
-        return (if (neg) "−" else "") + grouped + rest
+        // in the region's marks: 1.284,5 in Germany
+        return CalcFormat.shown((if (neg) "−" else "") + grouped + rest)
     }
 
     private fun update() {
@@ -327,8 +333,8 @@ class ConverterScreen(private val a: MainActivity) {
             r == null -> "0"
             r.isNaN() -> "—"
             r.isInfinite() -> a.getString(R.string.calc_too_big)
-            groupId == Units.CURRENCY -> Calc.format(r, prefs.placesOrNull ?: 2, prefs.grouping)
-            else -> Calc.format(r, prefs.placesOrNull, prefs.grouping)
+            groupId == Units.CURRENCY -> CalcFormat.shown(Calc.format(r, prefs.placesOrNull ?: 2, prefs.grouping))
+            else -> CalcFormat.shown(Calc.format(r, prefs.placesOrNull, prefs.grouping))
         }
         other?.setTextColor(ui.text)
         val f = fromUnit(g)
@@ -369,61 +375,66 @@ class ConverterScreen(private val a: MainActivity) {
         star?.contentDescription = a.getString(if (on) R.string.calc_unsave_conversion else R.string.calc_save_conversion)
     }
 
-    /** The list of units for one box, with a search box when it's a long list (currencies). */
+    /**
+     * The list of units for one box, in the same look as every Plenty picker (a tick on the one in use), with a search
+     * box when it's a long list (currencies).
+     */
     private fun pickUnit(g: Units.Group, isTo: Boolean) {
         val current = if (isTo) toUnit(g) else fromUnit(g)
-        val col = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(4), dp(16), dp(8)) }
+        val title = a.getString(if (isTo) R.string.calc_convert_to else R.string.calc_convert_from)
+        fun pick(u: Units.Unit) {
+            prefs.setField((if (isTo) TO else FROM) + g.id, u.id)
+            remember(g)
+            draw()
+        }
+        fun items(q: String) = g.units.filter { q.isEmpty() || it.name.lowercase().contains(q) || it.symbol.lowercase().contains(q) || it.id.lowercase().contains(q) }
+            .map { u -> PlentyListItem(u.name, u.symbol, picked = u === current) { pick(u) } }
+        if (g.units.size <= 12) {
+            PlentyDialogs.list(a, title, null, items(""))
+            return
+        }
+        val col = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(4), 0, dp(4)) }
         val list = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
         var dialog: AlertDialog? = null
-        val search = if (g.units.size > 12) EditText(a).apply {
+        val behind = PlentyTheme.mix(ui.card, ui.text, 0.06f)
+        val search = EditText(a).apply {
             hint = a.getString(R.string.calc_search_units)
             contentDescription = hint
             isSingleLine = true
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
             setTextColor(ui.text)
-            setHintTextColor(ui.muted)
-            background = PlentyUi.rounded(a, PlentyTheme.mix(ui.card, ui.text, 0.06f), 20)
+            PlentyUi.readableHint(this, behind)
+            background = PlentyUi.rounded(a, behind, 20, stroke = ui.edge)
             setPadding(dp(14), 0, dp(14), 0)
             minHeight = dp(48)
-        } else null
+        }
         fun fill() {
             list.removeAllViews()
-            val q = search?.text?.toString()?.trim()?.lowercase().orEmpty()
-            g.units.filter { q.isEmpty() || it.name.lowercase().contains(q) || it.symbol.lowercase().contains(q) || it.id.lowercase().contains(q) }.forEach { u ->
-                val on = u === current
-                val row = LinearLayout(a).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(12), dp(8), dp(12), dp(8))
-                    minimumHeight = dp(48)
-                    background = ui.ripple(if (on) ui.opBg else ui.card, 14)
-                    contentDescription = u.name
-                    isSelected = on
-                    setOnClickListener {
-                        dialog?.dismiss()
-                        prefs.setField((if (isTo) TO else FROM) + g.id, u.id)
-                        remember(g)
-                        draw()
-                    }
-                }
-                ui.button(row)
-                row.addView(ui.words(u.name, 15.5f, ui.text, bold = on), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                row.addView(ui.words(u.symbol, 14f, ui.muted, bold = true))
-                list.addView(row, ui.full(2))
+            val found = items(search.text.toString().trim().lowercase())
+            if (found.isEmpty()) {
+                list.addView(ui.words(a.getString(R.string.calc_no_units), 14f, ui.muted).apply { setPadding(dp(24), dp(16), dp(24), dp(16)) })
+                return
             }
-            if (list.childCount == 0) list.addView(ui.words(a.getString(R.string.calc_no_units), 14f, ui.muted).apply { setPadding(dp(12), dp(16), dp(12), dp(16)) })
-        }
-        search?.let {
-            col.addView(it, ui.full())
-            it.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-                override fun afterTextChanged(s: Editable?) = fill()
+            list.addView(PlentyDialogs.listRows(a, found) { item ->
+                dialog?.dismiss()
+                item.onPick()
             })
         }
-        col.addView(list, ui.full(6))
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = fill()
+        })
+        col.addView(search, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            marginStart = dp(20)
+            marginEnd = dp(20)
+            bottomMargin = dp(6)
+        })
+        col.addView(list, ui.full())
         fill()
         dialog = AlertDialog.Builder(a)
-            .setTitle(if (isTo) R.string.calc_convert_to else R.string.calc_convert_from)
+            .setTitle(title)
             .setView(ScrollView(a).apply { addView(col) })
             .setNegativeButton(org.fossify.commons.R.string.cancel, null)
             .showPlenty(a)
@@ -509,7 +520,7 @@ class ConverterScreen(private val a: MainActivity) {
             K("", a.getString(R.string.calc_copy_result), org.fossify.commons.R.drawable.ic_copy_vector, 1) { ui.copy(resultText()) },
             K("±", a.getString(R.string.calc_plus_minus), kind = 1) { input = if (input.startsWith("−")) input.drop(1) else "−$input" },
             K("0", null) { digit("0") },
-            K(".", a.getString(R.string.calc_point)) {
+            K(CalcFormat.decimal.toString(), a.getString(if (CalcFormat.decimal == ',') R.string.calc_comma else R.string.calc_point)) {
                 if (!input.contains('.')) input = if (input.isEmpty() || input == "−") input + "0." else "$input."
             },
             K("", a.getString(R.string.calc_swap), R.drawable.calc_ic_swap, 3) { swap(g) },

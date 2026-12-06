@@ -11,7 +11,9 @@ can check it against the code.
   for one thing: fetching public exchange rates from `https://api.frankfurter.dev` (see `CalcRates.kt`). It isn't
   used until you tap **Turn on** in Currency. The request carries no account, no app name or version, and nothing
   about you or your sums; the answer is size-limited and checked before it's kept. Turning currency off deletes
-  the kept rates. The calculator never joins Plenty Connect, even if you scan a server's code in it.
+  the kept rates, and a settings file or Move to a new phone can turn currency off but never on. The calculator
+  never joins Plenty Connect, even if you scan a server's code in it, and other Plenty apps can't ask it to (its
+  join-once and pair-once providers are left out of the app).
 - **Your data stays on the phone**, in the app's private storage, which other apps can't read.
 - **No accidental cloud copies.** Android's cloud backup and device-to-device copy are switched off for the app
   (`allowBackup="false"` and `dataExtractionRules` excluding everything), so nothing ends up in Google's cloud.
@@ -23,7 +25,10 @@ can check it against the code.
 - **App lock**: fingerprint, PIN or pattern (Settings, Privacy and security). PINs and patterns are stored as a
   salted PBKDF2-SHA256 hash, not the PIN itself.
 - **Hide from screenshots**: keeps the app out of screenshots, screen recordings and the recent-apps preview.
-- **Only the permissions it needs**, each explained when it's asked for.
+- **Only the permissions it needs**, each explained when it's asked for: the internet (currency rates, and reaching
+  your other phone on your own Wi-Fi in Move to a new phone), the camera (only to scan the other phone's code in Move
+  to a new phone), vibration (key taps), and fingerprint or face for App lock. The Wi-Fi state and multicast
+  permissions other Plenty apps use for Other ways to sync are taken out: the calculator has nothing to sync.
 - **Settings files never hold secrets**: saving your settings to a file leaves out PINs, keys, tokens, passwords
   and server addresses.
 

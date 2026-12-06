@@ -77,8 +77,12 @@ class CalcWidget : AppWidgetProvider() {
             val group = CalcPrefs(c).grouping
             val problem = prefs(c).getString("problem", null)?.let { name -> Calc.Why.entries.firstOrNull { it.name == name } }
             val v = RemoteViews(c.packageName, R.layout.calc_widget)
-            v.setTextViewText(R.id.calc_w_sum, if (problem != null) Calc.show(sum.keys, group) else sum.top(group))
-            v.setTextViewText(R.id.calc_w_answer, problem?.let { c.getString(why(it)) } ?: sum.main(group))
+            // in the region's marks (Settings, Format): 1.284,5 in Germany
+            CalcFormat.load(c)
+            v.setTextViewText(R.id.calc_w_sum, CalcFormat.shown(if (problem != null) Calc.show(sum.keys, group) else sum.top(group)))
+            v.setTextViewText(R.id.calc_w_answer, problem?.let { c.getString(why(it)) } ?: CalcFormat.shown(sum.main(group)))
+            v.setTextViewText(R.id.calc_w_pt, CalcFormat.decimal.toString())
+            v.setContentDescription(R.id.calc_w_pt, c.getString(if (CalcFormat.decimal == ',') R.string.calc_comma else R.string.calc_point))
             KEYS.forEachIndexed { i, (id, key) ->
                 val i2 = Intent(c, CalcWidget::class.java).setAction(ACTION_KEY).putExtra(EXTRA_KEY, key)
                 v.setOnClickPendingIntent(id, PendingIntent.getBroadcast(c, 100 + i, i2, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
