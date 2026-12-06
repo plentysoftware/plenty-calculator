@@ -321,7 +321,7 @@ class ToolScreens(private val a: MainActivity, private val ui: CalcUi) {
             } catch (_: Exception) {
                 null
             }
-            result.text = r?.format(dateFmt) ?: "—"
+            result.text = r?.let { dateText(it) } ?: "—"
             day.text = r?.let { dayName(it) } ?: "—"
         }
         calc()
