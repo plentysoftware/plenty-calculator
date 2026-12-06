@@ -69,9 +69,13 @@ def nodes():
     for _ in range(4):
         xml = shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml", timeout=40)
         try:
-            return list(ET.fromstring(xml[xml.index("<?xml"):]).iter("node"))
+            ns = list(ET.fromstring(xml[xml.index("<?xml"):]).iter("node"))
         except Exception:
             time.sleep(1)
+            continue
+        # Android's "<another app> isn't responding" box over the calculator: close it and look again
+        if not system_dialog(ns):
+            return ns
     return []
 
 
@@ -191,6 +195,22 @@ def sideways():
 def crashed():
     out = run(["adb", "logcat", "-d", "-b", "crash"])
     return out if PKG and PKG in out else ""
+
+
+def system_dialog(ns):
+    """Closes Android's own "<another app> isn't responding" box (a freshly started emulator's launcher is often slow):
+    it sits over the calculator and hides its keys. Returns True if there was one. The calculator's own isn't closed:
+    that's a real problem, and the check reports the keys missing."""
+    for n in ns:
+        t = n.get("text") or ""
+        if re.search(r"isn.t responding$", t) and "Calculator" not in t:
+            w = find(text="Wait", ns=ns)
+            if w is not None:
+                x, y = centre(w)
+                shell(f"input tap {x} {y}")
+                time.sleep(1.5)
+                return True
+    return False
 
 
 def launch():
