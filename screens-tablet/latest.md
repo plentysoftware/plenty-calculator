@@ -1,36 +1,36 @@
 # screens-tablet: success
 
-- commit: 3e3906fc8c660a4fb2fedff30528e80b4b90776f
+- commit: 514ca0038362aeac6dffac7bdb1e3a8f82b91026
 - ref: main
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47545139329
-- time: 2026-12-05T17:33:04Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47643186084
+- time: 2026-12-06T11:54:37Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Converter, Currency off: opened a new screen or dialog
-- Settings > Tools, GST 10%, fuel prices: opened a new screen or dialog
-- Settings > Make it yours: opened a new screen or dialog
-- Settings > Accessibility: opened a new screen or dialog
-- Settings > Language and region: opened a new screen or dialog
-- Settings > Your data: **nothing happened**
+- Settings > Numbers and keys > Answers as fractions: changed something on the page
+- Settings > Numbers and keys > About Answers as fractions: opened a new screen or dialog
+- Settings > Numbers and keys > Open in, Where I left off: opened another app (com.google.android.youtube)
+- Settings > Converter: opened a new screen or dialog
+- Settings > Converter > Currency rates: opened a new screen or dialog
 
-## dark
+## dark (true black)
 
-- dark: main screen: opened √
-- Settings > Numbers and keys, Radians: opened a new screen or dialog
-- Settings > Converter, Currency off: opened a new screen or dialog
-- Settings > Tools, GST 10%, fuel prices: opened a new screen or dialog
+- dark (true black): main screen: opened xʸ
+- Settings > Your data: opened a new screen or dialog
+- Settings > Recycle bin: opened a new screen or dialog
+- Settings > Numbers and keys: opened a new screen or dialog
+- Settings > Converter: opened a new screen or dialog
+- Settings > Tools: opened a new screen or dialog
+- Settings > Permissions: opened a new screen or dialog
 - Settings > Make it yours: opened a new screen or dialog
-- Settings > Accessibility: opened a new screen or dialog
-- Settings > Language and region: opened a new screen or dialog
-- Settings > Your data: **nothing happened**
+- Settings > Accessibility: opened another app (com.google.android.youtube)
 
 ## The icon on the home screen
 
-2 problems
+0 problems
 # Calculator check: org.plentysoftware.calculator.debug
 
 /home/runner/work/plenty-calculator/plenty-calculator/tools/calc_check.py:201: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.

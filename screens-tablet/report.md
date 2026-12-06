@@ -2,8 +2,9 @@
 
 ## Problems
 
-- Nothing happened after tapping **Settings > Your data**
-- Nothing happened after tapping **Settings > Your data**
+None found.
+Screen: normal, 2560x1600
+
 
 ## light
 
@@ -20,22 +21,22 @@ light: first open 3
 ![light: main screen](shots/004-light-main-screen.png)  
 light: main screen
 
-![light: main screen: √](shots/005-light-main-screen.png)  
-light: main screen: √
+![light: main screen: xʸ](shots/005-light-main-screen-x.png)  
+light: main screen: xʸ
 
-- light: main screen: opened √
+- light: main screen: opened xʸ
 
-![light: main screen: √ > Basic. Tap to switch to the converter or a tool. (changed)](shots/006-light-main-screen-basic-tap-to-switch-to-the-converter-or-a-.png)  
-light: main screen: √ > Basic. Tap to switch to the converter or a tool. (changed)
+![light: main screen: xʸ > Basic. Tap to switch to the converter or a tool. (changed)](shots/006-light-main-screen-x-basic-tap-to-switch-to-the-converter-or-.png)  
+light: main screen: xʸ > Basic. Tap to switch to the converter or a tool. (changed)
 
-![light: main screen: √ > History (changed)](shots/007-light-main-screen-history-changed.png)  
-light: main screen: √ > History (changed)
+![light: main screen: xʸ > History (changed)](shots/007-light-main-screen-x-history-changed.png)  
+light: main screen: xʸ > History (changed)
 
-![light: main screen: √ > Settings](shots/008-light-main-screen-settings.png)  
-light: main screen: √ > Settings
+![light: main screen: xʸ > Settings](shots/008-light-main-screen-x-settings.png)  
+light: main screen: xʸ > Settings
 
-![light: main screen: √ > 2nd (changed)](shots/009-light-main-screen-2nd-changed.png)  
-light: main screen: √ > 2nd (changed)
+![light: main screen: xʸ > 2nd (changed)](shots/009-light-main-screen-x-2nd-changed.png)  
+light: main screen: xʸ > 2nd (changed)
 
 ![light: top bar Basic. Tap to switch to the converter or a tool.](shots/010-light-top-bar-basic-tap-to-switch-to-the-converter-or-a-tool.png)  
 light: top bar Basic. Tap to switch to the converter or a tool.
@@ -64,187 +65,208 @@ light: top bar AC
 ![light: top bar ( )](shots/018-light-top-bar.png)  
 light: top bar ( )
 
-![light: top bar log](shots/019-light-top-bar-log.png)  
-light: top bar log
-
-![light: top bar ln](shots/020-light-top-bar-ln.png)  
-light: top bar ln
-
-![light: top bar (](shots/021-light-top-bar.png)  
-light: top bar (
-
-![light: top bar )](shots/022-light-top-bar.png)  
-light: top bar )
-
-![light: top bar 7](shots/023-light-top-bar-7.png)  
-light: top bar 7
-
-![light: top bar 8](shots/024-light-top-bar-8.png)  
-light: top bar 8
-
-![light: top bar 9](shots/025-light-top-bar-9.png)  
-light: top bar 9
-
-![light: top bar ×](shots/026-light-top-bar.png)  
-light: top bar ×
-
-![light: settings](shots/027-light-settings.png)  
+![light: settings](shots/019-light-settings.png)  
 light: settings
 
-![Settings > Numbers and keys, Radians](shots/028-settings-numbers-and-keys-radians.png)  
-Settings > Numbers and keys, Radians
+![Settings > Your data](shots/020-settings-your-data.png)  
+Settings > Your data
 
-- Settings > Numbers and keys, Radians: opened a new screen or dialog
+- Settings > Your data: opened a new screen or dialog
 
-![Settings > Converter, Currency off](shots/029-settings-converter-currency-off.png)  
-Settings > Converter, Currency off
+![Settings > Your data > Choose what to export](shots/021-settings-your-data-choose-what-to-export.png)  
+Settings > Your data > Choose what to export
 
-- Settings > Converter, Currency off: opened a new screen or dialog
+- Settings > Your data > Choose what to export: opened a new screen or dialog
 
-![Settings > Tools, GST 10%, fuel prices](shots/030-settings-tools-gst-10-fuel-prices.png)  
-Settings > Tools, GST 10%, fuel prices
+![Settings > Your data > About Choose what to export](shots/022-settings-your-data-about-choose-what-to-export.png)  
+Settings > Your data > About Choose what to export
 
-- Settings > Tools, GST 10%, fuel prices: opened a new screen or dialog
+- Settings > Your data > About Choose what to export: opened a new screen or dialog
 
-![Settings > Make it yours](shots/031-settings-make-it-yours.png)  
+- Settings > Your data > Choose what to import: opened another app (com.google.android.documentsui)
+
+![Settings > Your data > About Choose what to import](shots/023-settings-your-data-about-choose-what-to-import.png)  
+Settings > Your data > About Choose what to import
+
+- Settings > Your data > About Choose what to import: opened a new screen or dialog
+
+![Settings > Your data > Move to a new phone](shots/024-settings-your-data-move-to-a-new-phone.png)  
+Settings > Your data > Move to a new phone
+
+- Settings > Your data > Move to a new phone: opened a new screen or dialog
+
+![Settings > Your data > About Move to a new phone](shots/025-settings-your-data-about-move-to-a-new-phone.png)  
+Settings > Your data > About Move to a new phone
+
+- Settings > Your data > About Move to a new phone: opened a new screen or dialog
+
+- Settings > Your data > What's stored: opened another app (com.google.android.youtube)
+
+![Settings > Recycle bin](shots/026-settings-recycle-bin.png)  
+Settings > Recycle bin
+
+- Settings > Recycle bin: opened a new screen or dialog
+
+![Settings > Numbers and keys](shots/027-settings-numbers-and-keys.png)  
+Settings > Numbers and keys
+
+- Settings > Numbers and keys: opened a new screen or dialog
+
+![Settings > Numbers and keys > Angles, Radians](shots/028-settings-numbers-and-keys-angles-radians.png)  
+Settings > Numbers and keys > Angles, Radians
+
+- Settings > Numbers and keys > Angles, Radians: opened a new screen or dialog
+
+![Settings > Numbers and keys > About Angles](shots/029-settings-numbers-and-keys-about-angles.png)  
+Settings > Numbers and keys > About Angles
+
+- Settings > Numbers and keys > About Angles: opened a new screen or dialog
+
+![Settings > Numbers and keys > Decimal places, Auto](shots/030-settings-numbers-and-keys-decimal-places-auto.png)  
+Settings > Numbers and keys > Decimal places, Auto
+
+- Settings > Numbers and keys > Decimal places, Auto: opened a new screen or dialog
+
+![Settings > Numbers and keys > About Decimal places](shots/031-settings-numbers-and-keys-about-decimal-places.png)  
+Settings > Numbers and keys > About Decimal places
+
+- Settings > Numbers and keys > About Decimal places: opened a new screen or dialog
+
+- Settings > Numbers and keys > Commas in big numbers: changed something on the page
+
+![Settings > Numbers and keys > Commas in big numbers (changed)](shots/032-settings-numbers-and-keys-commas-in-big-numbers-changed.png)  
+Settings > Numbers and keys > Commas in big numbers (changed)
+
+![Settings > Numbers and keys > About Commas in big numbers](shots/033-settings-numbers-and-keys-about-commas-in-big-numbers.png)  
+Settings > Numbers and keys > About Commas in big numbers
+
+- Settings > Numbers and keys > About Commas in big numbers: opened a new screen or dialog
+
+- Settings > Numbers and keys > Answers as fractions: changed something on the page
+
+![Settings > Numbers and keys > Answers as fractions (changed)](shots/034-settings-numbers-and-keys-answers-as-fractions-changed.png)  
+Settings > Numbers and keys > Answers as fractions (changed)
+
+![Settings > Numbers and keys > About Answers as fractions](shots/035-settings-numbers-and-keys-about-answers-as-fractions.png)  
+Settings > Numbers and keys > About Answers as fractions
+
+- Settings > Numbers and keys > About Answers as fractions: opened a new screen or dialog
+
+- Settings > Numbers and keys > Open in, Where I left off: opened another app (com.google.android.youtube)
+
+![Settings > Converter](shots/036-settings-converter.png)  
+Settings > Converter
+
+- Settings > Converter: opened a new screen or dialog
+
+![Settings > Converter > Currency rates](shots/037-settings-converter-currency-rates.png)  
+Settings > Converter > Currency rates
+
+- Settings > Converter > Currency rates: opened a new screen or dialog
+
+
+## dark (true black)
+
+
+![dark (true black): first open 1](shots/038-dark-true-black-first-open-1.png)  
+dark (true black): first open 1
+
+![dark (true black): first open 2](shots/039-dark-true-black-first-open-2.png)  
+dark (true black): first open 2
+
+![dark (true black): first open 3](shots/040-dark-true-black-first-open-3.png)  
+dark (true black): first open 3
+
+![dark (true black): main screen](shots/041-dark-true-black-main-screen.png)  
+dark (true black): main screen
+
+![dark (true black): main screen: xʸ](shots/042-dark-true-black-main-screen-x.png)  
+dark (true black): main screen: xʸ
+
+- dark (true black): main screen: opened xʸ
+
+![dark (true black): main screen: xʸ > Basic. Tap to switch to the converter or a tool. (changed)](shots/043-dark-true-black-main-screen-x-basic-tap-to-switch-to-the-con.png)  
+dark (true black): main screen: xʸ > Basic. Tap to switch to the converter or a tool. (changed)
+
+![dark (true black): main screen: xʸ > History (changed)](shots/044-dark-true-black-main-screen-x-history-changed.png)  
+dark (true black): main screen: xʸ > History (changed)
+
+![dark (true black): main screen: xʸ > Settings](shots/045-dark-true-black-main-screen-x-settings.png)  
+dark (true black): main screen: xʸ > Settings
+
+![dark (true black): main screen: xʸ > 2nd (changed)](shots/046-dark-true-black-main-screen-x-2nd-changed.png)  
+dark (true black): main screen: xʸ > 2nd (changed)
+
+![dark (true black): top bar Basic. Tap to switch to the converter or a tool.](shots/047-dark-true-black-top-bar-basic-tap-to-switch-to-the-converter.png)  
+dark (true black): top bar Basic. Tap to switch to the converter or a tool.
+
+![dark (true black): top bar History](shots/048-dark-true-black-top-bar-history.png)  
+dark (true black): top bar History
+
+![dark (true black): top bar 2nd](shots/049-dark-true-black-top-bar-2nd.png)  
+dark (true black): top bar 2nd
+
+![dark (true black): top bar Deg](shots/050-dark-true-black-top-bar-deg.png)  
+dark (true black): top bar Deg
+
+![dark (true black): top bar sin](shots/051-dark-true-black-top-bar-sin.png)  
+dark (true black): top bar sin
+
+![dark (true black): top bar cos](shots/052-dark-true-black-top-bar-cos.png)  
+dark (true black): top bar cos
+
+![dark (true black): top bar tan](shots/053-dark-true-black-top-bar-tan.png)  
+dark (true black): top bar tan
+
+![dark (true black): top bar AC](shots/054-dark-true-black-top-bar-ac.png)  
+dark (true black): top bar AC
+
+![dark (true black): top bar ( )](shots/055-dark-true-black-top-bar.png)  
+dark (true black): top bar ( )
+
+![dark (true black): settings](shots/056-dark-true-black-settings.png)  
+dark (true black): settings
+
+![Settings > Your data](shots/057-settings-your-data.png)  
+Settings > Your data
+
+- Settings > Your data: opened a new screen or dialog
+
+![Settings > Recycle bin](shots/058-settings-recycle-bin.png)  
+Settings > Recycle bin
+
+- Settings > Recycle bin: opened a new screen or dialog
+
+![Settings > Numbers and keys](shots/059-settings-numbers-and-keys.png)  
+Settings > Numbers and keys
+
+- Settings > Numbers and keys: opened a new screen or dialog
+
+![Settings > Converter](shots/060-settings-converter.png)  
+Settings > Converter
+
+- Settings > Converter: opened a new screen or dialog
+
+![Settings > Tools](shots/061-settings-tools.png)  
+Settings > Tools
+
+- Settings > Tools: opened a new screen or dialog
+
+![Settings > Permissions](shots/062-settings-permissions.png)  
+Settings > Permissions
+
+- Settings > Permissions: opened a new screen or dialog
+
+![Settings > Make it yours](shots/063-settings-make-it-yours.png)  
 Settings > Make it yours
 
 - Settings > Make it yours: opened a new screen or dialog
 
-![Settings > Accessibility](shots/032-settings-accessibility.png)  
-Settings > Accessibility
-
-- Settings > Accessibility: opened a new screen or dialog
-
-![Settings > Language and region](shots/033-settings-language-and-region.png)  
-Settings > Language and region
-
-- Settings > Language and region: opened a new screen or dialog
-
-- Settings > Your data: **nothing happened**
-
-
-## dark
-
-
-![dark: first open 1](shots/034-dark-first-open-1.png)  
-dark: first open 1
-
-![dark: first open 2](shots/035-dark-first-open-2.png)  
-dark: first open 2
-
-![dark: first open 3](shots/036-dark-first-open-3.png)  
-dark: first open 3
-
-![dark: main screen](shots/037-dark-main-screen.png)  
-dark: main screen
-
-![dark: main screen: √](shots/038-dark-main-screen.png)  
-dark: main screen: √
-
-- dark: main screen: opened √
-
-![dark: main screen: √ > Basic. Tap to switch to the converter or a tool. (changed)](shots/039-dark-main-screen-basic-tap-to-switch-to-the-converter-or-a-t.png)  
-dark: main screen: √ > Basic. Tap to switch to the converter or a tool. (changed)
-
-![dark: main screen: √ > History (changed)](shots/040-dark-main-screen-history-changed.png)  
-dark: main screen: √ > History (changed)
-
-![dark: main screen: √ > Settings](shots/041-dark-main-screen-settings.png)  
-dark: main screen: √ > Settings
-
-![dark: main screen: √ > 2nd (changed)](shots/042-dark-main-screen-2nd-changed.png)  
-dark: main screen: √ > 2nd (changed)
-
-![dark: top bar Basic. Tap to switch to the converter or a tool.](shots/043-dark-top-bar-basic-tap-to-switch-to-the-converter-or-a-tool.png)  
-dark: top bar Basic. Tap to switch to the converter or a tool.
-
-![dark: top bar History](shots/044-dark-top-bar-history.png)  
-dark: top bar History
-
-![dark: top bar 2nd](shots/045-dark-top-bar-2nd.png)  
-dark: top bar 2nd
-
-![dark: top bar Deg](shots/046-dark-top-bar-deg.png)  
-dark: top bar Deg
-
-![dark: top bar sin](shots/047-dark-top-bar-sin.png)  
-dark: top bar sin
-
-![dark: top bar cos](shots/048-dark-top-bar-cos.png)  
-dark: top bar cos
-
-![dark: top bar tan](shots/049-dark-top-bar-tan.png)  
-dark: top bar tan
-
-![dark: top bar AC](shots/050-dark-top-bar-ac.png)  
-dark: top bar AC
-
-![dark: top bar ( )](shots/051-dark-top-bar.png)  
-dark: top bar ( )
-
-![dark: top bar log](shots/052-dark-top-bar-log.png)  
-dark: top bar log
-
-![dark: top bar ln](shots/053-dark-top-bar-ln.png)  
-dark: top bar ln
-
-![dark: top bar (](shots/054-dark-top-bar.png)  
-dark: top bar (
-
-![dark: top bar )](shots/055-dark-top-bar.png)  
-dark: top bar )
-
-![dark: top bar 7](shots/056-dark-top-bar-7.png)  
-dark: top bar 7
-
-![dark: top bar 8](shots/057-dark-top-bar-8.png)  
-dark: top bar 8
-
-![dark: top bar 9](shots/058-dark-top-bar-9.png)  
-dark: top bar 9
-
-![dark: top bar ×](shots/059-dark-top-bar.png)  
-dark: top bar ×
-
-![dark: settings](shots/060-dark-settings.png)  
-dark: settings
-
-![Settings > Numbers and keys, Radians](shots/061-settings-numbers-and-keys-radians.png)  
-Settings > Numbers and keys, Radians
-
-- Settings > Numbers and keys, Radians: opened a new screen or dialog
-
-![Settings > Converter, Currency off](shots/062-settings-converter-currency-off.png)  
-Settings > Converter, Currency off
-
-- Settings > Converter, Currency off: opened a new screen or dialog
-
-![Settings > Tools, GST 10%, fuel prices](shots/063-settings-tools-gst-10-fuel-prices.png)  
-Settings > Tools, GST 10%, fuel prices
-
-- Settings > Tools, GST 10%, fuel prices: opened a new screen or dialog
-
-![Settings > Make it yours](shots/064-settings-make-it-yours.png)  
-Settings > Make it yours
-
-- Settings > Make it yours: opened a new screen or dialog
-
-![Settings > Accessibility](shots/065-settings-accessibility.png)  
-Settings > Accessibility
-
-- Settings > Accessibility: opened a new screen or dialog
-
-![Settings > Language and region](shots/066-settings-language-and-region.png)  
-Settings > Language and region
-
-- Settings > Language and region: opened a new screen or dialog
-
-- Settings > Your data: **nothing happened**
+- Settings > Accessibility: opened another app (com.google.android.youtube)
 
 
 ## The icon on the home screen
 
 
-![app drawer](shots/067-app-drawer.png)  
+![app drawer](shots/064-app-drawer.png)  
 app drawer
