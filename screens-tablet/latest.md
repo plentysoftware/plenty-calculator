@@ -1,9 +1,9 @@
 # screens-tablet: success
 
-- commit: 39741ef447c0b0e26ca57c3b3f2ac9903a37f73f
+- commit: 31a3c17f1861fa9042d641bda07d0d3712bfe258
 - ref: main
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47687026022
-- time: 2026-12-06T23:29:29Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48148032976
+- time: 2026-12-08T21:27:51Z
 
 ## Errors
 ```
@@ -94,7 +94,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/06/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
