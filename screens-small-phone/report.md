@@ -176,10 +176,10 @@ Settings > Converter > About Currency rates
 
 - Settings > Converter > About Currency rates: opened a dialog
 
-- Settings > Converter > Update the rates now, 2026-12-07: changed something on the page
+- Settings > Converter > Update the rates now, 2026-12-08: changed something on the page
 
-![Settings > Converter > Update the rates now, 2026-12-07 (changed)](shots/038-settings-converter-update-the-rates-now-2026-12-07-changed.png)  
-Settings > Converter > Update the rates now, 2026-12-07 (changed)
+![Settings > Converter > Update the rates now, 2026-12-08 (changed)](shots/038-settings-converter-update-the-rates-now-2026-12-08-changed.png)  
+Settings > Converter > Update the rates now, 2026-12-08 (changed)
 
 ![Settings > Tools](shots/039-settings-tools.png)  
 Settings > Tools
@@ -479,10 +479,10 @@ Settings > Format > About Currency
 
 - Settings > Format > About Currency: opened a dialog
 
-![Settings > Format > Date format, Region default: 12/06/2026](shots/097-settings-format-date-format-region-default-12-06-2026.png)  
-Settings > Format > Date format, Region default: 12/06/2026
+![Settings > Format > Date format, Region default: 12/08/2026](shots/097-settings-format-date-format-region-default-12-08-2026.png)  
+Settings > Format > Date format, Region default: 12/08/2026
 
-- Settings > Format > Date format, Region default: 12/06/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
 
 ![Settings > Format > About Date format](shots/098-settings-format-about-date-format.png)  
 Settings > Format > About Date format
@@ -541,10 +541,10 @@ Settings > About
 
 - Settings > About: opened a new screen
 
-- Settings > About > Version, 0.20.1 (8): changed something on the page
+- Settings > About > Version, 0.20.3 (9): changed something on the page
 
-![Settings > About > Version, 0.20.1 (8) (changed)](shots/109-settings-about-version-0-20-1-8-changed.png)  
-Settings > About > Version, 0.20.1 (8) (changed)
+![Settings > About > Version, 0.20.3 (9) (changed)](shots/109-settings-about-version-0-20-3-9-changed.png)  
+Settings > About > Version, 0.20.3 (9) (changed)
 
 ![Settings > About > About Version](shots/110-settings-about-about-version.png)  
 Settings > About > About Version
@@ -553,7 +553,7 @@ Settings > About > About Version
 
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 
-- Settings > About > What's new: opened a web page in the browser
+- Settings > About > What's new: opened another app (com.android.chrome)
 
 - Settings > About > Fossify: opened another app (com.android.chrome)
 

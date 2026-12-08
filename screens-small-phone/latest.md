@@ -1,9 +1,9 @@
 # screens-small-phone: success
 
-- commit: 39741ef447c0b0e26ca57c3b3f2ac9903a37f73f
+- commit: 31a3c17f1861fa9042d641bda07d0d3712bfe258
 - ref: main
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47687026022
-- time: 2026-12-06T21:05:43Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48148032976
+- time: 2026-12-08T21:54:46Z
 
 ## Errors
 ```
@@ -27,7 +27,7 @@
 - Settings > Converter: opened a new screen
 - Settings > Converter > Currency rates: changed something on the page
 - Settings > Converter > About Currency rates: opened a dialog
-- Settings > Converter > Update the rates now, 2026-12-07: changed something on the page
+- Settings > Converter > Update the rates now, 2026-12-08: changed something on the page
 - Settings > Tools: opened a new screen
 - Settings > Tools > Fuel prices typed in, Cents a litre: opened a dialog
 - Settings > Tools > About Fuel prices typed in: opened a dialog
@@ -90,7 +90,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/06/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -103,10 +103,10 @@
 - Settings > Privacy and security > About Hide from screenshots: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.20.1 (8): changed something on the page
+- Settings > About > Version, 0.20.3 (9): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
-- Settings > About > What's new: opened a web page in the browser
+- Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
 - Settings > About > Currency rates: Frankfurter: opened another app (com.android.chrome)
