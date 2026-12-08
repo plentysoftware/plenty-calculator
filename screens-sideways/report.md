@@ -188,10 +188,10 @@ Settings > Converter > About Currency rates
 
 - Settings > Converter > About Currency rates: opened a dialog
 
-- Settings > Converter > Update the rates now, 2026-12-07: changed something on the page
+- Settings > Converter > Update the rates now, 2026-12-08: changed something on the page
 
-![Settings > Converter > Update the rates now, 2026-12-07 (changed)](shots/042-settings-converter-update-the-rates-now-2026-12-07-changed.png)  
-Settings > Converter > Update the rates now, 2026-12-07 (changed)
+![Settings > Converter > Update the rates now, 2026-12-08 (changed)](shots/042-settings-converter-update-the-rates-now-2026-12-08-changed.png)  
+Settings > Converter > Update the rates now, 2026-12-08 (changed)
 
 ![Settings > Tools](shots/043-settings-tools.png)  
 Settings > Tools
@@ -491,10 +491,10 @@ Settings > Format > About Currency
 
 - Settings > Format > About Currency: opened a dialog
 
-![Settings > Format > Date format, Region default: 12/06/2026](shots/101-settings-format-date-format-region-default-12-06-2026.png)  
-Settings > Format > Date format, Region default: 12/06/2026
+![Settings > Format > Date format, Region default: 12/08/2026](shots/101-settings-format-date-format-region-default-12-08-2026.png)  
+Settings > Format > Date format, Region default: 12/08/2026
 
-- Settings > Format > Date format, Region default: 12/06/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
 
 ![Settings > Format > About Date format](shots/102-settings-format-about-date-format.png)  
 Settings > Format > About Date format
@@ -553,10 +553,10 @@ Settings > About
 
 - Settings > About: opened a new screen
 
-- Settings > About > Version, 0.20.1 (8): changed something on the page
+- Settings > About > Version, 0.20.3 (9): changed something on the page
 
-![Settings > About > Version, 0.20.1 (8) (changed)](shots/113-settings-about-version-0-20-1-8-changed.png)  
-Settings > About > Version, 0.20.1 (8) (changed)
+![Settings > About > Version, 0.20.3 (9) (changed)](shots/113-settings-about-version-0-20-3-9-changed.png)  
+Settings > About > Version, 0.20.3 (9) (changed)
 
 ![Settings > About > About Version](shots/114-settings-about-about-version.png)  
 Settings > About > About Version
