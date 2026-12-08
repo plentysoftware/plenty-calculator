@@ -1,9 +1,9 @@
 # screens: success
 
-- commit: 39741ef447c0b0e26ca57c3b3f2ac9903a37f73f
+- commit: 31a3c17f1861fa9042d641bda07d0d3712bfe258
 - ref: main
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/47687026022
-- time: 2026-12-06T22:38:08Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48148032976
+- time: 2026-12-08T21:41:24Z
 
 ## Errors
 ```
@@ -87,7 +87,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/06/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -100,7 +100,7 @@
 - Settings > Privacy and security > About Hide from screenshots: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.20.1 (8): changed something on the page
+- Settings > About > Version, 0.20.3 (9): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
