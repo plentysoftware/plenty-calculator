@@ -1,9 +1,9 @@
 # screens-tablet: success
 
-- commit: 31a3c17f1861fa9042d641bda07d0d3712bfe258
+- commit: e38108651e288c74ee16f66a6b6df167aa818300
 - ref: main
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48148032976
-- time: 2026-12-08T21:27:51Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48404336669
+- time: 2026-12-09T21:58:22Z
 
 ## Errors
 ```
@@ -57,7 +57,7 @@
 - Settings > Make it yours > About Corners: opened a dialog
 - Settings > Make it yours > Spacing, Normal: opened another app (com.android.chrome)
 - Settings > Make it yours > About Spacing: **nothing happened**
-- Settings > Make it yours > Names under the tabs, Always: **nothing happened**
+- Settings > Make it yours > Names under the tabs, Always: opened another app (com.android.chrome)
 - Settings > Make it yours > About Names under the tabs: opened a dialog
 - Settings > Make it yours > Add the calculator widget: opened another app (com.google.android.apps.nexuslauncher)
 - Settings > Make it yours > About Add the calculator widget: opened a dialog
@@ -94,7 +94,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -106,7 +106,7 @@
 - Settings > Privacy and security > Hide from screenshots: changed something on the page
 - Settings > Privacy and security > About Hide from screenshots: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
-- Settings > About: **nothing happened**
+- Settings > About: opened another app (com.android.chrome)
 
 ## dark (true black)
 
@@ -129,5 +129,5 @@
 
 ## The icon on the home screen
 
-4 problems
+2 problems
 ```

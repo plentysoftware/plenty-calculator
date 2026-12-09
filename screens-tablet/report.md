@@ -3,8 +3,6 @@
 ## Problems
 
 - Nothing happened after tapping **Settings > Make it yours > About Spacing**
-- Nothing happened after tapping **Settings > Make it yours > Names under the tabs, Always**
-- Nothing happened after tapping **Settings > About**
 - Nothing happened after tapping **Settings > About**
 Screen: tablet, 1600x2560, text 1x
 
@@ -334,7 +332,7 @@ Settings > Make it yours > About Corners
 
 - Settings > Make it yours > About Spacing: **nothing happened**
 
-- Settings > Make it yours > Names under the tabs, Always: **nothing happened**
+- Settings > Make it yours > Names under the tabs, Always: opened another app (com.android.chrome)
 
 ![Settings > Make it yours > About Names under the tabs](shots/071-settings-make-it-yours-about-names-under-the-tabs.png)  
 Settings > Make it yours > About Names under the tabs
@@ -510,10 +508,10 @@ Settings > Format > About Currency
 
 - Settings > Format > About Currency: opened a dialog
 
-![Settings > Format > Date format, Region default: 12/08/2026](shots/105-settings-format-date-format-region-default-12-08-2026.png)  
-Settings > Format > Date format, Region default: 12/08/2026
+![Settings > Format > Date format, Region default: 12/09/2026](shots/105-settings-format-date-format-region-default-12-09-2026.png)  
+Settings > Format > Date format, Region default: 12/09/2026
 
-- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
 
 ![Settings > Format > About Date format](shots/106-settings-format-about-date-format.png)  
 Settings > Format > About Date format
@@ -567,7 +565,7 @@ Settings > Privacy and security > About Hide from screenshots
 
 - Settings > Help: opened another app (com.android.chrome)
 
-- Settings > About: **nothing happened**
+- Settings > About: opened another app (com.android.chrome)
 
 
 ## dark (true black)
