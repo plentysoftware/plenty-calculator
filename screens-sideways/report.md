@@ -2,7 +2,7 @@
 
 ## Problems
 
-- Nothing happened after tapping **Settings > Make it yours > Add the calculator widget**
+None found.
 Screen: sideways, 2400x1080, text 1x
 
 
@@ -188,10 +188,10 @@ Settings > Converter > About Currency rates
 
 - Settings > Converter > About Currency rates: opened a dialog
 
-- Settings > Converter > Update the rates now, 2026-12-08: changed something on the page
+- Settings > Converter > Update the rates now, 2026-12-09: changed something on the page
 
-![Settings > Converter > Update the rates now, 2026-12-08 (changed)](shots/042-settings-converter-update-the-rates-now-2026-12-08-changed.png)  
-Settings > Converter > Update the rates now, 2026-12-08 (changed)
+![Settings > Converter > Update the rates now, 2026-12-09 (changed)](shots/042-settings-converter-update-the-rates-now-2026-12-09-changed.png)  
+Settings > Converter > Update the rates now, 2026-12-09 (changed)
 
 ![Settings > Tools](shots/043-settings-tools.png)  
 Settings > Tools
@@ -322,7 +322,7 @@ Settings > Make it yours > About Names under the tabs
 
 - Settings > Make it yours > About Names under the tabs: opened a dialog
 
-- Settings > Make it yours > Add the calculator widget: **nothing happened**
+- Settings > Make it yours > Add the calculator widget: opened another app (com.google.android.apps.nexuslauncher)
 
 ![Settings > Make it yours > About Add the calculator widget](shots/068-settings-make-it-yours-about-add-the-calculator-widget.png)  
 Settings > Make it yours > About Add the calculator widget
@@ -491,10 +491,10 @@ Settings > Format > About Currency
 
 - Settings > Format > About Currency: opened a dialog
 
-![Settings > Format > Date format, Region default: 12/08/2026](shots/101-settings-format-date-format-region-default-12-08-2026.png)  
-Settings > Format > Date format, Region default: 12/08/2026
+![Settings > Format > Date format, Region default: 12/09/2026](shots/101-settings-format-date-format-region-default-12-09-2026.png)  
+Settings > Format > Date format, Region default: 12/09/2026
 
-- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
 
 ![Settings > Format > About Date format](shots/102-settings-format-about-date-format.png)  
 Settings > Format > About Date format
@@ -553,10 +553,10 @@ Settings > About
 
 - Settings > About: opened a new screen
 
-- Settings > About > Version, 0.20.3 (9): changed something on the page
+- Settings > About > Version, 0.20.4 (10): changed something on the page
 
-![Settings > About > Version, 0.20.3 (9) (changed)](shots/113-settings-about-version-0-20-3-9-changed.png)  
-Settings > About > Version, 0.20.3 (9) (changed)
+![Settings > About > Version, 0.20.4 (10) (changed)](shots/113-settings-about-version-0-20-4-10-changed.png)  
+Settings > About > Version, 0.20.4 (10) (changed)
 
 ![Settings > About > About Version](shots/114-settings-about-about-version.png)  
 Settings > About > About Version
@@ -565,121 +565,128 @@ Settings > About > About Version
 
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 
-- Settings > About > What's new: opened another app (com.android.chrome)
+- Settings > About > Privacy: opened another app (com.android.chrome)
+
+![Settings > About > About Privacy](shots/115-settings-about-about-privacy.png)  
+Settings > About > About Privacy
+
+- Settings > About > About Privacy: opened a dialog
+
+- Settings > About > What's new: opened a web page in the browser
 
 - Settings > About > Fossify: opened another app (com.android.chrome)
 
-![Settings > About > About Fossify](shots/115-settings-about-about-fossify.png)  
+![Settings > About > About Fossify](shots/116-settings-about-about-fossify.png)  
 Settings > About > About Fossify
 
 - Settings > About > About Fossify: opened a dialog
 
-- Settings > About > Currency rates: Frankfurter: opened another app (com.android.chrome)
+- Settings > About > Currency rates: Frankfurter: opened a web page in the browser
 
 
 ## dark (true black)
 
 
-![dark (true black): first open 1](shots/116-dark-true-black-first-open-1.png)  
+![dark (true black): first open 1](shots/117-dark-true-black-first-open-1.png)  
 dark (true black): first open 1
 
-![dark (true black): first open 2](shots/117-dark-true-black-first-open-2.png)  
+![dark (true black): first open 2](shots/118-dark-true-black-first-open-2.png)  
 dark (true black): first open 2
 
-![dark (true black): first open 3](shots/118-dark-true-black-first-open-3.png)  
+![dark (true black): first open 3](shots/119-dark-true-black-first-open-3.png)  
 dark (true black): first open 3
 
-![dark (true black): main screen](shots/119-dark-true-black-main-screen.png)  
+![dark (true black): main screen](shots/120-dark-true-black-main-screen.png)  
 dark (true black): main screen
 
-![dark (true black): top bar Basic. Tap to switch to the converter or a tool.](shots/120-dark-true-black-top-bar-basic-tap-to-switch-to-the-converter.png)  
+![dark (true black): top bar Basic. Tap to switch to the converter or a tool.](shots/121-dark-true-black-top-bar-basic-tap-to-switch-to-the-converter.png)  
 dark (true black): top bar Basic. Tap to switch to the converter or a tool.
 
-![dark (true black): top bar History](shots/121-dark-true-black-top-bar-history.png)  
+![dark (true black): top bar History](shots/122-dark-true-black-top-bar-history.png)  
 dark (true black): top bar History
 
-![dark (true black): top bar 2nd](shots/122-dark-true-black-top-bar-2nd.png)  
+![dark (true black): top bar 2nd](shots/123-dark-true-black-top-bar-2nd.png)  
 dark (true black): top bar 2nd
 
-![dark (true black): top bar Deg](shots/123-dark-true-black-top-bar-deg.png)  
+![dark (true black): top bar Deg](shots/124-dark-true-black-top-bar-deg.png)  
 dark (true black): top bar Deg
 
-![dark (true black): top bar sin](shots/124-dark-true-black-top-bar-sin.png)  
+![dark (true black): top bar sin](shots/125-dark-true-black-top-bar-sin.png)  
 dark (true black): top bar sin
 
-![dark (true black): top bar cos](shots/125-dark-true-black-top-bar-cos.png)  
+![dark (true black): top bar cos](shots/126-dark-true-black-top-bar-cos.png)  
 dark (true black): top bar cos
 
-![dark (true black): top bar tan](shots/126-dark-true-black-top-bar-tan.png)  
+![dark (true black): top bar tan](shots/127-dark-true-black-top-bar-tan.png)  
 dark (true black): top bar tan
 
-![dark (true black): top bar AC](shots/127-dark-true-black-top-bar-ac.png)  
+![dark (true black): top bar AC](shots/128-dark-true-black-top-bar-ac.png)  
 dark (true black): top bar AC
 
-![dark (true black): top bar ( )](shots/128-dark-true-black-top-bar.png)  
+![dark (true black): top bar ( )](shots/129-dark-true-black-top-bar.png)  
 dark (true black): top bar ( )
 
-![dark (true black): settings](shots/129-dark-true-black-settings.png)  
+![dark (true black): settings](shots/130-dark-true-black-settings.png)  
 dark (true black): settings
 
-![Settings > Your data](shots/130-settings-your-data.png)  
+![Settings > Your data](shots/131-settings-your-data.png)  
 Settings > Your data
 
 - Settings > Your data: opened a new screen
 
-![Settings > Recycle bin](shots/131-settings-recycle-bin.png)  
+![Settings > Recycle bin](shots/132-settings-recycle-bin.png)  
 Settings > Recycle bin
 
 - Settings > Recycle bin: opened a new screen
 
-![Settings > Numbers and keys](shots/132-settings-numbers-and-keys.png)  
+![Settings > Numbers and keys](shots/133-settings-numbers-and-keys.png)  
 Settings > Numbers and keys
 
 - Settings > Numbers and keys: opened a new screen
 
-![Settings > Converter](shots/133-settings-converter.png)  
+![Settings > Converter](shots/134-settings-converter.png)  
 Settings > Converter
 
 - Settings > Converter: opened a new screen
 
-![Settings > Tools](shots/134-settings-tools.png)  
+![Settings > Tools](shots/135-settings-tools.png)  
 Settings > Tools
 
 - Settings > Tools: opened a new screen
 
-![Settings > Permissions](shots/135-settings-permissions.png)  
+![Settings > Permissions](shots/136-settings-permissions.png)  
 Settings > Permissions
 
 - Settings > Permissions: opened a new screen
 
-![Settings > Make it yours](shots/136-settings-make-it-yours.png)  
+![Settings > Make it yours](shots/137-settings-make-it-yours.png)  
 Settings > Make it yours
 
 - Settings > Make it yours: opened a new screen
 
-![Settings > Accessibility](shots/137-settings-accessibility.png)  
+![Settings > Accessibility](shots/138-settings-accessibility.png)  
 Settings > Accessibility
 
 - Settings > Accessibility: opened a new screen
 
-![Settings > Language and region](shots/138-settings-language-and-region.png)  
+![Settings > Language and region](shots/139-settings-language-and-region.png)  
 Settings > Language and region
 
 - Settings > Language and region: opened a new screen
 
-![Settings > Format](shots/139-settings-format.png)  
+![Settings > Format](shots/140-settings-format.png)  
 Settings > Format
 
 - Settings > Format: opened a new screen
 
-![Settings > Privacy and security](shots/140-settings-privacy-and-security.png)  
+![Settings > Privacy and security](shots/141-settings-privacy-and-security.png)  
 Settings > Privacy and security
 
 - Settings > Privacy and security: opened a new screen
 
 - Settings > Help: opened another app (com.android.chrome)
 
-![Settings > About](shots/141-settings-about.png)  
+![Settings > About](shots/142-settings-about.png)  
 Settings > About
 
 - Settings > About: opened a new screen
@@ -688,5 +695,5 @@ Settings > About
 ## The icon on the home screen
 
 
-![app drawer](shots/142-app-drawer.png)  
+![app drawer](shots/143-app-drawer.png)  
 app drawer
