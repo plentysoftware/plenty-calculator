@@ -1,9 +1,9 @@
 # calc-check-small-phone: success
 
-- commit: 31a3c17f1861fa9042d641bda07d0d3712bfe258
+- commit: e38108651e288c74ee16f66a6b6df167aa818300
 - ref: main
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48148032976
-- time: 2026-12-08T20:10:17Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48404336669
+- time: 2026-12-09T21:22:43Z
 
 ## Errors
 ```
