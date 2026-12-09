@@ -516,10 +516,10 @@ Settings > Format > About Currency
 
 - Settings > Format > About Currency: opened a dialog
 
-![Settings > Format > Date format, Region default: 12/08/2026](shots/108-settings-format-date-format-region-default-12-08-2026.png)  
-Settings > Format > Date format, Region default: 12/08/2026
+![Settings > Format > Date format, Region default: 12/09/2026](shots/108-settings-format-date-format-region-default-12-09-2026.png)  
+Settings > Format > Date format, Region default: 12/09/2026
 
-- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
 
 ![Settings > Format > About Date format](shots/109-settings-format-about-date-format.png)  
 Settings > Format > About Date format
@@ -578,10 +578,10 @@ Settings > About
 
 - Settings > About: opened a new screen
 
-- Settings > About > Version, 0.20.3 (9): changed something on the page
+- Settings > About > Version, 0.20.4 (10): changed something on the page
 
-![Settings > About > Version, 0.20.3 (9) (changed)](shots/120-settings-about-version-0-20-3-9-changed.png)  
-Settings > About > Version, 0.20.3 (9) (changed)
+![Settings > About > Version, 0.20.4 (10) (changed)](shots/120-settings-about-version-0-20-4-10-changed.png)  
+Settings > About > Version, 0.20.4 (10) (changed)
 
 ![Settings > About > About Version](shots/121-settings-about-about-version.png)  
 Settings > About > About Version
@@ -590,11 +590,18 @@ Settings > About > About Version
 
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 
+- Settings > About > Privacy: opened another app (com.android.chrome)
+
+![Settings > About > About Privacy](shots/122-settings-about-about-privacy.png)  
+Settings > About > About Privacy
+
+- Settings > About > About Privacy: opened a dialog
+
 - Settings > About > What's new: opened another app (com.android.chrome)
 
 - Settings > About > Fossify: opened another app (com.android.chrome)
 
-![Settings > About > About Fossify](shots/122-settings-about-about-fossify.png)  
+![Settings > About > About Fossify](shots/123-settings-about-about-fossify.png)  
 Settings > About > About Fossify
 
 - Settings > About > About Fossify: opened a dialog
@@ -605,136 +612,136 @@ Settings > About > About Fossify
 ## dark (true black)
 
 
-![dark (true black): first open 1](shots/123-dark-true-black-first-open-1.png)  
+![dark (true black): first open 1](shots/124-dark-true-black-first-open-1.png)  
 dark (true black): first open 1
 
-![dark (true black): first open 2](shots/124-dark-true-black-first-open-2.png)  
+![dark (true black): first open 2](shots/125-dark-true-black-first-open-2.png)  
 dark (true black): first open 2
 
-![dark (true black): first open 3](shots/125-dark-true-black-first-open-3.png)  
+![dark (true black): first open 3](shots/126-dark-true-black-first-open-3.png)  
 dark (true black): first open 3
 
-![dark (true black): main screen](shots/126-dark-true-black-main-screen.png)  
+![dark (true black): main screen](shots/127-dark-true-black-main-screen.png)  
 dark (true black): main screen
 
-![dark (true black): main screen: ( )](shots/127-dark-true-black-main-screen.png)  
+![dark (true black): main screen: ( )](shots/128-dark-true-black-main-screen.png)  
 dark (true black): main screen: ( )
 
 - dark (true black): main screen: opened ( )
 
-![dark (true black): main screen: ( ) > Basic. Tap to switch to the converter or a tool. (changed)](shots/128-dark-true-black-main-screen-basic-tap-to-switch-to-the-conve.png)  
+![dark (true black): main screen: ( ) > Basic. Tap to switch to the converter or a tool. (changed)](shots/129-dark-true-black-main-screen-basic-tap-to-switch-to-the-conve.png)  
 dark (true black): main screen: ( ) > Basic. Tap to switch to the converter or a tool. (changed)
 
-![dark (true black): main screen: ( ) > History (changed)](shots/129-dark-true-black-main-screen-history-changed.png)  
+![dark (true black): main screen: ( ) > History (changed)](shots/130-dark-true-black-main-screen-history-changed.png)  
 dark (true black): main screen: ( ) > History (changed)
 
-![dark (true black): main screen: ( ) > Settings](shots/130-dark-true-black-main-screen-settings.png)  
+![dark (true black): main screen: ( ) > Settings](shots/131-dark-true-black-main-screen-settings.png)  
 dark (true black): main screen: ( ) > Settings
 
-![dark (true black): tab 0](shots/131-dark-true-black-tab-0.png)  
+![dark (true black): tab 0](shots/132-dark-true-black-tab-0.png)  
 dark (true black): tab 0
 
-![dark (true black): tab 0: AC](shots/132-dark-true-black-tab-0-ac.png)  
+![dark (true black): tab 0: AC](shots/133-dark-true-black-tab-0-ac.png)  
 dark (true black): tab 0: AC
 
 - dark (true black): tab 0: opened AC
 
-![dark (true black): tab 0: AC > Basic. Tap to switch to the converter or a tool. (changed)](shots/133-dark-true-black-tab-0-ac-basic-tap-to-switch-to-the-converte.png)  
+![dark (true black): tab 0: AC > Basic. Tap to switch to the converter or a tool. (changed)](shots/134-dark-true-black-tab-0-ac-basic-tap-to-switch-to-the-converte.png)  
 dark (true black): tab 0: AC > Basic. Tap to switch to the converter or a tool. (changed)
 
-![dark (true black): tab 0: AC > History (changed)](shots/134-dark-true-black-tab-0-ac-history-changed.png)  
+![dark (true black): tab 0: AC > History (changed)](shots/135-dark-true-black-tab-0-ac-history-changed.png)  
 dark (true black): tab 0: AC > History (changed)
 
-![dark (true black): tab 0: AC > Settings](shots/135-dark-true-black-tab-0-ac-settings.png)  
+![dark (true black): tab 0: AC > Settings](shots/136-dark-true-black-tab-0-ac-settings.png)  
 dark (true black): tab 0: AC > Settings
 
-![dark (true black): tab .](shots/136-dark-true-black-tab.png)  
+![dark (true black): tab .](shots/137-dark-true-black-tab.png)  
 dark (true black): tab .
 
-![dark (true black): tab .: AC](shots/137-dark-true-black-tab-ac.png)  
+![dark (true black): tab .: AC](shots/138-dark-true-black-tab-ac.png)  
 dark (true black): tab .: AC
 
 - dark (true black): tab .: opened AC
 
-![dark (true black): tab .: AC > Basic. Tap to switch to the converter or a tool. (changed)](shots/138-dark-true-black-tab-ac-basic-tap-to-switch-to-the-converter-.png)  
+![dark (true black): tab .: AC > Basic. Tap to switch to the converter or a tool. (changed)](shots/139-dark-true-black-tab-ac-basic-tap-to-switch-to-the-converter-.png)  
 dark (true black): tab .: AC > Basic. Tap to switch to the converter or a tool. (changed)
 
-![dark (true black): tab .: AC > History (changed)](shots/139-dark-true-black-tab-ac-history-changed.png)  
+![dark (true black): tab .: AC > History (changed)](shots/140-dark-true-black-tab-ac-history-changed.png)  
 dark (true black): tab .: AC > History (changed)
 
-![dark (true black): tab .: AC > Settings](shots/140-dark-true-black-tab-ac-settings.png)  
+![dark (true black): tab .: AC > Settings](shots/141-dark-true-black-tab-ac-settings.png)  
 dark (true black): tab .: AC > Settings
 
-![dark (true black): tab =](shots/141-dark-true-black-tab.png)  
+![dark (true black): tab =](shots/142-dark-true-black-tab.png)  
 dark (true black): tab =
 
-![dark (true black): top bar Basic. Tap to switch to the converter or a tool.](shots/142-dark-true-black-top-bar-basic-tap-to-switch-to-the-converter.png)  
+![dark (true black): top bar Basic. Tap to switch to the converter or a tool.](shots/143-dark-true-black-top-bar-basic-tap-to-switch-to-the-converter.png)  
 dark (true black): top bar Basic. Tap to switch to the converter or a tool.
 
-![dark (true black): top bar History](shots/143-dark-true-black-top-bar-history.png)  
+![dark (true black): top bar History](shots/144-dark-true-black-top-bar-history.png)  
 dark (true black): top bar History
 
-![dark (true black): settings](shots/144-dark-true-black-settings.png)  
+![dark (true black): settings](shots/145-dark-true-black-settings.png)  
 dark (true black): settings
 
-![Settings > Your data](shots/145-settings-your-data.png)  
+![Settings > Your data](shots/146-settings-your-data.png)  
 Settings > Your data
 
 - Settings > Your data: opened a new screen
 
-![Settings > Recycle bin](shots/146-settings-recycle-bin.png)  
+![Settings > Recycle bin](shots/147-settings-recycle-bin.png)  
 Settings > Recycle bin
 
 - Settings > Recycle bin: opened a new screen
 
-![Settings > Numbers and keys](shots/147-settings-numbers-and-keys.png)  
+![Settings > Numbers and keys](shots/148-settings-numbers-and-keys.png)  
 Settings > Numbers and keys
 
 - Settings > Numbers and keys: opened a new screen
 
-![Settings > Converter](shots/148-settings-converter.png)  
+![Settings > Converter](shots/149-settings-converter.png)  
 Settings > Converter
 
 - Settings > Converter: opened a new screen
 
-![Settings > Tools](shots/149-settings-tools.png)  
+![Settings > Tools](shots/150-settings-tools.png)  
 Settings > Tools
 
 - Settings > Tools: opened a new screen
 
-![Settings > Permissions](shots/150-settings-permissions.png)  
+![Settings > Permissions](shots/151-settings-permissions.png)  
 Settings > Permissions
 
 - Settings > Permissions: opened a new screen
 
-![Settings > Make it yours](shots/151-settings-make-it-yours.png)  
+![Settings > Make it yours](shots/152-settings-make-it-yours.png)  
 Settings > Make it yours
 
 - Settings > Make it yours: opened a new screen
 
-![Settings > Accessibility](shots/152-settings-accessibility.png)  
+![Settings > Accessibility](shots/153-settings-accessibility.png)  
 Settings > Accessibility
 
 - Settings > Accessibility: opened a new screen
 
-![Settings > Language and region](shots/153-settings-language-and-region.png)  
+![Settings > Language and region](shots/154-settings-language-and-region.png)  
 Settings > Language and region
 
 - Settings > Language and region: opened a new screen
 
-![Settings > Format](shots/154-settings-format.png)  
+![Settings > Format](shots/155-settings-format.png)  
 Settings > Format
 
 - Settings > Format: opened a new screen
 
-![Settings > Privacy and security](shots/155-settings-privacy-and-security.png)  
+![Settings > Privacy and security](shots/156-settings-privacy-and-security.png)  
 Settings > Privacy and security
 
 - Settings > Privacy and security: opened a new screen
 
 - Settings > Help: opened another app (com.android.chrome)
 
-![Settings > About](shots/156-settings-about.png)  
+![Settings > About](shots/157-settings-about.png)  
 Settings > About
 
 - Settings > About: opened a new screen
@@ -743,5 +750,5 @@ Settings > About
 ## The icon on the home screen
 
 
-![app drawer](shots/157-app-drawer.png)  
+![app drawer](shots/158-app-drawer.png)  
 app drawer
