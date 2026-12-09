@@ -1,9 +1,9 @@
 # calc-check-large-text: success
 
-- commit: 31a3c17f1861fa9042d641bda07d0d3712bfe258
+- commit: e38108651e288c74ee16f66a6b6df167aa818300
 - ref: main
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48148032976
-- time: 2026-12-08T21:42:04Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48404336669
+- time: 2026-12-09T21:17:35Z
 
 ## Errors
 ```
@@ -22,79 +22,6 @@
   if find(desc="Equals"):
 /home/runner/work/plenty-calculator/plenty-calculator/tools/calc_check.py:221: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
   if find(desc="Equals"):
-/home/runner/work/plenty-calculator/plenty-calculator/tools/calc_check.py:221: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  if find(desc="Equals"):
-/home/runner/work/plenty-calculator/plenty-calculator/tools/calc_check.py:221: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  if find(desc="Equals"):
-/home/runner/work/plenty-calculator/plenty-calculator/tools/calc_check.py:221: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  if find(desc="Equals"):
-
-## Sums
-
-- ok: answers as you type: 200 + 10% shows = 220 before Equals
-- ok: 200 + 10% = 220
-- ok: 0.1 + 0.2 = 0.3
-- ok: carrying on from the answer reads "0.3 +" (screen: ['0.3 +', '+'])
-- ok: 1 ÷ 0 says it can't divide by 0
-
-## History
-
-- ok: history shows the sums just worked out
-
-## Turned on its side mid-sum
-
-- ok: the screen really turned
-- PROBLEM: the sum is still there after turning sideways
-- PROBLEM: its answer still shows as you type, sideways
-- PROBLEM: no key called 'Equals' on the screen
-- PROBLEM: no key called 'History' on the screen
-- PROBLEM: sideways, history opens all the way and shows the newest sum
-- ok: sideways, Settings opens
-- ok: the screen turned back
-- PROBLEM: the sum is still there after turning back
-
-## Killed in the background
-
-/home/runner/work/plenty-calculator/plenty-calculator/tools/calc_check.py:221: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  if find(desc="Equals"):
-/home/runner/work/plenty-calculator/plenty-calculator/tools/calc_check.py:221: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  if find(desc="Equals"):
-/home/runner/work/plenty-calculator/plenty-calculator/tools/calc_check.py:221: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  if find(desc="Equals"):
-/home/runner/work/plenty-calculator/plenty-calculator/tools/calc_check.py:221: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  if find(desc="Equals"):
-/home/runner/work/plenty-calculator/plenty-calculator/tools/calc_check.py:221: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  if find(desc="Equals"):
-- ok: the sum is still there after Android closed the app in the background
-
-## A very long sum
-
-- ok: still working after 320 key presses
-
-## Scientific: memory and fractions
-
-- ok: M+ puts 5 in memory and the display shows M
-- ok: MR puts 5 into the sum
-- ok: a/b shows 3 ÷ 4 as 3/4
-
-## Converter
-
-- ok: 25.4 cm is 10 in (screen: ['25.4', '10', '7', '8'])
-- ok: typing 1 in the inch box shows 2.54 cm
-- ok: currency asks before going online
-- ok: Keep off keeps currency off
-
-## Tools
-
-- ok: Percent and discount opens
-- ok: Tip and split opens
-- ok: Date maths opens
-- ok: Loan and interest opens
-- ok: Unit price opens
-- ok: Trip fuel cost opens
-- ok: Number bases opens
-- ok: GST in $110 is $10, $100 before GST (screen: ['$100.00', '$10.00', '$110.00'])
-- ok: back to Basic from the menu
-- ok: no crash
-6 problems
+- PROBLEM: the calculator's keys never showed (stuck on first open?)
+1 problems
 ```
