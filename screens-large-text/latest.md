@@ -1,17 +1,15 @@
 # screens-large-text: success
 
-- commit: 31a3c17f1861fa9042d641bda07d0d3712bfe258
+- commit: e38108651e288c74ee16f66a6b6df167aa818300
 - ref: main
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48148032976
-- time: 2026-12-08T21:06:26Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48404336669
+- time: 2026-12-09T22:05:38Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Numbers and keys > Decimal places, Auto: opened a dialog
-- Settings > Numbers and keys > About Decimal places: opened a dialog
 - Settings > Numbers and keys > Commas in big numbers: changed something on the page
 - Settings > Numbers and keys > About Commas in big numbers: opened a dialog
 - Settings > Numbers and keys > Answers as fractions: changed something on the page
@@ -87,7 +85,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -100,9 +98,11 @@
 - Settings > Privacy and security > About Hide from screenshots: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.20.3 (9): changed something on the page
+- Settings > About > Version, 0.20.4 (10): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
+- Settings > About > Privacy: opened another app (com.android.chrome)
+- Settings > About > About Privacy: opened a dialog
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
