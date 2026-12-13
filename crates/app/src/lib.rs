@@ -71,6 +71,8 @@ struct State {
     country: String,
     /// What the password dialog is for: None the backup password; Some("move_save" or "move_share") a copy to protect.
     pass_for: Option<String>,
+    /// Choose what to export (None inside) or import (the file): the tick dialog is open.
+    picking: Option<Option<Vec<u8>>>,
 }
 
 impl State {
@@ -898,6 +900,42 @@ fn show_history(win: &CalcWindow, st: &mut State) {
     win.set_hist_lines(ModelRc::new(VecModel::from(lines)));
 }
 
+/// The tick dialog (Choose what to export or import): which parts there are, ticked to start with.
+fn show_pick(win: &CalcWindow, export: bool, data: bool, settings: bool) {
+    use plenty_ui::words::{fill, word};
+    win.set_pick_title(
+        word(if export {
+            "plenty_data_choose_export"
+        } else {
+            "plenty_data_choose_import"
+        })
+        .into(),
+    );
+    win.set_pick_intro(
+        word(if export {
+            "plenty_pick_export_intro"
+        } else {
+            "plenty_pick_import_intro"
+        })
+        .into(),
+    );
+    win.set_pick_main(
+        word(if export {
+            "plenty_everything_export"
+        } else {
+            "plenty_everything_import"
+        })
+        .into(),
+    );
+    win.set_pick_data_label(fill("plenty_everything_part_data", &["Calculator"]).into());
+    win.set_pick_settings_label(word("plenty_everything_part_settings").into());
+    win.set_pick_has_data(data);
+    win.set_pick_has_settings(settings);
+    win.set_pick_data(data);
+    win.set_pick_settings(settings);
+    win.set_dialog(10);
+}
+
 /// The password dialog: the backup password, or protecting a copy (Protect it / No password).
 fn ask_password(win: &CalcWindow, copy: bool) {
     use plenty_ui::words::word;
@@ -1108,6 +1146,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         locked_file: None,
         country: phone.country(),
         pass_for: None,
+        picking: None,
     }));
     {
         let mut s = st.borrow_mut();
@@ -1981,6 +2020,74 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     if st.borrow().saved.shared.hide_screens {
         phone.secure_screen(true);
     }
+    // Choose what to export or import: the file picked, then the ticks
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_pick_in(move |b64| {
+            let Some(win) = w2.upgrade() else { return };
+            use base64::Engine;
+            let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(b64.as_bytes()) else {
+                return;
+            };
+            match everything::holds(&bytes) {
+                Some((d, s)) if d || s => {
+                    st.borrow_mut().picking = Some(Some(bytes));
+                    show_pick(&win, false, d, s);
+                }
+                // a locked file, or the app's own history file: as Import brings it
+                _ => win.invoke_everything_in(b64),
+            }
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_pick_done(move |data, settings| {
+            let Some(win) = w2.upgrade() else { return };
+            if !data && !settings {
+                win.set_message(plenty_ui::words::word("plenty_pick_nothing").into());
+                return;
+            }
+            win.set_dialog(0);
+            let picking = st.borrow_mut().picking.take();
+            match picking {
+                Some(Some(file)) => {
+                    let mut s = st.borrow_mut();
+                    let said = everything::import_parts(&mut s, &file, data, settings);
+                    s.keep();
+                    apply_theme(&win, &s.saved.shared.choices, true, BAR, ACCENT);
+                    show_settings(&win, &s);
+                    win.set_message(said.into());
+                }
+                Some(None) => {
+                    let s = st.borrow();
+                    let stamp = export_stamp(now_ms() + s.offset);
+                    let day = stamp.get(..10).unwrap_or("export").to_string();
+                    let Some(bytes) =
+                        everything::export_parts(&s.saved, &stamp, now_ms(), data, settings)
+                    else {
+                        return;
+                    };
+                    drop(s);
+                    let w3 = win.as_weak();
+                    phone.save_file(
+                        &everything::file_name(&day),
+                        bytes,
+                        Box::new(move |ok| {
+                            let _ = slint::invoke_from_event_loop(move || {
+                                if let (Some(win), true) = (w3.upgrade(), ok) {
+                                    win.set_message(w("calc_new_saved_file").into());
+                                }
+                            });
+                        }),
+                    );
+                }
+                None => {}
+            }
+        });
+    }
     // App lock: the lock screen's answers, the clock as the app is left and comes back, and locked at start
     {
         let st_get = st.clone();
@@ -2307,26 +2414,23 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         ask_password(&win, true);
                     }
                     "choose_export" => {
-                        let s = st.borrow();
-                        let local = now_ms() + s.offset;
-                        let stamp = export_stamp(local);
-                        let day = stamp.get(..10).unwrap_or("export").to_string();
-                        if let Some(bytes) = everything::export(&s.saved, &stamp, now_ms()) {
-                            let w3 = win.as_weak();
-                            phone.save_file(
-                                &everything::file_name(&day),
-                                bytes,
-                                Box::new(move |ok| {
-                                    let _ = slint::invoke_from_event_loop(move || {
-                                        if let (Some(win), true) = (w3.upgrade(), ok) {
-                                            win.set_message(w("calc_new_saved_file").into());
-                                        }
-                                    });
-                                }),
-                            );
-                        }
+                        st.borrow_mut().picking = Some(None);
+                        show_pick(&win, true, true, true);
                     }
-                    "choose_import" | "move_from_file" => {
+                    "choose_import" => {
+                        // the file first, then what comes back from it
+                        let w3 = win.as_weak();
+                        phone.open_file(Box::new(move |bytes| {
+                            let Some(bytes) = bytes else { return };
+                            let _ = slint::invoke_from_event_loop(move || {
+                                if let Some(win) = w3.upgrade() {
+                                    use base64::Engine;
+                                    win.invoke_pick_in(base64::engine::general_purpose::STANDARD.encode(&bytes).into());
+                                }
+                            });
+                        }));
+                    }
+                    "move_from_file" => {
                         let w3 = win.as_weak();
                         phone.open_file(Box::new(move |bytes| {
                             let Some(bytes) = bytes else { return };
