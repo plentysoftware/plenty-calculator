@@ -115,7 +115,7 @@ impl Num {
     /// `a × b`.
     pub fn times(self, b: Num) -> Num {
         if let (Num::Exact(x), Num::Exact(y)) = (self, b) {
-            if let Some(r) = x.checked_mul(y) {
+            if let Some(r) = x.checked_mul(y).filter(|r| fits(*r, x, y)) {
                 return Num::Exact(r);
             }
         }
@@ -128,7 +128,7 @@ impl Num {
             return Err(Why::DivideByZero);
         }
         if let (Num::Exact(x), Num::Exact(y)) = (self, b) {
-            if let Some(r) = x.checked_div(y) {
+            if let Some(r) = x.checked_div(y).filter(|r| fits(*r, x, y)) {
                 return Ok(Num::Exact(r));
             }
         }
@@ -149,7 +149,7 @@ impl Num {
                         Some(p) if !p.is_zero() => Decimal::ONE.checked_div(p),
                         _ => None,
                     };
-                    if let Some(r) = r {
+                    if let Some(r) = r.filter(|r| fits(*r, x, Decimal::ONE)) {
                         return Ok(Num::Exact(r));
                     }
                 }
@@ -185,6 +185,15 @@ impl Num {
             }
         }
     }
+}
+
+/// Whether an exact answer kept all its digits: a decimal has 28 places, so an answer below about 10⁻¹³ (or one
+/// that came out 0 from numbers that weren't) would have lost some, and is worked out in floating point instead.
+fn fits(r: Decimal, x: Decimal, y: Decimal) -> bool {
+    if r.is_zero() {
+        return x.is_zero() || y.is_zero();
+    }
+    lead(r) >= -13
 }
 
 /// The power of ten of `d`'s first digit (1234 → 3, 0.05 → −2). `d` is not zero.
@@ -254,7 +263,8 @@ fn exact_from_f64(v: f64) -> Option<Decimal> {
         return Some(Decimal::ZERO);
     }
     let a = v.abs();
-    if !(1e-27..7.9e28).contains(&a) {
+    // all 15 digits must fit in a decimal's 28 places
+    if !(1e-13..7.9e28).contains(&a) {
         return None;
     }
     let s = format!("{v:e}");
@@ -269,10 +279,14 @@ pub fn parse(s: &str) -> Option<Num> {
     let t = s.replace('−', "-");
     if t.contains(['E', 'e']) {
         if let Ok(d) = Decimal::from_scientific(&t) {
-            return Some(Num::Exact(d.normalize()));
+            if d.is_zero() || lead(d) >= -13 {
+                return Some(Num::Exact(d.normalize()));
+            }
         }
     } else if let Ok(d) = Decimal::from_str_exact(&t) {
-        return Some(Num::Exact(d));
+        if d.is_zero() || lead(d) >= -13 {
+            return Some(Num::Exact(d));
+        }
     }
     t.parse::<f64>().ok().map(Num::Float)
 }

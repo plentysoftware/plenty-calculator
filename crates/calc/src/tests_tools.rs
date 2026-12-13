@@ -261,3 +261,167 @@ fn france_switzerland_and_odd_marks() {
         }
     );
 }
+
+fn conv(v: f64, g: &str, from: &str, to: &str) -> f64 {
+    let g = crate::units::group(g).unwrap();
+    crate::units::convert(v, g.unit(from).unwrap(), g.unit(to).unwrap())
+}
+
+#[test]
+fn every_group_is_sound() {
+    let gs = crate::units::groups();
+    for g in &gs {
+        assert!(g.unit(&g.from).is_some(), "{} from", g.id);
+        assert!(g.unit(&g.to).is_some(), "{} to", g.id);
+        let mut ids: Vec<&str> = g.units.iter().map(|u| u.id.as_str()).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), g.units.len(), "{} ids unique", g.id);
+        for u in &g.units {
+            for w in &g.units {
+                let there = crate::units::convert(7.25, u, w);
+                near(
+                    crate::units::convert(there, w, u),
+                    7.25,
+                    1e-9,
+                    &format!("{} {}->{}", g.id, u.id, w.id),
+                );
+            }
+        }
+    }
+    assert_eq!(gs.len(), 17);
+}
+
+#[test]
+fn conversions() {
+    assert_eq!(conv(1.0, "length", "in", "cm"), 2.54);
+    assert_eq!(conv(1.0, "length", "mi", "km"), 1.609344);
+    assert_eq!(conv(71.0, "length", "in", "cm"), 180.34);
+    near(
+        conv(1.0, "length", "m", "ft"),
+        3.280_839_895_013_12,
+        1e-12,
+        "m ft",
+    );
+    near(
+        conv(1.0, "weight", "kg", "lb"),
+        2.204_622_621_848_78,
+        1e-12,
+        "kg lb",
+    );
+    near(conv(1.0, "weight", "st", "lb"), 14.0, 1e-12, "st lb");
+    near(conv(1.0, "weight", "lb", "oz"), 16.0, 1e-12, "lb oz");
+    near(conv(100.0, "temperature", "c", "f"), 212.0, 1e-9, "c f");
+    near(conv(-40.0, "temperature", "f", "c"), -40.0, 1e-9, "f c");
+    near(conv(-273.15, "temperature", "c", "k"), 0.0, 1e-9, "c k");
+    near(conv(98.6, "temperature", "f", "c"), 37.0, 1e-9, "body");
+    near(conv(1.0, "volume", "cup", "tbsp"), 12.5, 1e-12, "cup tbsp");
+    near(
+        conv(1.0, "volume", "gal_us", "l"),
+        3.785_411_784,
+        1e-12,
+        "gal l",
+    );
+    assert_eq!(conv(1.0, "area", "ha", "m2"), 10000.0);
+    near(
+        conv(3.0, "area", "square", "m2"),
+        27.870_912,
+        1e-9,
+        "squares",
+    );
+    near(
+        conv(1.0, "area", "ha", "acre"),
+        2.471_053_814_671_65,
+        1e-12,
+        "ha acre",
+    );
+    near(
+        conv(27.777_777_777_777_8, "speed", "mps", "kmh"),
+        100.0,
+        1e-9,
+        "mps kmh",
+    );
+    near(
+        conv(100.0, "speed", "kmh", "mph"),
+        62.137_119_223_733_4,
+        1e-9,
+        "kmh mph",
+    );
+    assert_eq!(conv(1.5, "time", "h", "min"), 90.0);
+    assert_eq!(conv(1.0, "data", "mib", "kib"), 1024.0);
+    near(
+        conv(1.0, "data", "tb", "gib"),
+        931.322_574_615_479,
+        1e-9,
+        "tb gib",
+    );
+    near(
+        conv(100.0, "dataspeed", "mbps", "MBps"),
+        12.5,
+        1e-12,
+        "mbps",
+    );
+    near(
+        conv(10.0, "fuel", "l100", "mpg_us"),
+        23.521_458_333_333_3,
+        1e-9,
+        "mpg",
+    );
+    near(conv(10.0, "fuel", "l100", "kml"), 10.0, 1e-12, "kml");
+    near(
+        conv(23.521_458_333_333_3, "fuel", "mpg_us", "l100"),
+        10.0,
+        1e-9,
+        "back",
+    );
+    assert!(conv(0.0, "fuel", "kml", "l100").is_nan());
+    near(
+        conv(100.0, "power", "kw", "hp"),
+        134.102_208_959_503,
+        1e-9,
+        "hp",
+    );
+    near(conv(4.184, "energy", "kj", "kcal"), 1.0, 1e-12, "kcal");
+    near(conv(1.0, "energy", "kwh", "mj"), 3.6, 1e-12, "kwh");
+    near(
+        conv(1.0, "pressure", "atm", "psi"),
+        14.695_948_775_514_2,
+        1e-9,
+        "psi",
+    );
+    near(conv(220.0, "pressure", "kpa", "psi"), 32.0, 0.1, "tyres");
+    near(
+        conv(180.0, "angle", "deg", "rad"),
+        std::f64::consts::PI,
+        1e-12,
+        "rad",
+    );
+    near(conv(1.0, "force", "kgf", "n"), 9.80665, 1e-12, "kgf");
+    near(
+        conv(100.0, "torque", "nm", "lbft"),
+        73.756_214_927_727,
+        1e-9,
+        "lbft",
+    );
+    near(conv(3000.0, "frequency", "rpm", "hz"), 50.0, 1e-12, "rpm");
+}
+
+#[test]
+fn currency() {
+    let rates: std::collections::BTreeMap<String, f64> =
+        [("EUR", 1.0), ("AUD", 1.65), ("USD", 1.1)]
+            .iter()
+            .map(|(k, v)| ((*k).to_string(), *v))
+            .collect();
+    let g = crate::units::currency(&rates, str::to_string, "AUD", "USD");
+    near(
+        crate::units::convert(165.0, g.unit("AUD").unwrap(), g.unit("USD").unwrap()),
+        110.0,
+        1e-9,
+        "aud usd",
+    );
+    assert_eq!(
+        g.units.iter().map(|u| u.id.as_str()).collect::<Vec<_>>(),
+        vec!["AUD", "EUR", "USD"]
+    );
+}
