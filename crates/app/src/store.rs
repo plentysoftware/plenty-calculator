@@ -190,13 +190,16 @@ mod tests {
         };
         s.settings.places = 2;
         s.data.memory = Some(42.5);
-        s.data.history.add(calc::data::Entry {
+        let e = calc::data::Entry {
             sum: "1 + 1".into(),
             keys: vec!["1".into(), "+".into(), "1".into()],
             answer: 2.0,
             at: 5,
-            pinned: true,
-        });
+            pinned: false,
+        };
+        // a new sum comes in unpinned; pinned after
+        s.data.history.add(e.clone());
+        s.data.history.pin(&e, true);
         s.own.mode = "scientific".into();
         s.own.keys = vec!["7".into()];
         s.recent_modes = vec!["gst".into()];
