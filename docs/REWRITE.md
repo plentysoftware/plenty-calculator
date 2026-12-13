@@ -49,3 +49,8 @@ From the Kotlin code (`app/src/main/AndroidManifest.xml`, `CalcShortcuts.kt`, `M
 
 - 14 Dec: **Numbers:** exact decimals (`rust_decimal`) for typing, + − × ÷, % and the tools, so 0.1 + 0.2 is exactly 0.3. Where decimals can't go (sin, ln, roots, powers that aren't whole, and anything past about 7.9 × 10²⁸, the most a decimal holds), the engine works in floating point tidied to 15 digits, as 0.20.4 does, and goes back to exact decimals as soon as an answer fits. So nothing today's app could do is lost (170! still works), and nothing it got right changes.
 - 14 Dec: **Layout:** a Rust workspace at the repo's root (`crates/calc`, the maths, tested on the computer; `crates/app`, the screens), and `android/` from the Plenty Core sample. The Kotlin `app/` stays as the reference until the Rust app does everything, then goes, on this branch.
+- 14 Dec: **Downloaded** `rust_decimal` 1.x from crates.io (about 200 KB, MIT), the crate the handover names, for the exact decimals.
+
+## Progress
+
+- [x] **The maths engine** (`crates/calc`): 0.20.4's `Calc.kt` in Rust, every one of its tests passing (`crates/calc/src/tests.rs`), plus the handover's §8 rules and 170!.
