@@ -158,6 +158,7 @@ mod tests {
             backup_password: false,
             locked_file: None,
             country: "AU".into(),
+            pass_for: None,
         }
     }
 

@@ -240,6 +240,8 @@ export component CalcWindow inherits PlentyWindow {
     in property <string> w-pass-label;
     in property <string> w-again-label;
     in property <string> w-pass-set;
+    in property <string> w-pass-cancel: "Cancel";
+    callback password-skipped();
     callback password-done(string, string);
     callback backup-folder-picked(string);
     // a locked backup's password
@@ -729,8 +731,9 @@ export component CalcWindow inherits PlentyWindow {
             pass <=> root.pass;
             again <=> root.again;
         }
+        cancel-label: root.w-pass-cancel;
         main => { root.password-done(root.pass, root.again); }
-        cancel => { root.pass = ""; root.again = ""; root.dialog = 0; }
+        cancel => { root.pass = ""; root.again = ""; root.password-skipped(); }
     }
 
     if root.dialog == 6: Dialog {

@@ -95,6 +95,18 @@ impl crate::Phone for Android {
     fn set_backup_password(&self, password: Option<&str>) -> Result<(), String> {
         plenty_shell::secret::set_backup_password(self.0, password)
     }
+    fn share_file(&self, name: &str, bytes: &[u8]) -> Result<(), String> {
+        let path = plenty_shell::files::shared_file(self.0, name)
+            .ok_or_else(|| plenty_ui::words::word("plenty_move_failed").to_string())?;
+        std::fs::write(&path, bytes)
+            .map_err(|_| plenty_ui::words::word("plenty_move_failed").to_string())?;
+        plenty_shell::files::share_file(
+            self.0,
+            &path,
+            "application/octet-stream",
+            "Plenty Calculator",
+        )
+    }
     fn country(&self) -> String {
         plenty_shell::phone::country(self.0).unwrap_or_else(|| "AU".into())
     }

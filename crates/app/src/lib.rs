@@ -69,6 +69,8 @@ struct State {
     locked_file: Option<Vec<u8>>,
     /// The phone's region ("AU"), for Format's defaults.
     country: String,
+    /// What the password dialog is for: None the backup password; Some("move_save" or "move_share") a copy to protect.
+    pass_for: Option<String>,
 }
 
 impl State {
@@ -895,6 +897,74 @@ fn show_history(win: &CalcWindow, st: &mut State) {
     win.set_hist_lines(ModelRc::new(VecModel::from(lines)));
 }
 
+/// The password dialog: the backup password, or protecting a copy (Protect it / No password).
+fn ask_password(win: &CalcWindow, copy: bool) {
+    use plenty_ui::words::word;
+    win.set_pass(Default::default());
+    win.set_again(Default::default());
+    win.set_pass_problem(Default::default());
+    win.set_again_problem(Default::default());
+    if copy {
+        win.set_w_pass_title(word("plenty_protect_title").into());
+        win.set_w_pass_body(word("plenty_protect_body").into());
+        win.set_w_pass_cancel(word("plenty_protect_skip").into());
+    } else {
+        win.set_w_pass_title(word("plenty_backup_password").into());
+        win.set_w_pass_body(word("plenty_backup_password_info").into());
+        win.set_w_pass_cancel(word("cancel").into());
+    }
+    win.set_dialog(7);
+}
+
+/// Transfer's copy (`move_save` to a file, `move_share` through the share sheet), locked when there's a password.
+fn take_copy(
+    win: &CalcWindow,
+    st: &Rc<RefCell<State>>,
+    phone: &dyn Phone,
+    kind: &str,
+    password: Option<&str>,
+) {
+    let s = st.borrow();
+    let stamp = export_stamp(now_ms() + s.offset);
+    let day = stamp.get(..10).unwrap_or("export").to_string();
+    let Some(plain) = everything::export(&s.saved, &stamp, now_ms()) else {
+        return;
+    };
+    drop(s);
+    let mut name = everything::file_name(&day);
+    let bytes = match password {
+        Some(p) => match plenty_crypto::locked::lock(p, &plain, plenty_crypto::locked::ROUNDS) {
+            Ok(b) => {
+                name.push_str(".locked");
+                b
+            }
+            Err(_) => {
+                win.set_message(plenty_ui::words::word("plenty_move_failed").into());
+                return;
+            }
+        },
+        None => plain,
+    };
+    if kind == "move_share" {
+        if let Err(e) = phone.share_file(&name, &bytes) {
+            win.set_message(e.into());
+        }
+    } else {
+        let w3 = win.as_weak();
+        phone.save_file(
+            &name,
+            bytes,
+            Box::new(move |ok| {
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let (Some(win), true) = (w3.upgrade(), ok) {
+                        win.set_message(w("calc_new_saved_file").into());
+                    }
+                });
+            }),
+        );
+    }
+}
+
 /// A file brought in (Import, a backup): what it held goes in, and what happened is said.
 fn bring_in(win: &CalcWindow, st: &Rc<RefCell<State>>, bytes: &[u8]) {
     let mut s = st.borrow_mut();
@@ -1036,6 +1106,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         backup_password: phone.has_backup_password(),
         locked_file: None,
         country: phone.country(),
+        pass_for: None,
     }));
     {
         let mut s = st.borrow_mut();
@@ -1851,11 +1922,8 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             if key == "plenty_backup_password" {
                 if matches!(v, Value::Bool(true)) {
                     if let Some(win) = w_set.upgrade() {
-                        win.set_pass(Default::default());
-                        win.set_again(Default::default());
-                        win.set_pass_problem(Default::default());
-                        win.set_again_problem(Default::default());
-                        win.set_dialog(7);
+                        st.borrow_mut().pass_for = None;
+                        ask_password(&win, false);
                     }
                 } else {
                     let ok = phone.set_backup_password(None).is_ok();
@@ -1964,9 +2032,21 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     }
     // Backups: the password typed twice, and the folder picked
     {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_password_skipped(move || {
+            let Some(win) = w2.upgrade() else { return };
+            win.set_dialog(0);
+            let pass_for = st.borrow_mut().pass_for.take();
+            if let Some(kind) = pass_for {
+                // No password: the copy goes as it is
+                take_copy(&win, &st, phone.as_ref(), &kind, None);
+            }
+        });
+    }
+    {
         use plenty_ui::words::word;
-        win.set_w_pass_title(word("plenty_backup_password").into());
-        win.set_w_pass_body(word("plenty_backup_password_info").into());
         win.set_w_pass_label(word("plenty_protect_password").into());
         win.set_w_again_label(word("plenty_protect_again").into());
         win.set_w_pass_set(word("plenty_protect_lock").into());
@@ -1992,6 +2072,14 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                     win.set_again_problem(e.into());
                 }
                 Ok(()) => {
+                    let pass_for = st.borrow_mut().pass_for.take();
+                    if let Some(kind) = pass_for {
+                        win.set_pass(Default::default());
+                        win.set_again(Default::default());
+                        win.set_dialog(0);
+                        take_copy(&win, &st, phone.as_ref(), &kind, Some(pass.as_str()));
+                        return;
+                    }
                     let set = phone.set_backup_password(Some(pass.as_str()));
                     win.set_pass(Default::default());
                     win.set_again(Default::default());
@@ -2127,7 +2215,12 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         }
                         s.keep();
                     }
-                    "choose_export" | "move_save" | "move_share" => {
+                    "move_share" | "move_save" => {
+                        // Transfer's copy asks first whether to protect it with a password (as 0.20.4)
+                        st.borrow_mut().pass_for = Some(id.to_string());
+                        ask_password(&win, true);
+                    }
+                    "choose_export" => {
                         let s = st.borrow();
                         let local = now_ms() + s.offset;
                         let stamp = export_stamp(local);
@@ -2471,6 +2564,8 @@ pub trait Phone {
     fn schedule_backups(&self);
     /// The phone's region ("AU"), from its language setting.
     fn country(&self) -> String;
+    /// Hands a file to Android's share sheet (Share a copy); the problem in plain words if it can't.
+    fn share_file(&self, name: &str, bytes: &[u8]) -> Result<(), String>;
     /// Android's fingerprint prompt (App lock): 1 recognised, 0 not, -1 none set up or not on this phone.
     fn ask_fingerprint(&self, then: Box<dyn FnOnce(i32) + Send>);
 }
