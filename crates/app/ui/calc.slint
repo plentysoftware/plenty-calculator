@@ -1,7 +1,7 @@
 // Plenty Calculator (design handover 1.0.0): Basic and Scientific, History, Switch to, Settings and first open, made
 // from plenty-ui pieces. The keypad and the display are Calculator's own (no other app has them), drawn only in
 // PlentyTheme's colours and sizes.
-import { PlentyTheme, PlentyWindow, ColourPicker, PasswordFields, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, ColourPicker, PasswordFields, LockScreen, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
 export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, BinItem, AnswerRowData }
 
@@ -87,9 +87,11 @@ component Keys inherits VerticalLayout {
 export component CalcWindow inherits PlentyWindow {
     title: "Plenty Calculator";
     // Back: the menu or a dialog first, then the screen (Settings a page at a time)
-    depth: (root.menu != 0 ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.screen != root.home && root.screen != 2 ? 1 : 0);
+    // the lock screen to open the app: Back leaves the app (as today); turning it on or off: Back cancels
+    depth: root.lock-shown ? (root.lock-can-cancel ? 1 : 0) : (root.menu != 0 ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.screen != root.home && root.screen != 2 ? 1 : 0);
     go-back => {
-        if (root.menu != 0) { root.menu = 0; }
+        if (root.lock-shown) { root.lock-cancel(); }
+        else if (root.menu != 0) { root.menu = 0; }
         else if (root.dialog != 0) { root.dialog = 0; }
         else if (root.screen == 1) { root.settings-back(); }
         else if (root.screen == 5) { root.screen = 1; }
@@ -247,6 +249,27 @@ export component CalcWindow inherits PlentyWindow {
     in property <string> w-unlock-body;
     in property <string> w-unlock-open;
     callback unlock-done(string);
+    // App lock (Plenty Core's LockScreen, driven by lock_glue)
+    in-out property <bool> lock-shown;
+    in property <string> lock-title;
+    in property <bool> lock-wrong;
+    in property <int> lock-kind: 1;
+    in property <bool> lock-can-switch;
+    in property <bool> lock-can-cancel;
+    in property <string> lock-pin-shown;
+    in property <[bool]> lock-dots;
+    in property <string> lock-path;
+    in property <string> lock-pattern-label;
+    in property <string> lock-pin-label;
+    in property <string> lock-fingerprint-label;
+    in property <string> lock-cancel-label;
+    in property <string> lock-delete-label;
+    in property <string> lock-ok-label;
+    callback lock-key(string);
+    callback lock-switch(int);
+    callback lock-dot-touch(length, length, length, bool);
+    callback lock-fingerprint();
+    callback lock-cancel();
 
     // the bin
     in property <[BinItem]> bin-items;
@@ -750,4 +773,28 @@ export component CalcWindow inherits PlentyWindow {
         cancel => { root.dialog = 0; }
     }
 
+    // over everything, last
+    if root.lock-shown: LockScreen {
+        width: parent.width;
+        height: parent.height;
+        title: root.lock-title;
+        wrong: root.lock-wrong;
+        kind: root.lock-kind;
+        can-switch: root.lock-can-switch;
+        can-cancel: root.lock-can-cancel;
+        pin-shown: root.lock-pin-shown;
+        dots: root.lock-dots;
+        path: root.lock-path;
+        pattern-label: root.lock-pattern-label;
+        pin-label: root.lock-pin-label;
+        fingerprint-label: root.lock-fingerprint-label;
+        cancel-label: root.lock-cancel-label;
+        delete-label: root.lock-delete-label;
+        ok-label: root.lock-ok-label;
+        key(k) => { root.lock-key(k); }
+        switch(k) => { root.lock-switch(k); }
+        dot-touch(x, y, s, up) => { root.lock-dot-touch(x, y, s, up); }
+        fingerprint => { root.lock-fingerprint(); }
+        cancel => { root.lock-cancel(); }
+    }
 }
