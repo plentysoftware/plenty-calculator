@@ -115,3 +115,7 @@ Everything 0.20.4 did must be there (rule 12). These shared Settings actions sti
 - [x] Time maths' Add to the week (the handover §6.2): a "This week" card kept on this phone like typed values; each shift's day (tap to change it, hold to remove), Week total ("16 h 0 min (16.00)"), Start a new week. On the Pixel 9a.
 - [x] Checks: Calculator's screens check green on all six screens; **the takeover test passed** (14 Dec, GitHub Actions `Takeover` on f099d0e: the real 0.20.4 worked out 12 × 3 =, the Rust app signed with the real key went over it, no first open, and History showed "12 × 3 = 36"); the takeover test from 0.20.4 (on the emulator in GitHub Actions, signed with the real key, so Declan's own Calculator isn't touched). **Done 14 Dec: 0.21.0 released.**
 - [x] Then: VERSION_NAME 0.21.0 and VERSION_CODE 11 in gradle.properties, merge `rust` into `main` (Declan's go), the release (signed in GitHub Actions), F-Droid, only one fallback release kept, Pixel 9a screenshots to `docs/screenshots/` and the inbox, the card and the log. **Done 14 Dec: 0.21.0 released.**
+
+## After 0.21.0
+
+- 14 Dec (Declan's yes): **one APK per phone processor**, on GitHub and F-Droid: `plenty-calculator-<v>-arm64.apk` (nearly every phone), `-armv7.apk` (old 32-bit phones), `-x86_64.apk` (emulators, a few tablets), about a third of 0.21.0's 52.8 MB each. Version codes: `VERSION_CODE` × 10 + 1 (armv7), 2 (x86_64) or 3 (arm64), arm64 highest so F-Droid picks it on arm64 phones, all above 0.21.0's 11. First in 0.21.1.
