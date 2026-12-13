@@ -37,9 +37,9 @@ From the Kotlin code (`app/src/main/AndroidManifest.xml`, `CalcShortcuts.kt`, `M
 - [x] **Widget:** a one-line stub `org.plentysoftware.calculator.CalcWidget extends org.plentysoftware.shell.PlentyWidget`, so placed widgets stay; its keys work through Rust (`plenty_shell::widget`); its sum carried across from `shared_prefs/plenty_calculator_widget.xml`.
 - [x] **Tile:** a stub `org.plentysoftware.calculator.CalcTileService extends org.plentysoftware.shell.PlentyTile`, label "Calculator", opens Basic.
 - [x] **Shortcuts:** set from code with `plenty_shell::widget::set_shortcuts`, ids `converter`, `gst`, `split` (pinned ones are updated). `opened_at` also reads the old extra `org.plentysoftware.calculator.MODE` (pinned shortcuts made by 0.20.4 carry it, with mode ids).
-- [ ] **Settings and data** read once by `plenty_store::takeover` from `shared_prefs/`: `Prefs` (shared settings), `plenty_calculator` (settings; `mode`, `keys`, `f_*` this phone's own), `plenty_calculator_data` (memory as a raw 64-bit pattern, NaN = empty; `saved`, `recent`), `plenty_calculator_history` (`list`), `plenty_calculator_widget`. Not `plenty_calculator_rates` (fetched again).
+- [x] **Settings and data** read once by `plenty_store::takeover` from `shared_prefs/`: `Prefs` (shared settings), `plenty_calculator` (settings; `mode`, `keys`, `f_*` this phone's own), `plenty_calculator_data` (memory as a raw 64-bit pattern, NaN = empty; `saved`, `recent`), `plenty_calculator_history` (`list`), `plenty_calculator_widget`. Not `plenty_calculator_rates` (fetched again).
 - [x] **The bin:** `files/plenty_recycle_bin.json`, kinds `calc_sum`, `calc_history`, `calc_saved` kept so old entries can be put back.
-- [ ] **Old export files** import, and new ones import into 0.20.4 (handover §9).
+- [x] **Old export files** import, and new ones import into 0.20.4 (handover §9).
 
 ## Releasing
 
@@ -113,5 +113,5 @@ Everything 0.20.4 did must be there (rule 12). These shared Settings actions sti
 - [x] Opening a locked backup: Import (or first open's Bring back a backup) asks "This file has a password" first (Plenty Core's `locked::is_locked` and `unlock`); a wrong one says so. The folder picker and a real scheduled backup are Declan's click-test.
 - [x] History: hold to choose several (the handover, Standard §5.3): Plenty Core's `SelectBar` shows "2 selected" with Pin to the top (Unpin when all are pinned), Copy and Delete (to the bin); taps add or take away; Back stops choosing. On the Pixel 9a.
 - [x] Time maths' Add to the week (the handover §6.2): a "This week" card kept on this phone like typed values; each shift's day (tap to change it, hold to remove), Week total ("16 h 0 min (16.00)"), Start a new week. On the Pixel 9a.
-- [ ] Checks: Calculator's screens check green on all six screens; the takeover test from 0.20.4 (on the emulator in GitHub Actions, signed with the real key, so Declan's own Calculator isn't touched).
+- [ ] Checks: Calculator's screens check green on all six screens; **the takeover test passed** (14 Dec, GitHub Actions `Takeover` on f099d0e: the real 0.20.4 worked out 12 × 3 =, the Rust app signed with the real key went over it, no first open, and History showed "12 × 3 = 36"); the takeover test from 0.20.4 (on the emulator in GitHub Actions, signed with the real key, so Declan's own Calculator isn't touched).
 - [ ] Then: VERSION_NAME 0.21.0 and VERSION_CODE 11 in gradle.properties, merge `rust` into `main` (Declan's go), the release (signed in GitHub Actions), F-Droid, only one fallback release kept, Pixel 9a screenshots to `docs/screenshots/` and the inbox, the card and the log.
