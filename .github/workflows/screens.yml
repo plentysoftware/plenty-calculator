@@ -40,7 +40,7 @@ jobs:
         working-directory: crates/app
         run: |
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          cargo ndk -t x86_64 -o jniLibs build --release
+          cargo ndk --platform 26 -t x86_64 -o jniLibs build --release
       - uses: gradle/actions/setup-gradle@v4
       - name: Package the app
         run: ./gradlew --no-daemon -p android assembleDebug
