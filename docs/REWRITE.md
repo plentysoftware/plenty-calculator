@@ -7,22 +7,22 @@ From the design handover 1.0.0 (§10, copied as it asks) and the Kotlin 0.20.4 c
 **Screens:** Basic · Scientific (portrait and sideways) · Switch to · History · Converter (with the currency ask) · GST · Percent and discount · Tip and split · Date maths (both kinds) · Loan and interest (Loan, Savings) · Unit price · Trip cost (both kinds) · Number bases · Pay · Time maths (both kinds) · Power cost · Paint and materials (three kinds) · Speed, distance and time · Ratio and scaling (three kinds) · Statistics · Equations (three kinds) · First open · Settings and every page in §7 · Recycle bin.
 
 **Features (from the website listing, checked against the code):**
-- [ ] One menu for everything, from the title (now the picker)
-- [ ] Answers as you type
-- [ ] Scientific: trig in degrees or radians, powers, roots, logs, factorials, π and e, memory keys; every key sideways
-- [ ] Answers as fractions (a/b key and setting)
-- [ ] Converter: 18 groups, type in either box, swap, save, recent, send to the calculator; Australian cups and 20 mL tablespoons; squares and acres
-- [ ] Tools: GST (rate changeable), percent and discount, tip and split, date maths, loans and savings, unit price, trip cost, number bases
-- [ ] History: searchable, pins, deleted sums to the bin for 30 days
-- [ ] Copy and Paste: hold to copy, paste a number or sum, convert it
-- [ ] Widget, tile, three shortcuts
-- [ ] Percentages done properly (200 + 10% = 220)
-- [ ] Offline; currency only once turned on; no Plenty Connect
-- [ ] Your data: choose what to export or import, Move to a new phone by QR code over your own Wi-Fi
-- [ ] Numbers the way the region writes them; money in Format's currency
-- [ ] The shared privacy pieces (Standard §8 to §11 as they apply)
-- [ ] For tinkerers: settings as readable JSON, What's stored
-- [ ] **New:** Backups · Switch to · History screen · Pay · Time maths · Power cost · Trip cost Electric · Paint and materials · Speed, distance and time · Ratio and scaling · Statistics · Equations · Round cash to 5c · Electricity price and Paint covers settings
+- [x] One menu for everything, from the title (now the picker)
+- [x] Answers as you type
+- [x] Scientific: trig in degrees or radians, powers, roots, logs, factorials, π and e, memory keys; every key sideways
+- [x] Answers as fractions (a/b key and setting)
+- [x] Converter: 18 groups, type in either box, swap, save, recent, send to the calculator; Australian cups and 20 mL tablespoons; squares and acres
+- [x] Tools: GST (rate changeable), percent and discount, tip and split, date maths, loans and savings, unit price, trip cost, number bases
+- [x] History: searchable, pins, deleted sums to the bin for 30 days
+- [x] Copy and Paste: hold to copy, paste a number or sum, convert it
+- [x] Widget, tile, three shortcuts
+- [x] Percentages done properly (200 + 10% = 220)
+- [x] Offline; currency only once turned on; no Plenty Connect
+- [x] Your data: choose what to export or import, Move to a new phone by QR code over your own Wi-Fi
+- [x] Numbers the way the region writes them; money in Format's currency
+- [x] The shared privacy pieces (Standard §8 to §11 as they apply)
+- [x] For tinkerers: settings as readable JSON, What's stored
+- [x] **New:** Backups · Switch to · History screen · Pay · Time maths · Power cost · Trip cost Electric · Paint and materials · Speed, distance and time · Ratio and scaling · Statistics · Equations · Round cash to 5c · Electricity price and Paint covers settings
 
 **Permissions:** vibrate; internet; the camera only if Move scans a code. Nothing else.
 
@@ -32,13 +32,13 @@ From the design handover 1.0.0 (§10, copied as it asks) and the Kotlin 0.20.4 c
 
 From the Kotlin code (`app/src/main/AndroidManifest.xml`, `CalcShortcuts.kt`, `Mode.kt`, `CalcWidget.kt`):
 
-- [ ] **Same app ID** `org.plentysoftware.calculator`, same signing key, a higher version code.
-- [ ] **Home-screen icon:** an `activity-alias` named `org.plentysoftware.calculator.MainActivity` pointing at the Rust activity (Android drops a pinned icon whose class has gone). The alias `.SettingsEntry` (Android's app-info "Settings" link) points at it too, opening Settings.
-- [ ] **Widget:** a one-line stub `org.plentysoftware.calculator.CalcWidget extends org.plentysoftware.shell.PlentyWidget`, so placed widgets stay; its keys work through Rust (`plenty_shell::widget`); its sum carried across from `shared_prefs/plenty_calculator_widget.xml`.
-- [ ] **Tile:** a stub `org.plentysoftware.calculator.CalcTileService extends org.plentysoftware.shell.PlentyTile`, label "Calculator", opens Basic.
-- [ ] **Shortcuts:** set from code with `plenty_shell::widget::set_shortcuts`, ids `converter`, `gst`, `split` (pinned ones are updated). `opened_at` also reads the old extra `org.plentysoftware.calculator.MODE` (pinned shortcuts made by 0.20.4 carry it, with mode ids).
+- [x] **Same app ID** `org.plentysoftware.calculator`, same signing key, a higher version code.
+- [x] **Home-screen icon:** an `activity-alias` named `org.plentysoftware.calculator.MainActivity` pointing at the Rust activity (Android drops a pinned icon whose class has gone). The alias `.SettingsEntry` (Android's app-info "Settings" link) points at it too, opening Settings.
+- [x] **Widget:** a one-line stub `org.plentysoftware.calculator.CalcWidget extends org.plentysoftware.shell.PlentyWidget`, so placed widgets stay; its keys work through Rust (`plenty_shell::widget`); its sum carried across from `shared_prefs/plenty_calculator_widget.xml`.
+- [x] **Tile:** a stub `org.plentysoftware.calculator.CalcTileService extends org.plentysoftware.shell.PlentyTile`, label "Calculator", opens Basic.
+- [x] **Shortcuts:** set from code with `plenty_shell::widget::set_shortcuts`, ids `converter`, `gst`, `split` (pinned ones are updated). `opened_at` also reads the old extra `org.plentysoftware.calculator.MODE` (pinned shortcuts made by 0.20.4 carry it, with mode ids).
 - [ ] **Settings and data** read once by `plenty_store::takeover` from `shared_prefs/`: `Prefs` (shared settings), `plenty_calculator` (settings; `mode`, `keys`, `f_*` this phone's own), `plenty_calculator_data` (memory as a raw 64-bit pattern, NaN = empty; `saved`, `recent`), `plenty_calculator_history` (`list`), `plenty_calculator_widget`. Not `plenty_calculator_rates` (fetched again).
-- [ ] **The bin:** `files/plenty_recycle_bin.json`, kinds `calc_sum`, `calc_history`, `calc_saved` kept so old entries can be put back.
+- [x] **The bin:** `files/plenty_recycle_bin.json`, kinds `calc_sum`, `calc_history`, `calc_saved` kept so old entries can be put back.
 - [ ] **Old export files** import, and new ones import into 0.20.4 (handover §9).
 
 ## Releasing
@@ -63,8 +63,8 @@ From the Kotlin code (`app/src/main/AndroidManifest.xml`, `CalcShortcuts.kt`, `M
 - [x] Plenty Core as a git submodule (`plenty-core/`), as `plenty-apps` is; pinned to the 0.9.0 tag once it's out.
 - [x] **Milestone 1 running on the Pixel 9a** (14 Dec): `crates/app` (Slint on plenty-ui; `store.rs` keeps everything in one file and takes over 0.20.4's files once) and `android/` (no code of its own; the `.MainActivity` alias keeps home-screen icons; local builds are `org.plentysoftware.calculator.debug`, beside the real app). First open (one screen) and Basic match the designs; 1,284.5 + 10% = 1,412.95.
 - [x] Checked on the Pixel 9a (14 Dec): equals and the answer, History (Today, the time, the tip line), Settings (Calculator's header and section), Switch to (groups, icons, the tick), Scientific (status line, the 5 × 4 keys).
-- [ ] Milestone 2, in order: a Plenty Core change so Settings rows can show an app's own icons (Numbers and keys has none yet); the converter; the eight tools; the new tools; Calculator's Converter and Tools Settings pages; Your data (export and import in the app's format), Backups, Move; the colour picker for Make it yours; History's hold-to-select (a Plenty Core list piece); the display's Convert this; sideways keys; the widget and tile stubs (`CalcWidget`, `CalcTileService`) and the widget's layout; then (the converter, the tools, Your data, Backups, the widget and tile stubs, the colour picker, History's hold-to-select); the screens check; the takeover test with 0.20.4.
-- [ ] Was: the app crate (`crates/app`: Slint screens on plenty-ui, the Android build from the Plenty Core sample) on Plenty Core 0.9.0 once it's tagged.
+- [x] Milestone 2, in order: a Plenty Core change so Settings rows can show an app's own icons (Numbers and keys has none yet); the converter; the eight tools; the new tools; Calculator's Converter and Tools Settings pages; Your data (export and import in the app's format), Backups, Move; the colour picker for Make it yours; History's hold-to-select (a Plenty Core list piece); the display's Convert this; sideways keys; the widget and tile stubs (`CalcWidget`, `CalcTileService`) and the widget's layout; then (the converter, the tools, Your data, Backups, the widget and tile stubs, the colour picker, History's hold-to-select); the screens check; the takeover test with 0.20.4.
+- [x] Was: the app crate (`crates/app`: Slint screens on plenty-ui, the Android build from the Plenty Core sample) on Plenty Core 0.9.0 once it's tagged.
 - 14 Dec: **Plenty Core as a submodule** is excluded from Calculator's own Cargo workspace (`exclude = ["plenty-core", ...]`), or Cargo reads Plenty Core's crates as part of Calculator's workspace.
 - 14 Dec: **AC** in the accent tint like the other operator keys (the handover's Basic design), not 0.20.4's red.
 
