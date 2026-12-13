@@ -329,6 +329,17 @@ pub fn cards(st: &State, mode: &str) -> Vec<ToolCardData> {
             let up = field(st, "split_round", "exact") == "up";
             let s = num(st, "split_bill", "")
                 .map(|b| calc::tools::split(b, num(st, "split_tip", "10").unwrap_or(0.0), n, up));
+            // quick tips: fill the box (0.20.4's 0, 10, 15 and 20%)
+            let tip_now = field(st, "split_tip", "10");
+            let quick: Vec<ToolChip> = ["0", "10", "15", "20"]
+                .iter()
+                .map(|q| ToolChip {
+                    key: "split_tip".into(),
+                    value: (*q).into(),
+                    label: format!("{q}%").into(),
+                    on: tip_now.trim() == *q,
+                })
+                .collect();
             vec![
                 card(
                     "",
@@ -336,11 +347,12 @@ pub fn cards(st: &State, mode: &str) -> Vec<ToolCardData> {
                         tbox(st, &w("calc_bill"), "split_bill", ""),
                         tbox(st, &w("calc_tip_percent"), "split_tip", "10"),
                     ],
-                    round,
-                    vec![people],
+                    quick,
+                    vec![],
                     vec![],
                     "",
                 ),
+                card("", vec![], round, vec![people], vec![], ""),
                 card(
                     &results,
                     vec![],
