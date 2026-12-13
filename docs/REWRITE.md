@@ -105,7 +105,7 @@ Everything 0.20.4 did must be there (rule 12). These shared Settings actions sti
 - [ ] Your data: Choose what to export / import (parts: History and pins, Memory, Saved and recent conversions, Settings), Transfer between devices (file, phone nearby by QR over Wi-Fi), What's stored, Reset all settings, the settings file export and import.
 - [x] Hide from screenshots (Plenty Core 0.10.2's `secure_screen`). - [ ] App lock (fingerprint, PIN or pattern).
 - [x] Help and About: Help, Send feedback (an email), About's rows (Version copies; Source code, What's new, Licence, Privacy open), Android's own settings pages, Reset all settings (asked first; data stays): Plenty Core 0.10.2's `actions`.
-- [ ] Make it yours: the colour wheel (`ColourPicker`).
+- [x] Make it yours: the colour wheel (Plenty Core's `colour_glue!`), checked on the Pixel 9a. (Local debug installs need `adb install -r -d` since the version comes from gradle.properties.)
 - [ ] Backups (new): scheduled backups to a folder, locked with the backup password, 8 kept.
 - [ ] History: hold to select several (a shared list piece); Time maths' "Add to the week" card.
 - [ ] Checks: Calculator's screens check green on all six screens; the takeover test from 0.20.4 (on the emulator in GitHub Actions, signed with the real key, so Declan's own Calculator isn't touched).
