@@ -2,6 +2,8 @@
 
 ## Version
 
+**0.21.1 (beta), 14 December 2026:** the same app as 0.21.0, as one APK per phone processor (arm64, armv7, x86_64), each about a third the size.
+
 **0.21.0 (beta), released 14 December 2026: rewritten in Rust** on Plenty Core 0.10.3. On GitHub (signed with the same key as 0.20.4, version code 11) and F-Droid. 0.20.4 stays on GitHub as the fallback; the older releases (0.20.3, 0.20.1, 0.20.0, 0.4.0, 0.3.0, 0.2.0, 0.1.2, 0.1.1, 0.1.0) were removed and their tags kept.
 
 ## Checks it passed
