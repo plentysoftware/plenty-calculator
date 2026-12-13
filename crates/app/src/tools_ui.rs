@@ -9,7 +9,19 @@ use crate::{AnswerRowData, State, ToolBox, ToolCardData, ToolChip, ToolDate, Too
 use slint::{ModelRc, SharedString, VecModel};
 
 /// The tools built so far (the rest show "still being rebuilt").
-pub const BUILT: [&str; 7] = ["gst", "percent", "split", "loan", "fuel", "bases", "dates"];
+pub const BUILT: [&str; 8] = [
+    "gst",
+    "percent",
+    "split",
+    "loan",
+    "fuel",
+    "bases",
+    "dates",
+    "unit_price",
+];
+
+/// Unit price compares this many items at most (0.20.4).
+const MAX_ITEMS: usize = 6;
 
 fn field(st: &State, key: &str, default: &str) -> String {
     st.saved
@@ -795,6 +807,126 @@ pub fn cards(st: &State, mode: &str) -> Vec<ToolCardData> {
                 ]
             }
         }
+        "unit_price" => {
+            use calc::tools::{cheapest, per_base, per_shown, Measure};
+            let count = field(st, "up_count", "2")
+                .parse::<usize>()
+                .unwrap_or(2)
+                .clamp(2, MAX_ITEMS);
+            let measure = |i: usize| match field(st, &format!("up_m_{i}"), "G").as_str() {
+                "KG" => Measure::Kg,
+                "ML" => Measure::Ml,
+                "L" => Measure::L,
+                "EACH" => Measure::Each,
+                _ => Measure::G,
+            };
+            let per: Vec<(Option<f64>, i32)> = (0..count)
+                .map(|i| {
+                    let m = measure(i);
+                    let p = num(st, &format!("up_p_{i}"), "")
+                        .zip(num(st, &format!("up_s_{i}"), ""))
+                        .and_then(|(p, s)| per_base(p, s, m));
+                    (p, m.kind())
+                })
+                .collect();
+            let best = cheapest(&per);
+            let mut out = Vec::new();
+            for i in 0..count {
+                let letter = char::from(b'A' + i as u8).to_string();
+                let m = measure(i);
+                let opts: Vec<(&str, String)> = [
+                    ("G", Measure::G),
+                    ("KG", Measure::Kg),
+                    ("ML", Measure::Ml),
+                    ("L", Measure::L),
+                    ("EACH", Measure::Each),
+                ]
+                .iter()
+                .map(|(k, x)| (*k, x.label().to_string()))
+                .collect();
+                let mut ch = chips(st, &format!("up_m_{i}"), &opts, "G");
+                if i >= 2 {
+                    ch.push(ToolChip {
+                        key: "up_remove".into(),
+                        value: i.to_string().into(),
+                        label: fill("calc_remove_item", &[&letter]).into(),
+                        on: false,
+                    });
+                }
+                let line = match per.get(i).and_then(|x| x.0) {
+                    None => "—".to_string(),
+                    Some(p) => {
+                        let s = match m.kind() {
+                            2 => fill("calc_per_each", &[&money(st, Some(p))]),
+                            0 => fill(
+                                "calc_per_weight",
+                                &[
+                                    &money(st, Some(per_shown(p, m, false))),
+                                    &money(st, Some(per_shown(p, m, true))),
+                                ],
+                            ),
+                            _ => fill(
+                                "calc_per_volume",
+                                &[
+                                    &money(st, Some(per_shown(p, m, false))),
+                                    &money(st, Some(per_shown(p, m, true))),
+                                ],
+                            ),
+                        };
+                        if best == Some(i) {
+                            format!("{s}  ·  {}", w("calc_cheapest"))
+                        } else {
+                            s
+                        }
+                    }
+                };
+                let heading = fill("calc_item", &[&letter]);
+                out.push(card(
+                    &heading,
+                    vec![
+                        tbox(st, &w("calc_price"), &format!("up_p_{i}"), ""),
+                        tbox(st, &w("calc_size"), &format!("up_s_{i}"), ""),
+                    ],
+                    ch,
+                    vec![],
+                    vec![],
+                    "",
+                ));
+                out.push(card(
+                    &heading,
+                    vec![],
+                    vec![],
+                    vec![],
+                    vec![answer(&heading, line, best == Some(i))],
+                    "",
+                ));
+            }
+            if count < MAX_ITEMS {
+                out.push(card(
+                    "",
+                    vec![],
+                    vec![ToolChip {
+                        key: "up_add".into(),
+                        value: "".into(),
+                        label: w("calc_add_item").into(),
+                        on: false,
+                    }],
+                    vec![],
+                    vec![],
+                    &w("calc_unit_price_note"),
+                ));
+            } else {
+                out.push(card(
+                    "",
+                    vec![],
+                    vec![],
+                    vec![],
+                    vec![],
+                    &w("calc_unit_price_note"),
+                ));
+            }
+            out
+        }
         _ => vec![card(
             "",
             vec![],
@@ -849,5 +981,45 @@ pub fn refresh(win: &crate::CalcWindow, st: &State, typed: &str) {
             }
         }
         cur.set_row_data(i, c);
+    }
+}
+
+/// Unit price's Add another item and Remove item (chips with their own keys): true when it was one.
+pub fn item_chip(st: &mut State, key: &str, value: &str) -> bool {
+    let f = &mut st.saved.own.fields;
+    let count = f
+        .get("up_count")
+        .and_then(|c| c.parse::<usize>().ok())
+        .unwrap_or(2)
+        .clamp(2, MAX_ITEMS);
+    match key {
+        "up_add" => {
+            f.insert("up_count".into(), (count + 1).min(MAX_ITEMS).to_string());
+            true
+        }
+        "up_remove" => {
+            let Ok(i) = value.parse::<usize>() else {
+                return true;
+            };
+            // the items after this one move up (0.20.4)
+            for j in i..count.saturating_sub(1) {
+                for k in ["p", "s", "m"] {
+                    let next = f
+                        .get(&format!("up_{k}_{}", j + 1))
+                        .cloned()
+                        .unwrap_or_default();
+                    f.insert(format!("up_{k}_{j}"), next);
+                }
+            }
+            for k in ["p", "s", "m"] {
+                f.insert(format!("up_{k}_{}", count - 1), String::new());
+            }
+            f.insert(
+                "up_count".into(),
+                count.saturating_sub(1).max(2).to_string(),
+            );
+            true
+        }
+        _ => false,
     }
 }

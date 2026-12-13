@@ -1128,11 +1128,16 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         win.on_tool_chip(move |key, value| {
             let Some(win) = w2.upgrade() else { return };
             let mut s = st.borrow_mut();
-            s.saved
-                .own
-                .fields
-                .insert(key.to_string(), value.to_string());
-            s.keep();
+            // an empty key only redraws (after a date is picked); Unit price's add and remove have their own
+            if !key.is_empty() {
+                if !tools_ui::item_chip(&mut s, &key, &value) {
+                    s.saved
+                        .own
+                        .fields
+                        .insert(key.to_string(), value.to_string());
+                }
+                s.keep();
+            }
             tools_ui::show(&win, &s);
         });
     }
