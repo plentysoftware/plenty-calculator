@@ -16,7 +16,8 @@ export struct HistLine { kind: int, label: string, when: string, sum: string, an
 export struct ToolBox { label: string, key: string, text: string }
 export struct ToolChip { key: string, value: string, label: string, on: bool }
 export struct ToolStep { label: string, key: string, value: int }
-export struct ToolCardData { heading: string, boxes: [ToolBox], chips: [ToolChip], steps: [ToolStep], answers: [AnswerRowData], note: string }
+export struct ToolDate { label: string, key: string, text: string }
+export struct ToolCardData { heading: string, dates: [ToolDate], boxes: [ToolBox], chips: [ToolChip], steps: [ToolStep], answers: [AnswerRowData], note: string }
 
 // A key: tap does it; holding it (Delete) does its other thing.
 component Key inherits Rectangle {
@@ -130,6 +131,7 @@ export component CalcWindow inherits PlentyWindow {
     callback tool-chip(string, string);
     callback tool-step(string, int);
     callback tool-copied(int, int);
+    callback tool-date(string);
 
     // first open
     in property <string> fo-title;
@@ -297,11 +299,27 @@ export component CalcWindow inherits PlentyWindow {
                     spacing: PlentyTheme.gap;
                     for c[ci] in root.tool-cards: VerticalLayout {
                         spacing: 10px;
-                        if c.boxes.length + c.chips.length + c.steps.length > 0: Card {
+                        if c.dates.length + c.boxes.length + c.chips.length + c.steps.length > 0: Card {
                             VerticalLayout {
                                 padding: 16px;
                                 spacing: 12px;
                                 if c.heading != "" && c.answers.length == 0: Text { text: c.heading; color: PlentyTheme.text; font-size: 1.214rem; font-weight: 700; wrap: word-wrap; }
+                                for d in c.dates: Rectangle {
+                                    min-height: PlentyTheme.touch + 8px;
+                                    border-radius: 12px * PlentyTheme.corner;
+                                    border-width: 1.5px;
+                                    border-color: PlentyTheme.quiet;
+                                    accessible-role: button;
+                                    accessible-label: d.label + ": " + d.text;
+                                    accessible-action-default => { root.tool-date(d.key); }
+                                    HorizontalLayout {
+                                        padding-left: 14px;
+                                        padding-right: 14px;
+                                        Text { text: d.label; color: PlentyTheme.quiet; font-size: 1.0rem; vertical-alignment: center; horizontal-stretch: 1; accessible-role: none; }
+                                        Text { text: d.text; color: PlentyTheme.text; font-size: 1.214rem; font-weight: 700; vertical-alignment: center; accessible-role: none; }
+                                    }
+                                    TouchArea { clicked => { root.tool-date(d.key); } }
+                                }
                                 for b in c.boxes: TextBox {
                                     label: b.label;
                                     text: b.text;
