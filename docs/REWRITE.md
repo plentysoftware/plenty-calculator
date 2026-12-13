@@ -92,3 +92,5 @@ Numbers and keys, Converter (Currency rates switch, Update the rates now, the Fr
 ## Your data (14 Dec, in flight)
 
 Calculator's own file: Save your history as a file (`plenty-calculator-YYYY-MM-DD-HHmm.json`, 0.20.4's format, through Android's file picker via plenty-shell) and Bring in a history file (Import's four messages). On the Your data page under the shared rows; the picker itself is Declan's click-test. Next: the shared Choose what to export and import, Transfer between devices and Backups wired to Calculator's parts (History and pins, Memory, Saved and recent conversions, Settings).
+
+- 14 Dec: Declan: "If it's good, just release it." Merge `rust` into `main` and release 0.21.0 (beta) once everything 0.20.4 did is here and every check is green, without asking again.
