@@ -36,6 +36,10 @@ impl crate::Phone for Android {
     ) {
         let _ = plenty_shell::pickers::date(self.0, now, then);
     }
+    fn pick_time(&self, now: (u32, u32), then: Box<dyn FnOnce(Option<(u32, u32)>) + Send>) {
+        // the picker shows the clock Format sets is Android's own choice
+        let _ = plenty_shell::pickers::time(self.0, now, true, then);
+    }
     fn save_file(&self, name: &str, bytes: Vec<u8>, then: Box<dyn FnOnce(bool) + Send>) {
         let phone = self.0;
         let pick = plenty_shell::files::Pick::Create("application/json".into(), name.into());

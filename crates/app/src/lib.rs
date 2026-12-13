@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 mod conv;
+mod new_tools_ui;
 mod store;
 mod tools_ui;
 mod words;
@@ -1432,6 +1433,25 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         let st = st.clone();
         let phone = phone.clone();
         win.on_tool_date(move |key| {
+            // Time maths' Start and Finish: Android's time picker
+            if key.starts_with("time_") {
+                let now = new_tools_ui::time_of(&st.borrow(), &key);
+                let w3 = w2.clone();
+                let key = key.to_string();
+                phone.pick_time(
+                    now,
+                    Box::new(move |got| {
+                        let Some((h, m)) = got else { return };
+                        let _ = slint::invoke_from_event_loop(move || {
+                            if let Some(win) = w3.upgrade() {
+                                win.invoke_tool_edited(key.into(), format!("{h}:{m:02}").into());
+                                win.invoke_tool_chip("".into(), "".into());
+                            }
+                        });
+                    }),
+                );
+                return;
+            }
             let now = tools_ui::date_of(&st.borrow(), &key);
             let w3 = w2.clone();
             let key = key.to_string();
@@ -1962,6 +1982,8 @@ pub trait Phone {
         now: (i32, u32, u32),
         then: Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>,
     );
+    /// Android's time picker, open on `now` (hour, minute); `then` gets the time picked (on another thread), or None.
+    fn pick_time(&self, now: (u32, u32), then: Box<dyn FnOnce(Option<(u32, u32)>) + Send>);
     /// Saves `bytes` as a file the person names and places; `then` says whether it was saved.
     fn save_file(&self, name: &str, bytes: Vec<u8>, then: Box<dyn FnOnce(bool) + Send>);
     /// Opens a file the person picks; `then` gets its bytes.
