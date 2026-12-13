@@ -15,6 +15,7 @@
 pub mod data;
 pub mod modes;
 pub mod num;
+pub mod pad;
 pub mod paste;
 pub mod region;
 pub mod show;
