@@ -193,13 +193,18 @@ pub fn cards(st: &State, mode: &str) -> Option<Vec<ToolCardData>> {
                         text: time_text(st, f).into(),
                     },
                 ]);
-                vec![
+                let mut out = vec![
                     kind,
                     input,
                     card(
                         &results,
                         vec![],
-                        vec![],
+                        vec![ToolChip {
+                            key: "week_add".into(),
+                            value: mins.to_string().into(),
+                            label: w("calc_nt_week_add").into(),
+                            on: false,
+                        }],
                         vec![],
                         vec![
                             answer(&w("calc_nt_worked"), nt::hours_minutes(mins), true),
@@ -207,7 +212,11 @@ pub fn cards(st: &State, mode: &str) -> Option<Vec<ToolCardData>> {
                         ],
                         &w("calc_nt_time_note"),
                     ),
-                ]
+                ];
+                if let Some(c) = week_card(st) {
+                    out.push(c);
+                }
+                out
             }
         }
         "power" => {
@@ -926,4 +935,108 @@ pub fn extra(st: &State, mode: &str, cards: &mut Vec<ToolCardData>) {
         _ => {}
     }
     let _: Option<ToolChip> = None;
+}
+
+/// The week's shifts, kept on this phone like typed values: (date, minutes) for each.
+fn week(st: &State) -> Vec<(String, i64)> {
+    let n = field(st, "week_n", "0")
+        .parse::<usize>()
+        .unwrap_or(0)
+        .min(31);
+    (0..n)
+        .map(|i| {
+            (
+                field(st, &format!("week_d{i}"), ""),
+                field(st, &format!("week_m{i}"), "0")
+                    .parse::<i64>()
+                    .unwrap_or(0),
+            )
+        })
+        .collect()
+}
+
+fn set_week(st: &mut State, rows: &[(String, i64)]) {
+    let f = &mut st.saved.own.fields;
+    f.retain(|k, _| !k.starts_with("week_"));
+    f.insert("week_n".into(), rows.len().to_string());
+    for (i, (d, m)) in rows.iter().enumerate() {
+        f.insert(format!("week_d{i}"), d.clone());
+        f.insert(format!("week_m{i}"), m.to_string());
+    }
+}
+
+/// The "This week" card (the handover §6.2): each shift's day (tap to change it, hold to remove), the week total, and
+/// Start a new week. None while the week is empty.
+fn week_card(st: &State) -> Option<ToolCardData> {
+    let rows = week(st);
+    if rows.is_empty() {
+        return None;
+    }
+    let total: i64 = rows.iter().map(|(_, m)| m).sum();
+    let mut c = card(
+        &w("calc_nt_this_week"),
+        vec![],
+        vec![ToolChip {
+            key: "week_new".into(),
+            value: "".into(),
+            label: w("calc_nt_week_new").into(),
+            on: false,
+        }],
+        vec![],
+        vec![answer(
+            &w("calc_nt_week_total"),
+            format!("{} ({})", nt::hours_minutes(total), nt::in_hours(total)),
+            true,
+        )],
+        &w("calc_nt_week_note"),
+    );
+    c.dates = model(
+        rows.iter()
+            .enumerate()
+            .map(|(i, (_, m))| ToolDate {
+                label: nt::hours_minutes(*m).into(),
+                key: format!("week_d{i}").into(),
+                text: crate::tools_ui::date_shown(st, &format!("week_d{i}")).into(),
+            })
+            .collect(),
+    );
+    Some(c)
+}
+
+/// Add to the week (today, this shift), Start a new week: true when it was one of these.
+pub fn week_chip(st: &mut State, key: &str, value: &str) -> bool {
+    match key {
+        "week_add" => {
+            let mut rows = week(st);
+            if rows.len() < 31 {
+                rows.push((
+                    crate::tools_ui::today(st).to_string(),
+                    value.parse().unwrap_or(0),
+                ));
+                set_week(st, &rows);
+            }
+            true
+        }
+        "week_new" => {
+            set_week(st, &[]);
+            true
+        }
+        _ => false,
+    }
+}
+
+/// Holding a week row removes it.
+pub fn week_held(st: &mut State, key: &str) -> bool {
+    let Some(i) = key
+        .strip_prefix("week_d")
+        .and_then(|n| n.parse::<usize>().ok())
+    else {
+        return false;
+    };
+    let mut rows = week(st);
+    if i < rows.len() {
+        rows.remove(i);
+        set_week(st, &rows);
+    }
+    true
 }

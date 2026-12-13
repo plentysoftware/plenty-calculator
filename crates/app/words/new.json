@@ -1,6 +1,11 @@
 {
   "about": "Plenty Calculator's words newer than 0.20.4: from the design handover 1.0.0. A word here never replaces one in en.json.",
   "words": {
+    "calc_nt_week_add": "Add to the week",
+    "calc_nt_this_week": "This week",
+    "calc_nt_week_total": "Week total",
+    "calc_nt_week_new": "Start a new week",
+    "calc_nt_week_note": "Tap a day to change it. Hold it to remove it.",
     "calc_new_promise": "Your sums, history and conversions stay on this phone. Nothing is sent anywhere, and there are no ads or tracking. Currency rates come from the internet only if you turn them on.",
     "calc_new_settings_desc": "How numbers show, the converter, the tools and your history",
     "calc_new_numbers": "Numbers and keys",

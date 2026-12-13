@@ -138,6 +138,7 @@ export component CalcWindow inherits PlentyWindow {
     callback tool-step(string, int);
     callback tool-copied(int, int);
     callback tool-date(string);
+    callback tool-date-held(string);
 
     // the converter (screen 7)
     in property <string> conv-group;
@@ -479,7 +480,8 @@ export component CalcWindow inherits PlentyWindow {
                                         Text { text: d.label; color: PlentyTheme.quiet; font-size: 1.0rem; vertical-alignment: center; horizontal-stretch: 1; accessible-role: none; }
                                         Text { text: d.text; color: PlentyTheme.text; font-size: 1.214rem; font-weight: 700; vertical-alignment: center; accessible-role: none; }
                                     }
-                                    TouchArea { clicked => { root.tool-date(d.key); } }
+                                    wta := TouchArea { clicked => { root.tool-date(d.key); } }
+                                    Timer { interval: 550ms; running: wta.pressed; triggered => { root.tool-date-held(d.key); } }
                                 }
                                 for b in c.boxes: TextBox {
                                     label: b.label;
