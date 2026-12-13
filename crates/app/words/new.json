@@ -1,0 +1,32 @@
+{
+  "about": "Plenty Calculator's words newer than 0.20.4: from the design handover 1.0.0. A word here never replaces one in en.json.",
+  "words": {
+    "calc_new_promise": "Your sums, history and conversions stay on this phone. Nothing is sent anywhere, and there are no ads or tracking. Currency rates come from the internet only if you turn them on.",
+    "calc_new_settings_desc": "How numbers show, the converter, the tools and your history",
+    "calc_new_numbers": "Numbers and keys",
+    "calc_new_numbers_desc": "How answers show, what opens first, and your history",
+    "calc_new_tools": "Tools",
+    "calc_new_tools_desc": "The rates and prices the tools start from",
+    "calc_new_converter_desc": "Currency rates, and your saved and recent conversions",
+    "calc_new_places": "Decimal places",
+    "calc_new_places_info": "Auto shows as many as the answer needs, up to 10.",
+    "calc_new_auto": "Auto",
+    "calc_new_thousands": "Thousands marks",
+    "calc_new_thousands_line": "1,284,000 or 1284000. The mark follows your region.",
+    "calc_new_mixed": "Fractions over 1",
+    "calc_new_mixed_info": "Shows only when Answers as fractions is on.",
+    "calc_new_mixed_yes": "Mixed (1 1/2)",
+    "calc_new_mixed_no": "Top-heavy (3/2)",
+    "calc_new_open_in": "Open in",
+    "calc_new_open_in_info": "Shortcuts, the widget and the tile open what they say.",
+    "calc_new_left_off": "Where I left off",
+    "calc_new_vibrate": "Vibrate on each key",
+    "calc_new_vibrate_info": "A small tap you can feel as you type.",
+    "calc_new_keep_line": "The last 200 sums, on this phone",
+    "calc_new_numbers_label": "Numbers",
+    "calc_new_keys_label": "Keys",
+    "calc_new_history_label": "History",
+    "calc_new_calculator_label": "Calculator",
+    "calc_new_coming": "This one is still being rebuilt in Rust"
+  }
+}

@@ -1,0 +1,391 @@
+// Plenty Calculator (design handover 1.0.0): Basic and Scientific, History, Switch to, Settings and first open, made
+// from plenty-ui pieces. The keypad and the display are Calculator's own (no other app has them), drawn only in
+// PlentyTheme's colours and sizes.
+import { PlentyTheme, PlentyWindow, FirstOpen, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
+import { ScrollView } from "std-widgets.slint";
+export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, BinItem }
+
+// One key: its id (what Rust does with it), what it shows, what a screen reader says, and its kind
+// (0 number, 1 operator, 2 clear, 3 equals, 4 scientific).
+export struct KeyData { id: string, label: string, spoken: string, kind: int }
+
+// A line of History: 0 a label ("Pinned", "Today"), 1 a sum's card.
+export struct HistLine { kind: int, label: string, when: string, sum: string, answer: string, pinned: bool, index: int }
+
+// A key: tap does it; holding it (Delete) does its other thing.
+component Key inherits Rectangle {
+    in property <KeyData> key;
+    in property <bool> small;
+    in property <image> icon;
+    callback pressed(string);
+    callback held(string);
+    property <bool> was-held;
+    property <color> bg: key.kind == 0 ? PlentyTheme.card
+        : key.kind == 1 ? PlentyTheme.card.mix(PlentyTheme.accent, 0.70)
+        : key.kind == 2 ? PlentyTheme.card.mix(PlentyTheme.danger, 0.70)
+        : key.kind == 3 ? PlentyTheme.accent
+        : PlentyTheme.page.mix(PlentyTheme.accent, 0.84);
+    property <color> fg: key.kind == 0 ? PlentyTheme.text : key.kind == 2 ? PlentyTheme.danger : key.kind == 3 ? PlentyTheme.on-accent : PlentyTheme.text-accent;
+    border-radius: (root.small ? 16px : 24px) * PlentyTheme.corner;
+    background: ta.pressed ? root.bg.mix(PlentyTheme.text, 0.82) : root.bg;
+    min-height: PlentyTheme.touch;
+    accessible-role: button;
+    accessible-label: key.spoken != "" ? key.spoken : key.label;
+    accessible-action-default => { root.pressed(key.id); }
+    if key.id == "del": Image { source: root.icon; colorize: root.fg; width: 28px; height: 28px; accessible-role: none; }
+    if key.id != "del": Text {
+        text: key.label;
+        color: root.fg;
+        font-size: root.small ? (key.label.character-count > 3 ? 1.0rem : 1.143rem) : key.kind == 0 ? 2.0rem : key.label.character-count > 1 ? 1.5rem : 1.929rem;
+        font-weight: key.kind == 0 && !root.small ? 400 : 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+    ta := TouchArea {
+        clicked => {
+            if (!root.was-held) { root.pressed(key.id); }
+            root.was-held = false;
+        }
+    }
+    Timer {
+        interval: 550ms;
+        running: ta.pressed && !root.was-held;
+        triggered => { root.was-held = true; root.held(key.id); }
+    }
+}
+
+// Keys in a grid of `columns`.
+component Keys inherits VerticalLayout {
+    in property <[KeyData]> keys;
+    in property <int> columns: 4;
+    in property <bool> small;
+    in property <image> del-icon;
+    callback pressed(string);
+    callback held(string);
+    spacing: root.small ? 6px : 10px;
+    for r in (root.keys.length + root.columns - 1) / root.columns: HorizontalLayout {
+        spacing: root.small ? 6px : 10px;
+        for c in root.columns: Key {
+            horizontal-stretch: 1;
+            key: root.keys[r * root.columns + c];
+            small: root.small;
+            icon: root.del-icon;
+            pressed(id) => { root.pressed(id); }
+            held(id) => { root.held(id); }
+        }
+    }
+}
+
+export component CalcWindow inherits PlentyWindow {
+    title: "Plenty Calculator";
+    // Back: the menu or a dialog first, then the screen (Settings a page at a time)
+    depth: (root.menu != 0 ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.screen != 0 && root.screen != 2 ? 1 : 0);
+    go-back => {
+        if (root.menu != 0) { root.menu = 0; }
+        else if (root.dialog != 0) { root.dialog = 0; }
+        else if (root.screen == 1) { root.settings-back(); }
+        else { root.screen = 0; }
+    }
+    in-out property <int> screen: 2; // 0 main, 1 settings, 2 first open, 3 switch to, 4 history, 5 bin
+    in-out property <int> dialog; // 0 none, 1 choice, 2 clear history
+    in-out property <int> menu; // 0 none, 1 the display's, 2 history's ⋮, 3 a sum's
+    in-out property <string> message;
+    in property <bool> long-messages;
+
+    // the main screen
+    in property <string> mode-name: "Basic";
+    in property <bool> scientific;
+    in property <bool> keep-history: true;
+    in property <string> status-line;
+    in property <string> earlier;
+    in property <string> expression: "0";
+    in property <bool> expression-quiet: true;
+    in property <string> result;
+    in property <int> result-kind; // 0 the answer as you type (quiet), 1 the answer, 2 a problem
+    in property <[KeyData]> basic-keys;
+    in property <[KeyData]> sci-keys;
+    callback key(string);
+    callback key-held(string);
+    callback display-held();
+    callback menu-picked(int);
+    in property <[MenuItem]> menu-items;
+    callback open-history();
+    callback open-settings();
+    callback open-switcher();
+
+    // first open
+    in property <string> fo-title;
+    in property <string> fo-body;
+    in property <string> fo-tagline;
+    in property <string> fo-main;
+    in property <string> fo-second;
+    in property <string> fo-link;
+    callback fo-start();
+    callback fo-backup();
+    callback fo-link-pressed();
+
+    // switch to
+    in property <[PickerChip]> mp-recent;
+    in property <[PickerLine]> mp-lines;
+    in property <bool> mp-nothing;
+    callback mp-searched(string);
+    callback mp-picked(string);
+
+    // history
+    in property <[HistLine]> hist-lines;
+    in property <string> hist-empty;
+    in property <string> hist-footer;
+    callback hist-searched(string);
+    callback hist-used(int);
+    callback hist-held(int);
+    callback hist-more();
+
+    // settings
+    in property <string> settings-title;
+    in property <string> settings-header;
+    in property <string> settings-line;
+    in property <[SettingsSectionData]> settings-sections;
+    callback settings-back();
+    callback settings-searched(string);
+    callback settings-tapped(int, int);
+    callback settings-toggled(int, int, bool);
+    in property <string> choice-title;
+    in property <[string]> choice-options;
+    in-out property <int> choice-index;
+    callback chose(int);
+
+    // the bin
+    in property <[BinItem]> bin-items;
+    in property <string> bin-title;
+    in property <string> bin-explain;
+    in property <string> bin-nothing;
+    in property <string> bin-empty-label;
+    in property <string> bin-restore;
+    callback bin-restored(int);
+    callback bin-emptied();
+
+    // words (from Calculator's words file)
+    in property <string> w-history: "History";
+    in property <string> w-settings: "Settings";
+    in property <string> w-switch-to: "Switch to";
+    in property <string> w-search-tools: "Search tools";
+    in property <string> w-nothing-matches: "Nothing matches that.";
+    in property <string> w-search-sums: "Search your sums";
+    in property <string> w-more: "More";
+    in property <string> w-clear-history: "Clear history";
+    in property <string> w-clear-history-sure;
+    in property <string> w-clear: "Clear";
+    in property <string> w-use: "Use";
+    in property <string> w-pinned: "Pinned";
+
+    if root.screen == 0: Rectangle {
+        background: PlentyTheme.page;
+        VerticalLayout {
+            TopBar {
+                title: root.mode-name;
+                switcher: true;
+                switcher-label: root.w-switch-to;
+                switch-tapped => { root.open-switcher(); }
+                if root.keep-history: IconButton { icon: @image-url("icons/history.svg"); label: root.w-history; clicked => { root.open-history(); } }
+                IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/gear.svg"); label: root.w-settings; clicked => { root.open-settings(); } }
+            }
+            VerticalLayout {
+                padding: PlentyTheme.gap;
+                padding-bottom: PlentyTheme.inset-bottom + PlentyTheme.gap;
+                spacing: root.scientific ? 8px : 12px;
+                // the display: hold it for Copy, Paste, Convert this, fractions
+                display := Rectangle {
+                    vertical-stretch: 1;
+                    min-height: root.scientific ? 120px : 180px;
+                    border-radius: 24px * PlentyTheme.corner;
+                    background: PlentyTheme.card;
+                    accessible-role: AccessibleRole.text;
+                    accessible-label: root.expression + ". " + root.result;
+                    accessible-live-region: polite;
+                    VerticalLayout {
+                        padding: 20px;
+                        spacing: 4px;
+                        alignment: end;
+                        if root.status-line != "": Text { text: root.status-line; color: PlentyTheme.quiet; font-size: 0.929rem; horizontal-alignment: left; accessible-role: none; }
+                        Rectangle { vertical-stretch: 1; }
+                        if root.earlier != "": Text { text: root.earlier; color: PlentyTheme.quiet; font-size: 0.929rem; horizontal-alignment: right; wrap: word-wrap; accessible-role: none; }
+                        Text {
+                            text: root.expression;
+                            color: root.expression-quiet ? PlentyTheme.quiet : PlentyTheme.text;
+                            font-size: root.result-kind == 1 ? 1.571rem : root.expression.character-count > 24 ? 1.714rem : 2.286rem;
+                            horizontal-alignment: right;
+                            wrap: word-wrap;
+                            accessible-role: none;
+                        }
+                        if root.result != "": Text {
+                            text: root.result;
+                            color: root.result-kind == 2 ? PlentyTheme.danger : root.result-kind == 1 ? PlentyTheme.text : PlentyTheme.quiet;
+                            font-size: root.result-kind == 1 ? 3.0rem : root.result-kind == 2 ? 1.571rem : 2.571rem;
+                            horizontal-alignment: right;
+                            wrap: word-wrap;
+                            accessible-role: none;
+                        }
+                    }
+                    dta := TouchArea {}
+                    Timer {
+                        interval: 550ms;
+                        running: dta.pressed;
+                        triggered => { root.display-held(); }
+                    }
+                }
+                if root.scientific: Keys {
+                    keys: root.sci-keys;
+                    columns: 5;
+                    small: true;
+                    pressed(id) => { root.key(id); }
+                    held(id) => { root.key-held(id); }
+                }
+                Keys {
+                    vertical-stretch: root.scientific ? 1 : 1.4;
+                    keys: root.basic-keys;
+                    columns: 4;
+                    del-icon: @image-url("icons/backspace.svg");
+                    pressed(id) => { root.key(id); }
+                    held(id) => { root.key-held(id); }
+                }
+            }
+        }
+        if root.message != "": Message {
+            x: 16px;
+            width: parent.width - 32px;
+            y: parent.height - self.height - PlentyTheme.inset-bottom - 24px;
+            text: root.message;
+            stays: root.long-messages ? 10s : 4s;
+            gone => { root.message = ""; }
+        }
+    }
+
+    if root.screen == 2: FirstOpen {
+        icon: @image-url("icons/calc.svg");
+        show-icon: true;
+        title: root.fo-title;
+        body: root.fo-body;
+        tagline: root.fo-tagline;
+        main: root.fo-main;
+        second: root.fo-second;
+        link: root.fo-link;
+        steps: 1;
+        main-pressed => { root.fo-start(); }
+        second-pressed => { root.fo-backup(); }
+        link-pressed => { root.fo-link-pressed(); }
+    }
+
+    if root.screen == 3: ModePicker {
+        title: root.w-switch-to;
+        search-hint: root.w-search-tools;
+        nothing-label: root.w-nothing-matches;
+        recent: root.mp-recent;
+        lines: root.mp-lines;
+        nothing: root.mp-nothing;
+        go-back => { root.screen = 0; }
+        searched(q) => { root.mp-searched(q); }
+        picked(id) => { root.mp-picked(id); }
+    }
+
+    if root.screen == 4: Rectangle {
+        background: PlentyTheme.page;
+        VerticalLayout {
+            TopBar {
+                title: root.w-history;
+                back: true;
+                searchable: true;
+                search-hint: root.w-search-sums;
+                go-back => { root.screen = 0; }
+                searched(t) => { root.hist-searched(t); }
+                IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/more.svg"); label: root.w-more; clicked => { root.hist-more(); } }
+            }
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    alignment: start;
+                    padding: PlentyTheme.gap;
+                    padding-bottom: PlentyTheme.inset-bottom + PlentyTheme.gap;
+                    spacing: 10px;
+                    if root.hist-lines.length == 0: Text { text: root.hist-empty; color: PlentyTheme.quiet; font-size: 1.143rem; horizontal-alignment: center; wrap: word-wrap; }
+                    for l in root.hist-lines: Rectangle {
+                        if l.kind == 0: Text { x: 4px; text: l.label; color: PlentyTheme.text-accent; font-size: 1.0rem; font-weight: 700; accessible-role: AccessibleRole.text; }
+                        height: l.kind == 0 ? 32px : card.preferred-height;
+                        card := Rectangle {
+                            visible: l.kind == 1;
+                            border-radius: 18px * PlentyTheme.corner;
+                            background: PlentyTheme.card;
+                            accessible-role: button;
+                            accessible-label: (l.pinned ? root.w-pinned + ". " : "") + l.when + ". " + l.sum + " " + l.answer;
+                            accessible-action-default => { root.hist-used(l.index); }
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 2px;
+                                HorizontalLayout {
+                                    Text { text: l.when; color: PlentyTheme.quiet; font-size: 0.929rem; horizontal-stretch: 1; accessible-role: none; }
+                                    if l.pinned: Text { text: "📌"; font-size: 0.929rem; accessible-role: none; }
+                                }
+                                Text { text: l.sum; color: PlentyTheme.quiet; font-size: 1.143rem; horizontal-alignment: right; wrap: word-wrap; accessible-role: none; }
+                                Text { text: l.answer; color: PlentyTheme.text; font-size: 1.429rem; font-weight: 700; horizontal-alignment: right; wrap: word-wrap; accessible-role: none; }
+                            }
+                            hta := TouchArea { clicked => { root.hist-used(l.index); } }
+                            Timer { interval: 550ms; running: hta.pressed; triggered => { root.hist-held(l.index); } }
+                        }
+                    }
+                    if root.hist-lines.length > 0: Text { text: root.hist-footer; color: PlentyTheme.quiet; font-size: 0.929rem; horizontal-alignment: center; wrap: word-wrap; }
+                }
+            }
+        }
+    }
+
+    if root.screen == 1: SettingsPage {
+        title: root.settings-title;
+        header: root.settings-header;
+        header-line: root.settings-line;
+        message <=> root.message;
+        stays: root.long-messages ? 10s : 4s;
+        go-back => { root.settings-back(); }
+        searched(text) => { root.settings-searched(text); }
+        SettingsList {
+            sections: root.settings-sections;
+            tapped(s, r) => { root.settings-tapped(s, r); }
+            toggled(s, r, on) => { root.settings-toggled(s, r, on); }
+        }
+    }
+
+    if root.screen == 5: RecycleBin {
+        title: root.bin-title;
+        explain: root.bin-explain;
+        nothing: root.bin-nothing;
+        empty-label: root.bin-empty-label;
+        restore-label: root.bin-restore;
+        items: root.bin-items;
+        go-back => { root.screen = 1; }
+        restored(i) => { root.bin-restored(i); }
+        empty => { root.bin-emptied(); }
+    }
+
+    if root.menu != 0: PlentyMenu {
+        items: root.menu-items;
+        picked(i) => { root.menu-picked(i); }
+        closed => { root.menu = 0; }
+    }
+
+    if root.dialog == 1: Dialog {
+        title: root.choice-title;
+        main-label: root.w-use;
+        for name[i] in root.choice-options: Choice { label: name; chosen: root.choice-index == i; clicked => { root.choice-index = i; } }
+        main => { root.dialog = 0; root.chose(root.choice-index); }
+        cancel => { root.dialog = 0; root.chose(-1); }
+    }
+
+    if root.dialog == 2: Dialog {
+        title: root.w-clear-history;
+        main-label: root.w-clear;
+        main-danger: true;
+        Text { text: root.w-clear-history-sure; color: PlentyTheme.text; font-size: 1.143rem; wrap: word-wrap; }
+        main => { root.dialog = 0; root.menu-picked(100); }
+        cancel => { root.dialog = 0; }
+    }
+
+}
