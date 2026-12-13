@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Vibrate on each key (a setting); currency rates over https once turned on -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:extractNativeLibs="false">
+        <!-- the Rust library plenty-shell loads when the app isn't open -->
+        <meta-data android:name="org.plentysoftware.rust_lib" android:value="plenty_calculator" />
+        <activity android:name="android.app.NativeActivity" android:exported="true" android:label="@string/app_home_name"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|density|fontScale|uiMode">
+            <meta-data android:name="android.app.lib_name" android:value="plenty_calculator" />
+        </activity>
+        <!-- 0.20.4's main activity's name, kept so home-screen icons and pinned shortcuts keep working -->
+        <activity-alias android:name="org.plentysoftware.calculator.MainActivity" android:exported="true"
+            android:label="@string/app_home_name" android:targetActivity="android.app.NativeActivity">
+            <!-- NativeActivity reads the library from the component it was started as: the alias needs it too -->
+            <meta-data android:name="android.app.lib_name" android:value="plenty_calculator" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>

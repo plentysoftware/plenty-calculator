@@ -1,0 +1,1302 @@
+//! Plenty Calculator in Rust (design handover 1.0.0): the screens wired to the maths (`calc`), Plenty Core's
+//! pieces (`plenty-ui`, `plenty-shell`), and what's kept (`store`). Milestone 1: Basic, Scientific, History, Switch
+//! to, Settings, first open, keeping things, and the takeover from 0.20.4.
+
+use std::cell::RefCell;
+use std::path::PathBuf;
+use std::rc::Rc;
+
+mod store;
+mod words;
+
+use calc::data::Entry;
+use calc::pad::{memory_add, Pad};
+use calc::region::Marks;
+use calc::show::format;
+use calc::Num;
+use plenty_ui::settings::{make, Page, Value};
+use plenty_ui::shared::{Ctx, Nav, Tapped};
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use words::{count, fill, w};
+
+slint::include_modules!();
+plenty_ui::slint_glue!(CalcWindow);
+
+/// The app's own colours (0.20.4's `plenty_default_bar` and `plenty_default_accent`).
+const BAR: u32 = 0xB3471D;
+const ACCENT: u32 = 0xFF8A4C;
+
+/// Everything on screen and kept.
+struct State {
+    saved: store::Saved,
+    pad: Pad,
+    second: bool,
+    nav: Nav,
+    hist_query: String,
+    /// History's cards, by position on screen: the index into the history list.
+    hist_index: Vec<usize>,
+    /// The sum a menu is open for.
+    held: Option<usize>,
+    files: Option<PathBuf>,
+    offset: i64,
+    picker_query: String,
+}
+
+impl State {
+    fn marks(&self) -> Marks {
+        let r = plenty_ui::region::Region::new(self.saved.shared.region.clone(), "AU", None, None);
+        let d = r.defaults();
+        Marks::clean(d.decimal, d.thousands)
+    }
+
+    fn degrees(&self) -> bool {
+        self.saved.settings.degrees
+    }
+
+    /// A number as Calculator shows it: a fraction when that's on and it is one; the places and marks chosen.
+    fn show(&self, v: &Num) -> String {
+        let s = &self.saved.settings;
+        if s.fractions {
+            if let Some(f) = calc::tools::fraction(v.f64(), 10_000) {
+                return self
+                    .marks()
+                    .shown(&calc::tools::show_fraction(&f, s.mixed, s.grouping));
+            }
+        }
+        self.marks()
+            .shown(&format(v, s.places_or_none(), s.grouping))
+    }
+
+    fn mode(&self) -> &str {
+        if self.saved.own.mode.is_empty() {
+            "basic"
+        } else {
+            &self.saved.own.mode
+        }
+    }
+
+    fn keep(&mut self) {
+        self.saved.own.keys = self.pad.keys.clone();
+        self.saved.own.ans = self.pad.answer.map_or(0.0, Num::f64);
+        if let Some(f) = &self.files {
+            store::save(f, &self.saved);
+        }
+    }
+
+    fn ctx(&self) -> Ctx {
+        let numbers = make::opens(&w("calc_new_numbers"), "calc", "calc_numbers");
+        let converter = make::opens(&w("calc_mode_converter"), "sync", "calc_converter");
+        let tools = make::opens(&w("calc_new_tools"), "checklist", "calc_tools");
+        Ctx {
+            app: plenty_ui::settings::App {
+                name: w("app_name"),
+                description: w("calc_new_settings_desc"),
+                connect: false,
+                other_sync: false,
+                backups: true,
+                bin: true,
+                own: vec![make::section(
+                    Some(&w("calc_new_calculator_label")),
+                    vec![numbers, converter, tools],
+                )],
+                notifications: false,
+                permissions: false,
+                advanced: false,
+                help_page: Some("https://github.com/plentysoftware/plenty-calculator#help".into()),
+                version: "0.21.0".into(),
+                home_assistant: false,
+                widgets: vec![],
+                bottom_bar: false,
+            },
+            bar: BAR,
+            accent: ACCENT,
+            phone_country: "AU".into(),
+            today: (2026, 12, 14),
+            licence: "GPL-3.0".into(),
+            credits: vec![
+                "Slint".into(),
+                "rust_decimal".into(),
+                "jiff".into(),
+                "serde_json".into(),
+            ],
+            internet: false,
+            your_data: vec![],
+        }
+    }
+}
+
+/// Calculator's own Settings pages (handover §7.2 to §7.4).
+fn own_page(st: &State, id: &str) -> Option<Page> {
+    let s = &st.saved.settings;
+    let b = Value::Bool;
+    match id {
+        "calc_numbers" => {
+            let mut places = vec![(Value::Int(-1), w("calc_new_auto"))];
+            places.extend([0, 2, 4, 6, 8, 10].map(|p| (Value::Int(p), p.to_string())));
+            let mut numbers = vec![
+                make::choice(
+                    &w("calc_angles"),
+                    Some(&w("calc_angles_info")),
+                    "degrees",
+                    vec![(b(true), w("calc_degrees")), (b(false), w("calc_radians"))],
+                    b(s.degrees),
+                ),
+                make::choice(
+                    &w("calc_new_places"),
+                    Some(&w("calc_new_places_info")),
+                    "places",
+                    places,
+                    Value::Int(s.places),
+                ),
+                make::toggle(
+                    &w("calc_new_thousands"),
+                    None,
+                    "grouping",
+                    s.grouping,
+                    Some(&w("calc_new_thousands_line")),
+                ),
+                make::toggle(
+                    &w("calc_fractions"),
+                    Some(&w("calc_fractions_info")),
+                    "fractions",
+                    s.fractions,
+                    None,
+                ),
+            ];
+            if s.fractions {
+                numbers.push(make::choice(
+                    &w("calc_new_mixed"),
+                    Some(&w("calc_new_mixed_info")),
+                    "mixed",
+                    vec![
+                        (b(true), w("calc_new_mixed_yes")),
+                        (b(false), w("calc_new_mixed_no")),
+                    ],
+                    b(s.mixed),
+                ));
+            }
+            let opens = vec![
+                (Value::Text("last".into()), w("calc_new_left_off")),
+                (Value::Text("basic".into()), w("calc_mode_basic")),
+                (Value::Text("scientific".into()), w("calc_mode_scientific")),
+                (Value::Text("converter".into()), w("calc_mode_converter")),
+            ];
+            let unpinned = st
+                .saved
+                .data
+                .history
+                .list
+                .iter()
+                .filter(|e| !e.pinned)
+                .count();
+            Some(make::page(
+                "calc_numbers",
+                &w("calc_new_numbers"),
+                &w("calc_new_numbers_desc"),
+                vec![
+                    make::section(Some(&w("calc_new_numbers_label")), numbers),
+                    make::section(
+                        Some(&w("calc_new_keys_label")),
+                        vec![
+                            make::choice(
+                                &w("calc_new_open_in"),
+                                Some(&w("calc_new_open_in_info")),
+                                "start_in",
+                                opens,
+                                Value::Text(s.start_in.clone()),
+                            ),
+                            make::toggle(
+                                &w("calc_new_vibrate"),
+                                Some(&w("calc_new_vibrate_info")),
+                                "vibrate",
+                                s.vibrate,
+                                None,
+                            ),
+                        ],
+                    ),
+                    make::section(
+                        Some(&w("calc_new_history_label")),
+                        vec![
+                            make::toggle(
+                                &w("calc_keep_history"),
+                                None,
+                                "keep_history",
+                                s.keep_history,
+                                Some(&w("calc_new_keep_line")),
+                            ),
+                            make::action(
+                                &w("calc_clear_history"),
+                                None,
+                                "clear_history",
+                                Some(&unpinned.to_string()),
+                                true,
+                            ),
+                        ],
+                    ),
+                ],
+            ))
+        }
+        "calc_converter" => Some(make::page(
+            "calc_converter",
+            &w("calc_mode_converter"),
+            &w("calc_new_converter_desc"),
+            vec![make::section(None, vec![make::note(&w("calc_new_coming"))])],
+        )),
+        "calc_tools" => Some(make::page(
+            "calc_tools",
+            &w("calc_new_tools"),
+            &w("calc_new_tools_desc"),
+            vec![make::section(None, vec![make::note(&w("calc_new_coming"))])],
+        )),
+        _ => None,
+    }
+}
+
+/// Sets one of Calculator's own settings. False when it isn't one.
+fn set_own(st: &mut State, key: &str, v: &Value) -> bool {
+    let s = &mut st.saved.settings;
+    let on = matches!(v, Value::Bool(true));
+    match (key, v) {
+        ("degrees", _) => s.degrees = on,
+        ("grouping", _) => s.grouping = on,
+        ("fractions", _) => s.fractions = on,
+        ("mixed", _) => s.mixed = on,
+        ("vibrate", _) => s.vibrate = on,
+        ("keep_history", _) => s.keep_history = on,
+        ("places", Value::Int(p)) => s.places = (*p).clamp(-1, 10),
+        ("start_in", Value::Text(t)) => s.start_in = t.clone(),
+        _ => return false,
+    }
+    true
+}
+
+fn key(id: &str, label: &str, spoken: &str, kind: i32) -> KeyData {
+    KeyData {
+        id: id.into(),
+        label: label.into(),
+        spoken: spoken.into(),
+        kind,
+    }
+}
+
+fn basic_keys(st: &State) -> Vec<KeyData> {
+    let d = st.marks().decimal.to_string();
+    let n = |x: &str| key(x, x, "", 0);
+    vec![
+        key("ac", "AC", &w("calc_clear"), 1),
+        key("brackets", "( )", &w("calc_brackets"), 1),
+        key("pct", "%", &w("calc_percent"), 1),
+        key("div", "÷", &w("calc_divide"), 1),
+        n("7"),
+        n("8"),
+        n("9"),
+        key("mul", "×", &w("calc_times"), 1),
+        n("4"),
+        n("5"),
+        n("6"),
+        key("sub", "−", &w("calc_minus"), 1),
+        n("1"),
+        n("2"),
+        n("3"),
+        key("add", "+", &w("calc_plus"), 1),
+        n("0"),
+        key(
+            "point",
+            &d,
+            &w(if d == "," { "calc_comma" } else { "calc_point" }),
+            0,
+        ),
+        key("del", "", &w("calc_delete"), 0),
+        key("eq", "=", &w("calc_equals"), 3),
+    ]
+}
+
+fn sci_keys(st: &State) -> Vec<KeyData> {
+    let two = |id: &str, a: &str, b: &str| key(id, if st.second { b } else { a }, "", 4);
+    vec![
+        key("2nd", "2nd", &w("calc_second"), 4),
+        key(
+            "angle",
+            if st.degrees() { "Deg" } else { "Rad" },
+            &w("calc_angles"),
+            4,
+        ),
+        two("sin", "sin", "sin⁻¹"),
+        two("cos", "cos", "cos⁻¹"),
+        two("tan", "tan", "tan⁻¹"),
+        key("pow", "xʸ", &w("calc_power"), 4),
+        two("log", "log", "10ˣ"),
+        two("ln", "ln", "eˣ"),
+        key("open", "(", "", 4),
+        key("close", ")", "", 4),
+        two("sqrt", "√", "|x|"),
+        key("sq", "x²", &w("calc_squared"), 4),
+        key("pi", "π", &w("calc_pi"), 4),
+        key("e", "e", &w("calc_e"), 4),
+        key("fact", "!", &w("calc_factorial"), 4),
+        key("mc", "MC", &w("calc_mc"), 4),
+        key("mr", "MR", &w("calc_mr"), 4),
+        key("mplus", "M+", &w("calc_m_plus"), 4),
+        key("mminus", "M−", &w("calc_m_minus"), 4),
+        key("frac", "a/b", &w("calc_fraction_key"), 4),
+    ]
+}
+
+fn why(x: calc::Why) -> String {
+    w(match x {
+        calc::Why::DivideByZero => "calc_divide_by_zero",
+        calc::Why::NotANumber => "calc_not_a_number",
+        calc::Why::TooBig => "calc_too_big",
+        calc::Why::Incomplete => "calc_incomplete",
+    })
+}
+
+/// The main screen, from the state (0.20.4's `refresh`).
+fn refresh(win: &CalcWindow, st: &State) {
+    let mode = st.mode();
+    let sci = mode == "scientific";
+    win.set_mode_name(calc::modes::of(mode).map_or("Basic", |m| m.name).into());
+    win.set_scientific(sci);
+    win.set_keep_history(st.saved.settings.keep_history);
+    win.set_basic_keys(ModelRc::new(VecModel::from(basic_keys(st))));
+    win.set_sci_keys(ModelRc::new(VecModel::from(sci_keys(st))));
+    let mut status = Vec::new();
+    if sci {
+        status.push(w(if st.degrees() {
+            "calc_in_degrees"
+        } else {
+            "calc_in_radians"
+        }));
+    }
+    if let Some(m) = st.saved.data.memory {
+        status.push(fill("calc_memory_now", &[&st.show(&Num::from_f64(m))]));
+    }
+    win.set_status_line(status.join(" · ").into());
+    let p = &st.pad;
+    let grouped = st.saved.settings.grouping;
+    let earlier = match st.saved.data.history.list.first() {
+        Some(last) if !p.shown => fill(
+            "calc_earlier",
+            &[
+                &st.marks().shown(&last.sum),
+                &st.show(&Num::from_f64(last.answer)),
+            ],
+        ),
+        _ => String::new(),
+    };
+    win.set_earlier(earlier.into());
+    if p.shown {
+        win.set_expression(format!("{} =", st.marks().shown(&p.done)).into());
+        win.set_expression_quiet(true);
+        win.set_result(st.show(&p.answer.unwrap_or(Num::ZERO)).into());
+        win.set_result_kind(1);
+    } else if let Some(problem) = p.problem {
+        win.set_expression(st.marks().shown(&calc::show::show(&p.keys, grouped)).into());
+        win.set_expression_quiet(false);
+        win.set_result(why(problem).into());
+        win.set_result_kind(2);
+    } else {
+        let e = st.marks().shown(&calc::show::show(&p.keys, grouped));
+        win.set_expression_quiet(p.keys.is_empty());
+        win.set_expression(if e.is_empty() { "0".into() } else { e.into() });
+        win.set_result(
+            p.preview(st.degrees())
+                .map(|v| format!("= {}", st.show(&v)))
+                .unwrap_or_default()
+                .into(),
+        );
+        win.set_result_kind(0);
+    }
+}
+
+/// What a key does (0.20.4's keys).
+fn press(st: &mut State, id: &str) -> Option<String> {
+    let deg = st.degrees();
+    let grouped = st.saved.settings.grouping;
+    st.pad.problem = None;
+    let p = &mut st.pad;
+    let mut said = None;
+    match id {
+        d if d.len() == 1 && d.as_bytes().first().is_some_and(u8::is_ascii_digit) => p.digit(d),
+        "point" => p.point(),
+        "ac" => p.clear_all(),
+        "brackets" => p.bracket(),
+        "pct" => p.postfix(calc::PCT),
+        "div" => p.operator(calc::DIV),
+        "mul" => p.operator(calc::MUL),
+        "sub" => p.operator(calc::SUB),
+        "add" => p.operator(calc::ADD),
+        "pow" => p.operator(calc::POW),
+        "del" => p.backspace(),
+        "open" => p.add(calc::OPEN),
+        "close" => p.add(calc::CLOSE),
+        "sq" => p.postfix(calc::SQUARE),
+        "fact" => p.postfix(calc::FACT),
+        "pi" => p.constant(calc::PI_KEY),
+        "e" => p.constant(calc::E_KEY),
+        "sin" | "cos" | "tan" | "log" | "ln" | "sqrt" => {
+            let second = st.second;
+            let f = match (id, second) {
+                ("log", true) => {
+                    p.ten_to();
+                    ""
+                }
+                ("ln", true) => "exp(",
+                ("sqrt", true) => "abs(",
+                ("sqrt", false) => "√(",
+                ("sin", true) => "sin⁻¹(",
+                ("cos", true) => "cos⁻¹(",
+                ("tan", true) => "tan⁻¹(",
+                ("sin", false) => "sin(",
+                ("cos", false) => "cos(",
+                ("tan", false) => "tan(",
+                ("log", false) => "log(",
+                _ => "ln(",
+            };
+            if !f.is_empty() {
+                p.function(f);
+            }
+            st.second = false;
+        }
+        "2nd" => st.second = !st.second,
+        "angle" => st.saved.settings.degrees = !st.saved.settings.degrees,
+        "mc" => {
+            st.saved.data.memory = None;
+            said = Some(w("calc_memory_cleared"));
+        }
+        "mr" => match st.saved.data.memory {
+            Some(m) => st.pad.use_number(Num::from_f64(m)),
+            None => said = Some(w("calc_memory_empty")),
+        },
+        "mplus" | "mminus" => match st.pad.current_value(deg) {
+            None => said = Some(w("calc_memory_nothing")),
+            Some(v) => match memory_add(
+                st.saved.data.memory,
+                v,
+                if id == "mplus" { 1.0 } else { -1.0 },
+            ) {
+                Some(m) => {
+                    st.saved.data.memory = Some(m);
+                    said = Some(fill("calc_memory_now", &[&st.show(&Num::from_f64(m))]));
+                }
+                None => said = Some(w("calc_too_big")),
+            },
+        },
+        "frac" => {
+            st.saved.settings.fractions = !st.saved.settings.fractions;
+            said = Some(w(if st.saved.settings.fractions {
+                "calc_fractions_on"
+            } else {
+                "calc_fractions_off"
+            }));
+        }
+        "eq" => {
+            if let Some(done) = p.equals(deg, grouped) {
+                if st.saved.settings.keep_history {
+                    let now = now_ms();
+                    st.saved.data.history.add(Entry {
+                        sum: done.sum,
+                        keys: done.keys,
+                        answer: done.answer.f64(),
+                        at: now,
+                        pinned: false,
+                    });
+                }
+            }
+        }
+        _ => {}
+    }
+    st.keep();
+    said
+}
+
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
+}
+
+/// History's lines: Pinned, then by day; the search finds sums and answers.
+fn show_history(win: &CalcWindow, st: &mut State) {
+    use plenty_ui::when::{day, group, label, time};
+    let now = now_ms();
+    let q = st.hist_query.trim().to_lowercase();
+    let mut lines = Vec::new();
+    let mut index = Vec::new();
+    let mut last_label = String::new();
+    let shown = st.saved.data.history.shown();
+    let list = &st.saved.data.history.list;
+    let h24 = plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None)
+        .use_24_hour();
+    for e in shown {
+        let answer = format!("= {}", st.show(&Num::from_f64(e.answer)));
+        if !q.is_empty()
+            && !e.sum.to_lowercase().contains(&q)
+            && !answer.to_lowercase().contains(&q)
+        {
+            continue;
+        }
+        let g = group(e.at, now, st.offset);
+        let lab = if e.pinned {
+            plenty_ui::words::word("plenty_core_pinned").to_string()
+        } else {
+            label(&g)
+        };
+        if lab != last_label {
+            lines.push(HistLine {
+                kind: 0,
+                label: lab.clone().into(),
+                when: SharedString::new(),
+                sum: SharedString::new(),
+                answer: SharedString::new(),
+                pinned: false,
+                index: -1,
+            });
+            last_label = lab;
+        }
+        let when = if matches!(g, plenty_ui::when::Group::Today) {
+            time(e.at, st.offset, h24)
+        } else {
+            day(e.at, now, st.offset)
+        };
+        let i = list
+            .iter()
+            .position(|x| x.sum == e.sum && x.at == e.at)
+            .unwrap_or(0);
+        index.push(i);
+        lines.push(HistLine {
+            kind: 1,
+            label: SharedString::new(),
+            when: when.into(),
+            sum: st.marks().shown(&e.sum).into(),
+            answer: answer.into(),
+            pinned: e.pinned,
+            index: (index.len() - 1) as i32,
+        });
+    }
+    st.hist_index = index;
+    win.set_hist_empty(
+        w(if q.is_empty() {
+            "calc_history_empty"
+        } else {
+            "calc_history_none"
+        })
+        .into(),
+    );
+    win.set_hist_footer(w("calc_history_tip").into());
+    win.set_hist_lines(ModelRc::new(VecModel::from(lines)));
+}
+
+fn show_settings(win: &CalcWindow, st: &State) {
+    let cx = st.ctx();
+    let page = st.nav.page(&st.saved.shared, &cx, &|id| own_page(st, id));
+    win.set_settings_title(page.title.clone().into());
+    win.set_settings_header(
+        if st.nav.query.trim().is_empty() {
+            if st.nav.stack.is_empty() {
+                w("app_name")
+            } else {
+                page.title.clone()
+            }
+        } else {
+            String::new()
+        }
+        .into(),
+    );
+    win.set_settings_line(page.description.clone().into());
+    win.set_settings_sections(settings_sections(&page));
+}
+
+fn show_picker(win: &CalcWindow, st: &State) {
+    use plenty_ui::picker::{view, Group, Line, Mode};
+    let groups: Vec<Group> = calc::modes::GROUPS
+        .iter()
+        .map(|g| Group {
+            label: (*g).into(),
+            modes: calc::modes::MODES
+                .iter()
+                .filter(|m| m.group == *g)
+                .map(|m| Mode::new(m.id, m.name, &m.words.split(' ').collect::<Vec<_>>()))
+                .collect(),
+        })
+        .collect();
+    let v = view(&groups, &st.saved.recent_modes, st.mode(), &st.picker_query);
+    let icon_for = |id: &str| -> slint::Image {
+        let svg: &[u8] = match id {
+            "basic" => include_bytes!("../ui/icons/calc.svg"),
+            "scientific" => include_bytes!("../ui/icons/sci.svg"),
+            "converter" => include_bytes!("../ui/icons/convert.svg"),
+            "gst" | "pay" => include_bytes!("../ui/icons/gst.svg"),
+            "percent" => include_bytes!("../ui/icons/percent.svg"),
+            "split" => include_bytes!("../ui/icons/split.svg"),
+            "dates" | "time" => include_bytes!("../ui/icons/date.svg"),
+            "loan" => include_bytes!("../ui/icons/loan.svg"),
+            "unit_price" => include_bytes!("../ui/icons/tag.svg"),
+            "fuel" | "power" | "speed" => include_bytes!("../ui/icons/fuel.svg"),
+            _ => include_bytes!("../ui/icons/bases.svg"),
+        };
+        slint::Image::load_from_svg_data(svg).unwrap_or_default()
+    };
+    let tile = |(id, name, on): &(String, String, bool)| PickerTile {
+        id: id.clone().into(),
+        name: name.clone().into(),
+        icon: icon_for(id),
+        on: *on,
+    };
+    let empty = PickerTile {
+        id: "".into(),
+        name: "".into(),
+        icon: slint::Image::default(),
+        on: false,
+    };
+    let lines: Vec<PickerLine> = v
+        .lines
+        .iter()
+        .map(|l| match l {
+            Line::Label(s) => PickerLine {
+                label: s.clone().into(),
+                left: empty.clone(),
+                right: empty.clone(),
+                two: false,
+            },
+            Line::Row(ms) => PickerLine {
+                label: "".into(),
+                left: ms.first().map(tile).unwrap_or(empty.clone()),
+                right: ms.get(1).map(tile).unwrap_or(empty.clone()),
+                two: ms.len() > 1,
+            },
+        })
+        .collect();
+    let recent: Vec<PickerChip> = v
+        .recent
+        .into_iter()
+        .map(|(id, name)| PickerChip {
+            id: id.into(),
+            name: name.into(),
+        })
+        .collect();
+    win.set_mp_lines(ModelRc::new(VecModel::from(lines)));
+    win.set_mp_recent(ModelRc::new(VecModel::from(recent)));
+    win.set_mp_nothing(v.nothing);
+}
+
+fn menu(win: &CalcWindow, items: &[(String, bool)], which: i32) {
+    let m: Vec<MenuItem> = items
+        .iter()
+        .map(|(t, danger)| MenuItem {
+            title: t.clone().into(),
+            line: SharedString::new(),
+            ticked: false,
+            danger: *danger,
+        })
+        .collect();
+    win.set_menu_items(ModelRc::new(VecModel::from(m)));
+    win.set_menu(which);
+}
+
+/// Runs the app in `win`. `files`: the app's files folder (None on a computer); `offset`: the phone's time offset.
+pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn Phone>) {
+    let saved = files.as_deref().map(store::load).unwrap_or_default();
+    let mut pad = Pad::default();
+    pad.keys = saved.own.keys.clone();
+    pad.answer = Some(Num::from_f64(saved.own.ans));
+    let first = !saved.first_done;
+    let st = Rc::new(RefCell::new(State {
+        saved,
+        pad,
+        second: false,
+        nav: Nav::default(),
+        hist_query: String::new(),
+        hist_index: vec![],
+        held: None,
+        files,
+        offset,
+        picker_query: String::new(),
+    }));
+    {
+        let mut s = st.borrow_mut();
+        // Open in: where it was left, or a mode
+        let start = s.saved.settings.start_in.clone();
+        if start != "last" && calc::modes::is_mode(&start) {
+            s.saved.own.mode = start;
+        }
+        if let Some(place) = phone.opened_at() {
+            if calc::modes::is_mode(&place) {
+                s.saved.own.mode = place;
+            }
+        }
+    }
+    let apply = {
+        let w = win.as_weak();
+        let st = st.clone();
+        move || {
+            if let Some(win) = w.upgrade() {
+                let s = st.borrow();
+                apply_theme(&win, &s.saved.shared.choices, true, BAR, ACCENT);
+                win.set_long_messages(s.saved.shared.choices.long_messages);
+                refresh(&win, &s);
+            }
+        }
+    };
+    apply();
+    // words on screen
+    win.set_w_history(w("calc_history").into());
+    win.set_w_search_sums(w("calc_history_search").into());
+    win.set_w_clear_history(w("calc_clear_history").into());
+    win.set_w_clear_history_sure(w("calc_clear_history_sure").into());
+    win.set_w_clear(w("calc_clear").into());
+    win.set_w_switch_to(plenty_ui::words::word("plenty_core_switch_to").into());
+    win.set_w_nothing_matches(plenty_ui::words::word("plenty_core_nothing_matches").into());
+    win.set_w_pinned(plenty_ui::words::word("plenty_core_pinned").into());
+    // first open (one screen)
+    let fo = plenty_ui::first_open::one_screen(&w("app_name"), &w("calc_new_promise"));
+    win.set_fo_title(fo.title.into());
+    win.set_fo_body(fo.body.into());
+    win.set_fo_tagline(fo.tagline.into());
+    win.set_fo_main(fo.main.into());
+    win.set_fo_second(fo.second.into());
+    win.set_fo_link(fo.link.into());
+    win.set_screen(if first { 2 } else { 0 });
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_fo_start(move || {
+            if let Some(win) = w2.upgrade() {
+                let mut s = st.borrow_mut();
+                s.saved.first_done = true;
+                s.keep();
+                win.set_screen(0);
+            }
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_fo_backup(move || {
+            if let Some(win) = w2.upgrade() {
+                let mut s = st.borrow_mut();
+                s.saved.first_done = true;
+                s.keep();
+                // bringing in a backup comes with Your data (milestone 2); for now it starts fresh
+                win.set_screen(0);
+            }
+        });
+    }
+    {
+        let phone = phone.clone();
+        win.on_fo_link_pressed(move || phone.open_link(plenty_ui::first_open::PRIVACY_URL));
+    }
+    // keys
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_key(move |id| {
+            let Some(win) = w2.upgrade() else { return };
+            let said = {
+                let mut s = st.borrow_mut();
+                if s.saved.settings.vibrate {
+                    phone.tick();
+                }
+                press(&mut s, &id)
+            };
+            if let Some(m) = said {
+                win.set_message(m.into());
+            }
+            refresh(&win, &st.borrow());
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_key_held(move |id| {
+            let Some(win) = w2.upgrade() else { return };
+            if id == "del" {
+                let mut s = st.borrow_mut();
+                s.pad.clear_all();
+                s.keep();
+            }
+            refresh(&win, &st.borrow());
+        });
+    }
+    // the display's menu: Copy answer, Paste, Show as fractions or decimals
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_display_held(move || {
+            let Some(win) = w2.upgrade() else { return };
+            if win.get_menu() != 0 {
+                return;
+            }
+            let s = st.borrow();
+            menu(
+                &win,
+                &[
+                    (w("calc_copy"), false),
+                    (w("calc_paste"), false),
+                    (
+                        w(if s.saved.settings.fractions {
+                            "calc_show_decimals"
+                        } else {
+                            "calc_show_fractions"
+                        }),
+                        false,
+                    ),
+                ],
+                1,
+            );
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_menu_picked(move |i| {
+            let Some(win) = w2.upgrade() else { return };
+            let which = win.get_menu();
+            win.set_menu(0);
+            let mut s = st.borrow_mut();
+            let deg = s.degrees();
+            match (which, i) {
+                (1, 0) => {
+                    if let Some(v) = s.pad.current_value(deg) {
+                        let text = s
+                            .marks()
+                            .shown(&format(&v, s.saved.settings.places_or_none(), false))
+                            .replace('−', "-");
+                        phone.copy(&text);
+                        win.set_message(fill("calc_copied", &[&text]).into());
+                    }
+                }
+                (1, 1) => {
+                    let pasted = phone.paste().map(|t| s.marks().to_plain(&t));
+                    match s.pad.paste(calc::paste::from_text(pasted.as_deref())) {
+                        Ok(()) => s.keep(),
+                        Err(calc::paste::Pasted::TooLong) => {
+                            win.set_message(w("calc_paste_too_long").into())
+                        }
+                        Err(_) => win.set_message(w("calc_paste_not_a_sum").into()),
+                    }
+                }
+                (1, 2) => {
+                    s.saved.settings.fractions = !s.saved.settings.fractions;
+                    s.keep();
+                }
+                (2, 0) => win.set_dialog(2),
+                (3, 0) => {
+                    if let Some(e) = s
+                        .held
+                        .and_then(|h| s.saved.data.history.list.get(h).cloned())
+                    {
+                        s.saved.data.history.pin(&e, !e.pinned);
+                        s.keep();
+                    }
+                }
+                (3, 1) => {
+                    if let Some(e) = s
+                        .held
+                        .and_then(|h| s.saved.data.history.list.get(h).cloned())
+                    {
+                        let text = s.show(&Num::from_f64(e.answer));
+                        phone.copy(&text);
+                        win.set_message(fill("calc_copied", &[&text]).into());
+                    }
+                }
+                (3, 2) => {
+                    if let Some(e) = s
+                        .held
+                        .and_then(|h| s.saved.data.history.list.get(h).cloned())
+                    {
+                        let gone = s.saved.data.history.delete(&e);
+                        let data =
+                            serde_json::Value::Array(gone.iter().map(Entry::to_json).collect())
+                                .to_string();
+                        let line = format!(
+                            "{} = {}",
+                            s.marks().shown(&e.sum),
+                            s.show(&Num::from_f64(e.answer))
+                        );
+                        s.saved.bin.push(plenty_store::takeover::BinEntry {
+                            id: format!("sum-{}", now_ms()),
+                            kind: calc::data::BIN_SUM.into(),
+                            title: line,
+                            detail: w("calc_bin_sum"),
+                            at: now_ms(),
+                            data,
+                        });
+                        s.keep();
+                    }
+                }
+                (_, 100) => {
+                    // Clear history (the dialog's Clear): to the bin, pinned sums stay
+                    let gone = s.saved.data.history.clear(false);
+                    if !gone.is_empty() {
+                        let data =
+                            serde_json::Value::Array(gone.iter().map(Entry::to_json).collect())
+                                .to_string();
+                        s.saved.bin.push(plenty_store::takeover::BinEntry {
+                            id: format!("history-{}", now_ms()),
+                            kind: calc::data::BIN_HISTORY.into(),
+                            title: count("calc_bin_history", gone.len()),
+                            detail: w("calc_bin_history_detail"),
+                            at: now_ms(),
+                            data,
+                        });
+                        s.keep();
+                        win.set_message(w("calc_history_cleared").into());
+                    }
+                }
+                _ => {}
+            }
+            if win.get_screen() == 4 {
+                show_history(&win, &mut s);
+            }
+            if win.get_screen() == 1 {
+                show_settings(&win, &s);
+            }
+            drop(s);
+            refresh(&win, &st.borrow());
+        });
+    }
+    // History
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_open_history(move || {
+            if let Some(win) = w2.upgrade() {
+                let mut s = st.borrow_mut();
+                s.hist_query.clear();
+                show_history(&win, &mut s);
+                win.set_screen(4);
+            }
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_hist_searched(move |q| {
+            if let Some(win) = w2.upgrade() {
+                let mut s = st.borrow_mut();
+                s.hist_query = q.to_string();
+                show_history(&win, &mut s);
+            }
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_hist_used(move |i| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            let at = usize::try_from(i)
+                .ok()
+                .and_then(|i| s.hist_index.get(i).copied());
+            if let Some(e) = at.and_then(|h| s.saved.data.history.list.get(h).cloned()) {
+                s.pad.use_number(Num::from_f64(e.answer));
+                s.keep();
+                win.set_screen(0);
+            }
+            drop(s);
+            refresh(&win, &st.borrow());
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_hist_held(move |i| {
+            let Some(win) = w2.upgrade() else { return };
+            if win.get_menu() != 0 {
+                return;
+            }
+            let mut s = st.borrow_mut();
+            s.held = usize::try_from(i)
+                .ok()
+                .and_then(|i| s.hist_index.get(i).copied());
+            let pinned = s
+                .held
+                .and_then(|h| s.saved.data.history.list.get(h))
+                .is_some_and(|e| e.pinned);
+            drop(s);
+            menu(
+                &win,
+                &[
+                    (w(if pinned { "calc_unpin" } else { "calc_pin" }), false),
+                    (w("calc_copy_it"), false),
+                    (w("calc_delete_sum"), true),
+                ],
+                3,
+            );
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        win.on_hist_more(move || {
+            if let Some(win) = w2.upgrade() {
+                menu(&win, &[(w("calc_clear_history"), true)], 2);
+            }
+        });
+    }
+    // Switch to
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_open_switcher(move || {
+            if let Some(win) = w2.upgrade() {
+                let mut s = st.borrow_mut();
+                s.picker_query.clear();
+                show_picker(&win, &s);
+                win.set_screen(3);
+            }
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_mp_searched(move |q| {
+            if let Some(win) = w2.upgrade() {
+                let mut s = st.borrow_mut();
+                s.picker_query = q.to_string();
+                show_picker(&win, &s);
+            }
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_mp_picked(move |id| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            let id = id.to_string();
+            if id == "basic" || id == "scientific" {
+                let old = s.mode().to_string();
+                plenty_ui::picker::used(&mut s.saved.recent_modes, &old, 8);
+                s.saved.own.mode = id;
+                s.keep();
+            } else {
+                win.set_message(w("calc_new_coming").into());
+            }
+            win.set_screen(0);
+            drop(s);
+            refresh(&win, &st.borrow());
+        });
+    }
+    // Settings
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_open_settings(move || {
+            if let Some(win) = w2.upgrade() {
+                let mut s = st.borrow_mut();
+                s.nav = Nav::default();
+                show_settings(&win, &s);
+                win.set_screen(1);
+            }
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_settings_back(move || {
+            if let Some(win) = w2.upgrade() {
+                let mut s = st.borrow_mut();
+                if s.nav.back() {
+                    show_settings(&win, &s);
+                } else {
+                    win.set_screen(0);
+                }
+            }
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_settings_searched(move |q| {
+            if let Some(win) = w2.upgrade() {
+                let mut s = st.borrow_mut();
+                s.nav.query = q.to_string();
+                show_settings(&win, &s);
+            }
+        });
+    }
+    let set_value = {
+        let st = st.clone();
+        let apply = apply.clone();
+        move |key: &str, v: &Value| {
+            {
+                let mut s = st.borrow_mut();
+                if !s.saved.shared.set(key, v) {
+                    set_own(&mut s, key, v);
+                }
+                s.keep();
+            }
+            apply();
+        }
+    };
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let set_value = set_value.clone();
+        let phone = phone.clone();
+        win.on_settings_tapped(move |sec, r| {
+            let Some(win) = w2.upgrade() else { return };
+            let tapped = {
+                let mut s = st.borrow_mut();
+                let cx = s.ctx();
+                let row = {
+                    let s2 = &*s;
+                    s2.nav.row(
+                        &s2.saved.shared,
+                        &cx,
+                        &|id| own_page(s2, id),
+                        sec as usize,
+                        r as usize,
+                    )
+                };
+                match row {
+                    Some(row) => s.nav.tap(&row),
+                    None => Tapped::Nothing,
+                }
+            };
+            match tapped {
+                Tapped::Opened => {}
+                Tapped::Choose {
+                    title,
+                    options,
+                    chosen,
+                } => {
+                    win.set_choice_title(title.into());
+                    win.set_choice_index(chosen as i32);
+                    win.set_choice_options(ModelRc::new(VecModel::from(
+                        options
+                            .into_iter()
+                            .map(SharedString::from)
+                            .collect::<Vec<_>>(),
+                    )));
+                    win.set_dialog(1);
+                }
+                Tapped::Set(k, v) => set_value(&k, &v),
+                Tapped::Action(id) => match id.as_str() {
+                    "clear_history" => win.set_dialog(2),
+                    "bin" => {
+                        show_bin(&win, &st.borrow());
+                        win.set_screen(5);
+                    }
+                    "help" | "plenty_help" => {
+                        phone.open_link("https://github.com/plentysoftware/plenty-calculator#help")
+                    }
+                    _ => win.set_message(w("calc_new_coming").into()),
+                },
+                Tapped::Colour => win.set_message(w("calc_new_coming").into()),
+                Tapped::Nothing => {}
+            }
+            show_settings(&win, &st.borrow());
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let set_value = set_value.clone();
+        win.on_settings_toggled(move |sec, r, _on| {
+            let Some(win) = w2.upgrade() else { return };
+            let tapped = {
+                let mut s = st.borrow_mut();
+                let cx = s.ctx();
+                let row = {
+                    let s2 = &*s;
+                    s2.nav.row(
+                        &s2.saved.shared,
+                        &cx,
+                        &|id| own_page(s2, id),
+                        sec as usize,
+                        r as usize,
+                    )
+                };
+                row.map(|row| s.nav.tap(&row))
+            };
+            if let Some(Tapped::Set(k, v)) = tapped {
+                set_value(&k, &v);
+            }
+            show_settings(&win, &st.borrow());
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let set_value = set_value.clone();
+        win.on_chose(move |i| {
+            let Some(win) = w2.upgrade() else { return };
+            let picked = st.borrow_mut().nav.chose(usize::try_from(i).ok());
+            if let Some((k, v)) = picked {
+                set_value(&k, &v);
+            }
+            show_settings(&win, &st.borrow());
+        });
+    }
+    // the recycle bin
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_bin_restored(move |i| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            let i = usize::try_from(i).unwrap_or(usize::MAX);
+            if i < s.saved.bin.len() {
+                let e = s.saved.bin.remove(i);
+                if e.kind == calc::data::BIN_SUM || e.kind == calc::data::BIN_HISTORY {
+                    s.saved.data.history.put_back(&e.data);
+                }
+                s.keep();
+            }
+            show_bin(&win, &s);
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_bin_emptied(move || {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            s.saved.bin.clear();
+            s.keep();
+            show_bin(&win, &s);
+        });
+    }
+}
+
+fn show_bin(win: &CalcWindow, st: &State) {
+    let now = now_ms();
+    let items: Vec<BinItem> = st
+        .saved
+        .bin
+        .iter()
+        .filter(|e| now - e.at < store::BIN_DAYS * 86_400_000)
+        .map(|e| BinItem {
+            title: e.title.clone().into(),
+            line: e.detail.clone().into(),
+        })
+        .collect();
+    win.set_bin_items(ModelRc::new(VecModel::from(items)));
+    win.set_bin_title(plenty_ui::words::word("plenty_bin").into());
+    win.set_bin_explain(plenty_ui::words::word("plenty_bin_info").into());
+    win.set_bin_nothing(plenty_ui::words::word("plenty_bin_empty").into());
+    win.set_bin_empty_label(plenty_ui::words::word("plenty_bin_empty_now").into());
+    win.set_bin_restore(plenty_ui::words::word("plenty_bin_restore").into());
+}
+
+/// What the app needs from the phone (the shell on Android; nothing on a computer).
+pub trait Phone {
+    /// Where the app was asked to open (a shortcut, the widget, the tile).
+    fn opened_at(&self) -> Option<String>;
+    /// Opens a web page.
+    fn open_link(&self, url: &str);
+    /// Copies text.
+    fn copy(&self, text: &str);
+    /// What's been copied.
+    fn paste(&self) -> Option<String>;
+    /// A small tap you can feel.
+    fn tick(&self);
+}
+
+#[cfg(target_os = "android")]
+mod android;

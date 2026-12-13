@@ -1,0 +1,44 @@
+# Plenty Calculator in Rust: the screens (Slint on plenty-ui) and the phone (plenty-shell). Its own workspace: it
+# builds against Slint's screen-reader branch (the pinned download in ~/plenty/trial-deps, and in GitHub Actions),
+# as Plenty Core's sample does, until those changes are released.
+[package]
+name = "plenty-calculator"
+version = "0.21.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+name = "plenty_calculator"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+calc = { path = "../calc" }
+plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
+plenty-shell = { path = "../../plenty-core/crates/plenty-shell" }
+plenty-store = { path = "../../plenty-core/crates/plenty-store" }
+plenty-sync = { path = "../../plenty-core/crates/plenty-sync" }
+serde_json = "1"
+slint = { path = "/home/plentydev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/slint", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "accessibility", "renderer-femtovg"] }
+
+[build-dependencies]
+slint-build = { path = "/home/plentydev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/build" }
+plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]

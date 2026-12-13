@@ -11,3 +11,8 @@ __pycache__/
 
 # Rust
 /target
+/crates/app/jniLibs
+/crates/app/target
+/android/.gradle
+/android/build
+/android/app/build
