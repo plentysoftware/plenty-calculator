@@ -12,6 +12,8 @@
 //! assert_eq!(format(&evaluate(&keys, true, calc::Num::ZERO, || 0.5).unwrap(), None, true), "220");
 //! ```
 
+pub mod data;
+pub mod modes;
 pub mod num;
 pub mod paste;
 pub mod region;

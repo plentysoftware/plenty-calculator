@@ -58,4 +58,5 @@ From the Kotlin code (`app/src/main/AndroidManifest.xml`, `CalcShortcuts.kt`, `M
 - [x] **The converter's units** (`crates/calc/src/units.rs`): made from 0.20.4's `Units.kt` by a script (17 groups, 147 units, ids and factors unchanged), every round trip and conversion test passing; currency from the rates.
 - [x] Found and fixed: an exact decimal can't hold 15 digits below about 10⁻¹³, so those are worked out in floating point (`num::fits`, tested).
 - [x] **The widget's sum** (`widget.rs`), with 0.20.4's WidgetSumTest.
-- [ ] Next: `CalcStore.kt` (history, memory, saved; the export format), then the screens.
+- [x] **What it keeps** (`data.rs`): settings with 0.20.4's keys, defaults and limits; history (pins, 200 plus pins, the bin's put-back); the export file readable both ways and Import's four outcomes; the takeover of `plenty_calculator`, `_data` (memory as raw bits) and `_history`, including pre-0.20.0 files. Modes and Switch to's groups (`modes.rs`).
+- [ ] Next: the app crate (`crates/app`: Slint screens on plenty-ui, the Android build from the Plenty Core sample) on Plenty Core 0.9.0 once it's tagged.
