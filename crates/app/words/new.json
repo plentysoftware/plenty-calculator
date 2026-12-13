@@ -27,6 +27,7 @@
     "calc_new_keys_label": "Keys",
     "calc_new_history_label": "History",
     "calc_new_calculator_label": "Calculator",
+    "calc_new_saved_chip": "Saved",
     "calc_new_coming": "This one is still being rebuilt in Rust"
   }
 }

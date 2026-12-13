@@ -6,6 +6,7 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 
+mod conv;
 mod store;
 mod tools_ui;
 mod words;
@@ -51,6 +52,8 @@ struct State {
     files: Option<PathBuf>,
     offset: i64,
     picker_query: String,
+    /// The converter's choice list: which (group, from, to) and its values.
+    conv_choosing: Option<(String, Vec<String>)>,
 }
 
 impl State {
@@ -724,6 +727,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         files,
         offset,
         picker_query: String::new(),
+        conv_choosing: None,
     }));
     {
         let mut s = st.borrow_mut();
@@ -768,18 +772,20 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     win.set_fo_main(fo.main.into());
     win.set_fo_second(fo.second.into());
     win.set_fo_link(fo.link.into());
-    let in_tool = tools_ui::BUILT.contains(&st.borrow().mode());
-    if in_tool {
-        tools_ui::show(win, &st.borrow());
-        win.set_home(6);
-    }
-    win.set_screen(if first {
-        2
-    } else if in_tool {
-        6
-    } else {
-        0
-    });
+    let home = {
+        let s = st.borrow();
+        if s.mode() == "converter" {
+            conv::show(win, &s);
+            7
+        } else if tools_ui::BUILT.contains(&s.mode()) {
+            tools_ui::show(win, &s);
+            6
+        } else {
+            0
+        }
+    };
+    win.set_home(home);
+    win.set_screen(if first { 2 } else { home });
     {
         let w2 = win.as_weak();
         let st = st.clone();
@@ -1090,7 +1096,11 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             let Some(win) = w2.upgrade() else { return };
             let mut s = st.borrow_mut();
             let id = id.to_string();
-            if id == "basic" || id == "scientific" || tools_ui::BUILT.contains(&id.as_str()) {
+            if id == "basic"
+                || id == "scientific"
+                || id == "converter"
+                || tools_ui::BUILT.contains(&id.as_str())
+            {
                 let old = s.mode().to_string();
                 plenty_ui::picker::used(&mut s.saved.recent_modes, &old, 8);
                 s.saved.own.mode = id;
@@ -1098,7 +1108,10 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             } else {
                 win.set_message(w("calc_new_coming").into());
             }
-            let home = if tools_ui::BUILT.contains(&s.mode()) {
+            let home = if s.mode() == "converter" {
+                conv::show(&win, &s);
+                7
+            } else if tools_ui::BUILT.contains(&s.mode()) {
                 tools_ui::show(&win, &s);
                 6
             } else {
@@ -1212,6 +1225,86 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                     });
                 }),
             );
+        });
+    }
+    // the converter
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_conv_pick(move |which| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            let (title, opts, at) = conv::options(&s, &which);
+            s.conv_choosing = Some((
+                which.to_string(),
+                opts.iter().map(|(v, _)| v.clone()).collect(),
+            ));
+            win.set_choice_title(title.into());
+            win.set_choice_index(at as i32);
+            win.set_choice_options(ModelRc::new(VecModel::from(
+                opts.into_iter()
+                    .map(|(_, n)| SharedString::from(n))
+                    .collect::<Vec<_>>(),
+            )));
+            win.set_dialog(1);
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_conv_activate(move |side| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            let now_to = side == 1;
+            let was_to = s
+                .saved
+                .own
+                .fields
+                .get("conv_active")
+                .is_some_and(|a| a == "to");
+            if now_to != was_to {
+                s.saved.own.fields.insert(
+                    "conv_active".into(),
+                    if now_to { "to" } else { "from" }.into(),
+                );
+                s.saved
+                    .own
+                    .fields
+                    .insert("conv_input".into(), String::new());
+                s.keep();
+            }
+            conv::show(&win, &s);
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_conv_key(move |id| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            if s.saved.settings.vibrate {
+                phone.tick();
+            }
+            if let Some(text) = conv::press(&mut s, &id) {
+                phone.copy(&text.replace('−', "-"));
+                win.set_message(fill("calc_copied", &[&text]).into());
+            }
+            s.keep();
+            conv::show(&win, &s);
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_conv_chip(move |key, value| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            if let Some(m) = conv::chip(&mut s, &key, &value) {
+                win.set_message(m.into());
+            }
+            s.keep();
+            conv::show(&win, &s);
         });
     }
     // Settings
@@ -1359,6 +1452,16 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         let set_value = set_value.clone();
         win.on_chose(move |i| {
             let Some(win) = w2.upgrade() else { return };
+            let conv = st.borrow_mut().conv_choosing.take();
+            if let Some((which, ids)) = conv {
+                let mut s = st.borrow_mut();
+                if let Some(v) = usize::try_from(i).ok().and_then(|i| ids.get(i)) {
+                    conv::chose(&mut s, &which, v);
+                    s.keep();
+                }
+                conv::show(&win, &s);
+                return;
+            }
             let picked = st.borrow_mut().nav.chose(usize::try_from(i).ok());
             if let Some((k, v)) = picked {
                 set_value(&k, &v);
