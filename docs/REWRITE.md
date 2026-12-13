@@ -57,4 +57,5 @@ From the Kotlin code (`app/src/main/AndroidManifest.xml`, `CalcShortcuts.kt`, `M
 - [x] **The tools' maths** (`crates/calc/src/tools.rs`): GST, percent and discount, tip and split, dates (`jiff`), loans and savings, unit price, trip cost, number bases, fractions, currency rates; and the region's marks (`region.rs`). Every case of 0.20.4's ToolsTest and CalcFormatTest passes (`tests_tools.rs`).
 - [x] **The converter's units** (`crates/calc/src/units.rs`): made from 0.20.4's `Units.kt` by a script (17 groups, 147 units, ids and factors unchanged), every round trip and conversion test passing; currency from the rates.
 - [x] Found and fixed: an exact decimal can't hold 15 digits below about 10⁻¹³, so those are worked out in floating point (`num::fits`, tested).
-- [ ] Next: `WidgetSum.kt`, `CalcStore.kt` (history, memory, saved; the export format), then the screens.
+- [x] **The widget's sum** (`widget.rs`), with 0.20.4's WidgetSumTest.
+- [ ] Next: `CalcStore.kt` (history, memory, saved; the export format), then the screens.
