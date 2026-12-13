@@ -9,7 +9,7 @@ use crate::words::{fill, w};
 use crate::{State, ToolCardData, ToolChip, ToolDate};
 
 fn metric(st: &State) -> bool {
-    plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None).metric()
+    st.region().metric()
 }
 
 fn kind_card(st: &State, key: &str, options: &[(&str, String)], default: &str) -> ToolCardData {
@@ -45,8 +45,7 @@ fn hm(st: &State, key: &str, default: (u32, u32)) -> (u32, u32) {
 
 /// A time as Format writes times: "9:00 am" or "09:00".
 fn time_text(st: &State, (h, m): (u32, u32)) -> String {
-    let h24 = plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None)
-        .use_24_hour();
+    let h24 = st.region().use_24_hour();
     plenty_ui::when::time(i64::from(h) * 3_600_000 + i64::from(m) * 60_000, 0, h24)
 }
 

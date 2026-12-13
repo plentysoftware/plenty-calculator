@@ -26,9 +26,7 @@ pub fn group(st: &State) -> Group {
     let id = field(st, "conv_group", "length");
     if id == units::CURRENCY {
         if let Some((rates, _, _)) = &st.saved.rates {
-            let mine =
-                plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None)
-                    .currency();
+            let mine = st.region().currency();
             let from = if rates.contains_key(&mine) {
                 mine
             } else {

@@ -95,6 +95,9 @@ impl crate::Phone for Android {
     fn set_backup_password(&self, password: Option<&str>) -> Result<(), String> {
         plenty_shell::secret::set_backup_password(self.0, password)
     }
+    fn country(&self) -> String {
+        plenty_shell::phone::country(self.0).unwrap_or_else(|| "AU".into())
+    }
     fn ask_fingerprint(&self, then: Box<dyn FnOnce(i32) + Send>) {
         let title = plenty_ui::words::word("plenty_core_lock_fingerprint").to_string();
         let cancel = plenty_ui::words::word("cancel").to_string();
@@ -303,7 +306,8 @@ fn widget_view(
     }
     // the region's marks and the grouping setting, from what the app keeps
     let saved = crate::store::load(&files);
-    let r = plenty_ui::region::Region::new(saved.shared.region.clone(), "AU", None, None);
+    let country = plenty_shell::phone::country(phone).unwrap_or_else(|| "AU".into());
+    let r = plenty_ui::region::Region::new(saved.shared.region.clone(), &country, None, None);
     let d = r.defaults();
     let marks = calc::region::Marks::clean(d.decimal, d.thousands);
     let grouped = saved.settings.grouping;

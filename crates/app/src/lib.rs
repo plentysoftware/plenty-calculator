@@ -67,11 +67,18 @@ struct State {
     backup_password: bool,
     /// A locked file waiting for its password.
     locked_file: Option<Vec<u8>>,
+    /// The phone's region ("AU"), for Format's defaults.
+    country: String,
 }
 
 impl State {
+    /// The region: the person's choices, or the phone's.
+    fn region(&self) -> plenty_ui::region::Region {
+        plenty_ui::region::Region::new(self.saved.shared.region.clone(), &self.country, None, None)
+    }
+
     fn marks(&self) -> Marks {
-        let r = plenty_ui::region::Region::new(self.saved.shared.region.clone(), "AU", None, None);
+        let r = self.region();
         let d = r.defaults();
         Marks::clean(d.decimal, d.thousands)
     }
@@ -137,8 +144,13 @@ impl State {
             },
             bar: BAR,
             accent: ACCENT,
-            phone_country: "AU".into(),
-            today: (2026, 12, 14),
+            phone_country: self.country.clone(),
+            today: jiff::Timestamp::from_millisecond(now_ms() + self.offset)
+                .map(|t| {
+                    let d = t.to_zoned(jiff::tz::TimeZone::UTC).date();
+                    (i32::from(d.year()), d.month() as u32, d.day() as u32)
+                })
+                .unwrap_or((2026, 1, 1)),
             licence: "GPL-3.0".into(),
             credits: vec![
                 "Slint".into(),
@@ -823,8 +835,7 @@ fn show_history(win: &CalcWindow, st: &mut State) {
     let mut last_label = String::new();
     let shown = st.saved.data.history.shown();
     let list = &st.saved.data.history.list;
-    let h24 = plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None)
-        .use_24_hour();
+    let h24 = st.region().use_24_hour();
     for e in shown {
         let answer = format!("= {}", st.show(&Num::from_f64(e.answer)));
         if !q.is_empty()
@@ -1024,6 +1035,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         conv_choosing: None,
         backup_password: phone.has_backup_password(),
         locked_file: None,
+        country: phone.country(),
     }));
     {
         let mut s = st.borrow_mut();
@@ -2457,6 +2469,8 @@ pub trait Phone {
     fn set_backup_password(&self, password: Option<&str>) -> Result<(), String>;
     /// Asks Android to wake the app daily to see whether a backup is due.
     fn schedule_backups(&self);
+    /// The phone's region ("AU"), from its language setting.
+    fn country(&self) -> String;
     /// Android's fingerprint prompt (App lock): 1 recognised, 0 not, -1 none set up or not on this phone.
     fn ask_fingerprint(&self, then: Box<dyn FnOnce(i32) + Send>);
 }

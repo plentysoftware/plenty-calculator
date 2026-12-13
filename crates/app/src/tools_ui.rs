@@ -89,10 +89,7 @@ pub fn money(st: &State, v: Option<f64>) -> String {
         return "—".into();
     };
     let c = cents(v);
-    let sign = plenty_ui::region::currency_sign(
-        &plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None)
-            .currency(),
-    );
+    let sign = plenty_ui::region::currency_sign(&st.region().currency());
     format!(
         "{}{sign}{}",
         if c < 0.0 { "−" } else { "" },
@@ -215,8 +212,7 @@ pub fn date_of(st: &State, key: &str) -> (i32, u32, u32) {
 
 /// A date as Settings, Format writes dates.
 fn date_text(st: &State, d: jiff::civil::Date) -> String {
-    let fmt = plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None)
-        .date_format();
+    let fmt = st.region().date_format();
     plenty_ui::settings::show_date(
         &fmt,
         (i32::from(d.year()), d.month() as u32, d.day() as u32),
@@ -575,9 +571,7 @@ fn old_cards(st: &State, mode: &str) -> Vec<ToolCardData> {
             }
         }
         "fuel" => {
-            let metric =
-                plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None)
-                    .metric();
+            let metric = st.region().metric();
             let cents_a_litre = st.saved.settings.fuel_cents;
             let price_label = w(if !metric {
                 "calc_price_gal"
