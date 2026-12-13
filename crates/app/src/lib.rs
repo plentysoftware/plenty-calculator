@@ -53,6 +53,8 @@ struct State {
     files: Option<PathBuf>,
     offset: i64,
     picker_query: String,
+    /// The shared action waiting for its Confirm.
+    confirming: Option<String>,
     /// The number setting a dialog is open for.
     editing: Option<String>,
     /// The converter's choice list: which (group, from, to) and its values.
@@ -731,6 +733,53 @@ fn export_stamp(local_ms: i64) -> String {
     }
 }
 
+/// Does a shared Settings action (`plenty_ui::actions`) through the phone.
+fn do_action(
+    win: &CalcWindow,
+    st: &Rc<RefCell<State>>,
+    phone: &dyn Phone,
+    d: plenty_ui::actions::Do,
+) {
+    use plenty_ui::actions::{Do, System};
+    match d {
+        Do::Open(url) => phone.open_link(&url),
+        Do::Copy(text) => {
+            phone.copy(&text);
+            win.set_message(fill("calc_copied", &[&text]).into());
+        }
+        Do::System(s) => phone.open_system(match s {
+            System::Accessibility => "accessibility",
+            System::Notifications => "notifications",
+            System::AppDetails => "app",
+        }),
+        Do::Confirm {
+            title,
+            body,
+            button,
+            danger,
+            then,
+        } => {
+            st.borrow_mut().confirming = Some(then);
+            win.set_confirm_title(title.into());
+            win.set_confirm_body(body.into());
+            win.set_confirm_button(button.into());
+            win.set_confirm_danger(danger);
+            win.set_dialog(5);
+        }
+        Do::ResetSettings => {
+            let mut s = st.borrow_mut();
+            // your data stays: history, memory and conversions aren't settings
+            s.saved.shared = plenty_ui::shared::Shared::default();
+            s.saved.settings = calc::data::Settings::default();
+            s.keep();
+            apply_theme(win, &s.saved.shared.choices, true, BAR, ACCENT);
+            phone.secure_screen(false);
+            show_settings(win, &s);
+            refresh(win, &s);
+        }
+    }
+}
+
 fn now_ms() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -934,6 +983,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         files,
         offset,
         picker_query: String::new(),
+        confirming: None,
         editing: None,
         conv_choosing: None,
     }));
@@ -1689,6 +1739,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     let set_value = {
         let st = st.clone();
         let apply = apply.clone();
+        let phone = phone.clone();
         move |key: &str, v: &Value| {
             {
                 let mut s = st.borrow_mut();
@@ -1696,10 +1747,31 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                     set_own(&mut s, key, v);
                 }
                 s.keep();
+                if key == "plenty_secure_screen" {
+                    phone.secure_screen(s.saved.shared.hide_screens);
+                }
             }
             apply();
         }
     };
+    if st.borrow().saved.shared.hide_screens {
+        phone.secure_screen(true);
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_confirmed(move || {
+            let Some(win) = w2.upgrade() else { return };
+            let then = st.borrow_mut().confirming.take();
+            let app = st.borrow().ctx().app;
+            if let Some(d) =
+                then.and_then(|t| plenty_ui::actions::action(&t, &app, &phone.android()))
+            {
+                do_action(&win, &st, phone.as_ref(), d);
+            }
+        });
+    }
     {
         let w2 = win.as_weak();
         let st = st.clone();
@@ -1837,7 +1909,13 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                     "help" | "plenty_help" => {
                         phone.open_link("https://github.com/plentysoftware/plenty-calculator#help")
                     }
-                    _ => win.set_message(w("calc_new_coming").into()),
+                    other => {
+                        let app = st.borrow().ctx().app;
+                        match plenty_ui::actions::action(other, &app, &phone.android()) {
+                            Some(d) => do_action(&win, &st, phone.as_ref(), d),
+                            None => win.set_message(w("calc_new_coming").into()),
+                        }
+                    }
                 },
                 Tapped::Colour => win.set_message(w("calc_new_coming").into()),
                 Tapped::Nothing => {}
@@ -1984,6 +2062,12 @@ pub trait Phone {
     );
     /// Android's time picker, open on `now` (hour, minute); `then` gets the time picked (on another thread), or None.
     fn pick_time(&self, now: (u32, u32), then: Box<dyn FnOnce(Option<(u32, u32)>) + Send>);
+    /// Opens one of Android's own settings pages ("accessibility", "notifications", "app").
+    fn open_system(&self, page: &str);
+    /// Hide from screenshots on or off.
+    fn secure_screen(&self, on: bool);
+    /// The phone's Android version ("14").
+    fn android(&self) -> String;
     /// Saves `bytes` as a file the person names and places; `then` says whether it was saved.
     fn save_file(&self, name: &str, bytes: Vec<u8>, then: Box<dyn FnOnce(bool) + Send>);
     /// Opens a file the person picks; `then` gets its bytes.

@@ -205,6 +205,12 @@ export component CalcWindow inherits PlentyWindow {
     callback currency-answer(bool);
     callback rates-arrived(string);
     callback imported(string);
+    // a shared action that asks first (Reset all settings)
+    in property <string> confirm-title;
+    in property <string> confirm-body;
+    in property <string> confirm-button;
+    in property <bool> confirm-danger;
+    callback confirmed();
 
     // the bin
     in property <[BinItem]> bin-items;
@@ -641,6 +647,15 @@ export component CalcWindow inherits PlentyWindow {
         Text { text: root.w-currency-off-text; color: PlentyTheme.text; font-size: 1.143rem; wrap: word-wrap; }
         main => { root.dialog = 0; root.currency-answer(true); }
         cancel => { root.dialog = 0; root.currency-answer(false); }
+    }
+
+    if root.dialog == 5: Dialog {
+        title: root.confirm-title;
+        main-label: root.confirm-button;
+        main-danger: root.confirm-danger;
+        Text { text: root.confirm-body; color: PlentyTheme.text; font-size: 1.143rem; wrap: word-wrap; }
+        main => { root.dialog = 0; root.confirmed(); }
+        cancel => { root.dialog = 0; }
     }
 
     if root.dialog == 2: Dialog {

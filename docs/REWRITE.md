@@ -103,8 +103,8 @@ All eight from the handover's §6 (Pay, Time maths, Power cost, Paint and materi
 
 Everything 0.20.4 did must be there (rule 12). These shared Settings actions still say "still being rebuilt" in the Rust app, and Plenty Core's sample has working code for several (`plenty-core/samples/plenty-sample/src/system.rs`, `moving.rs`, `pairing.rs`), which belongs in Plenty Core first (rule 14) as a shared "Settings actions" piece every app calls:
 - [ ] Your data: Choose what to export / import (parts: History and pins, Memory, Saved and recent conversions, Settings), Transfer between devices (file, phone nearby by QR over Wi-Fi), What's stored, Reset all settings, the settings file export and import.
-- [ ] Privacy and security: App lock (fingerprint, PIN or pattern), Hide from screenshots (FLAG_SECURE through the shell).
-- [ ] Help and About: Send feedback (email), About's rows (version tap to copy, source code, what's new, credits, privacy).
+- [x] Hide from screenshots (Plenty Core 0.10.2's `secure_screen`). - [ ] App lock (fingerprint, PIN or pattern).
+- [x] Help and About: Help, Send feedback (an email), About's rows (Version copies; Source code, What's new, Licence, Privacy open), Android's own settings pages, Reset all settings (asked first; data stays): Plenty Core 0.10.2's `actions`.
 - [ ] Make it yours: the colour wheel (`ColourPicker`).
 - [ ] Backups (new): scheduled backups to a folder, locked with the backup password, 8 kept.
 - [ ] History: hold to select several (a shared list piece); Time maths' "Add to the week" card.
