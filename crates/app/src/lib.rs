@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 mod store;
+mod tools_ui;
 mod words;
 
 use calc::data::Entry;
@@ -767,7 +768,18 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     win.set_fo_main(fo.main.into());
     win.set_fo_second(fo.second.into());
     win.set_fo_link(fo.link.into());
-    win.set_screen(if first { 2 } else { 0 });
+    let in_tool = tools_ui::BUILT.contains(&st.borrow().mode());
+    if in_tool {
+        tools_ui::show(win, &st.borrow());
+        win.set_home(6);
+    }
+    win.set_screen(if first {
+        2
+    } else if in_tool {
+        6
+    } else {
+        0
+    });
     {
         let w2 = win.as_weak();
         let st = st.clone();
@@ -1078,7 +1090,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             let Some(win) = w2.upgrade() else { return };
             let mut s = st.borrow_mut();
             let id = id.to_string();
-            if id == "basic" || id == "scientific" {
+            if id == "basic" || id == "scientific" || tools_ui::BUILT.contains(&id.as_str()) {
                 let old = s.mode().to_string();
                 plenty_ui::picker::used(&mut s.saved.recent_modes, &old, 8);
                 s.saved.own.mode = id;
@@ -1086,9 +1098,84 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             } else {
                 win.set_message(w("calc_new_coming").into());
             }
-            win.set_screen(0);
+            let home = if tools_ui::BUILT.contains(&s.mode()) {
+                tools_ui::show(&win, &s);
+                6
+            } else {
+                0
+            };
+            win.set_home(home);
+            win.set_screen(home);
             drop(s);
             refresh(&win, &st.borrow());
+        });
+    }
+    // a tool's boxes, chips, steppers and answers
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_tool_edited(move |key, text| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            tools_ui::edited(&mut s, &key, &text);
+            s.keep();
+            tools_ui::refresh(&win, &s, &key);
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_tool_chip(move |key, value| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            s.saved
+                .own
+                .fields
+                .insert(key.to_string(), value.to_string());
+            s.keep();
+            tools_ui::show(&win, &s);
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_tool_step(move |key, by| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            let (min, max, default) = tools_ui::step_limits(&key);
+            let now = s
+                .saved
+                .own
+                .fields
+                .get(key.as_str())
+                .and_then(|v| v.parse::<i32>().ok())
+                .unwrap_or(default);
+            s.saved
+                .own
+                .fields
+                .insert(key.to_string(), (now + by).clamp(min, max).to_string());
+            s.keep();
+            tools_ui::show(&win, &s);
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_tool_copied(move |c, r| {
+            let Some(win) = w2.upgrade() else { return };
+            let s = st.borrow();
+            let cards = tools_ui::cards(&s, s.mode());
+            let value = usize::try_from(c)
+                .ok()
+                .and_then(|c| cards.get(c))
+                .and_then(|card| {
+                    slint::Model::row_data(&card.answers, usize::try_from(r).unwrap_or(0))
+                });
+            if let Some(a) = value.filter(|a| a.value != "—") {
+                phone.copy(&a.value);
+                win.set_message(fill("calc_copied", &[&a.value]).into());
+            }
         });
     }
     // Settings
@@ -1113,7 +1200,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                 if s.nav.back() {
                     show_settings(&win, &s);
                 } else {
-                    win.set_screen(0);
+                    win.set_screen(win.get_home());
                 }
             }
         });

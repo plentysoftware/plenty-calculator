@@ -1,0 +1,645 @@
+//! The tools as cards (docs/REWRITE.md, "How the tools are being built"): 0.20.4's layout, words and field keys
+//! (`ToolScreens.kt`), the sums from `calc::tools`. One Slint screen draws every tool.
+
+use calc::num::cents;
+use calc::Num;
+
+use crate::words::{fill, w};
+use crate::{AnswerRowData, State, ToolBox, ToolCardData, ToolChip, ToolStep};
+use slint::{ModelRc, SharedString, VecModel};
+
+/// The tools built so far (the rest show "still being rebuilt").
+pub const BUILT: [&str; 6] = ["gst", "percent", "split", "loan", "fuel", "bases"];
+
+fn field(st: &State, key: &str, default: &str) -> String {
+    st.saved
+        .own
+        .fields
+        .get(key)
+        .cloned()
+        .unwrap_or_else(|| default.to_string())
+}
+
+/// A box's number: plain ("1,284.50") or a sum ("100/3"), as the calculator would work it out; None when empty.
+fn num(st: &State, key: &str, default: &str) -> Option<f64> {
+    let text = field(st, key, default);
+    let plain = st.marks().to_plain(text.trim());
+    if plain.is_empty() {
+        return None;
+    }
+    match calc::paste::from_text(Some(&plain)) {
+        calc::paste::Pasted::Keys(k) => calc::evaluate(&k, true, Num::ZERO, || 0.0)
+            .ok()
+            .map(Num::f64),
+        _ => None,
+    }
+}
+
+fn shown(st: &State, v: Option<f64>) -> String {
+    match v {
+        Some(v) if v.is_finite() => st.marks().shown(&calc::show::format(
+            &Num::from_f64(v),
+            st.saved.settings.places_or_none(),
+            st.saved.settings.grouping,
+        )),
+        _ => "—".into(),
+    }
+}
+
+fn pct(st: &State, v: Option<f64>) -> String {
+    match v {
+        Some(v) if v.is_finite() => format!(
+            "{}%",
+            st.marks()
+                .shown(&calc::show::format(
+                    &Num::from_f64(v),
+                    Some(st.saved.settings.places_or_none().unwrap_or(2)),
+                    st.saved.settings.grouping
+                ))
+                .trim_end_matches('0')
+                .trim_end_matches(['.', ','])
+        ),
+        _ => "—".into(),
+    }
+}
+
+/// Money: two places with Format's currency sign (0.20.4's `CalcUi.money`).
+pub fn money(st: &State, v: Option<f64>) -> String {
+    let Some(v) = v.filter(|v| v.is_finite()) else {
+        return "—".into();
+    };
+    let c = cents(v);
+    let sign = plenty_ui::region::currency_sign(
+        &plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None)
+            .currency(),
+    );
+    format!(
+        "{}{sign}{}",
+        if c < 0.0 { "−" } else { "" },
+        st.marks().shown(&calc::show::format(
+            &Num::from_f64(c.abs()),
+            Some(2),
+            st.saved.settings.grouping
+        ))
+    )
+}
+
+fn tbox(st: &State, label: &str, key: &str, default: &str) -> ToolBox {
+    ToolBox {
+        label: label.into(),
+        key: key.into(),
+        text: field(st, key, default).into(),
+    }
+}
+
+fn chips(st: &State, key: &str, options: &[(&str, String)], default: &str) -> Vec<ToolChip> {
+    let now = field(st, key, default);
+    let now = if options.iter().any(|(v, _)| *v == now) {
+        now
+    } else {
+        default.to_string()
+    };
+    options
+        .iter()
+        .map(|(v, l)| ToolChip {
+            key: key.into(),
+            value: (*v).into(),
+            label: l.clone().into(),
+            on: *v == now,
+        })
+        .collect()
+}
+
+fn step(st: &State, label: &str, key: &str, min: i32, max: i32, default: i32) -> (ToolStep, i32) {
+    let v = field(st, key, &default.to_string())
+        .parse::<i32>()
+        .unwrap_or(default)
+        .clamp(min, max);
+    (
+        ToolStep {
+            label: label.into(),
+            key: key.into(),
+            value: v,
+        },
+        v,
+    )
+}
+
+fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
+    ModelRc::new(VecModel::from(v))
+}
+
+fn answer(label: &str, value: String, main: bool) -> AnswerRowData {
+    AnswerRowData {
+        label: label.into(),
+        value: value.into(),
+        main,
+    }
+}
+
+fn card(
+    heading: &str,
+    boxes: Vec<ToolBox>,
+    chips: Vec<ToolChip>,
+    steps: Vec<ToolStep>,
+    answers: Vec<AnswerRowData>,
+    note: &str,
+) -> ToolCardData {
+    ToolCardData {
+        heading: heading.into(),
+        boxes: model(boxes),
+        chips: model(chips),
+        steps: model(steps),
+        answers: model(answers),
+        note: note.into(),
+    }
+}
+
+/// The steppers' limits, by field key.
+pub fn step_limits(key: &str) -> (i32, i32, i32) {
+    match key {
+        "split_people" => (1, 99, 2),
+        "fuel_people" => (1, 99, 1),
+        _ => (1, 99, 1),
+    }
+}
+
+/// The cards for `mode`.
+pub fn cards(st: &State, mode: &str) -> Vec<ToolCardData> {
+    let results = w("calc_results");
+    match mode {
+        "gst" => {
+            let rate = st.saved.settings.gst_rate;
+            let rate_text = format!(
+                "{}%",
+                st.marks()
+                    .shown(&calc::show::format(&Num::from_f64(rate), None, false))
+            );
+            let how = chips(
+                st,
+                "gst_how",
+                &[
+                    ("add", fill("calc_gst_add", &[&rate_text])),
+                    ("out", w("calc_gst_out")),
+                ],
+                "add",
+            );
+            let includes = field(st, "gst_how", "add") == "out";
+            let g = num(st, "gst_amount", "").map(|a| calc::tools::gst(a, rate, includes));
+            vec![
+                card(
+                    "",
+                    vec![tbox(st, &w("calc_amount"), "gst_amount", "")],
+                    how,
+                    vec![],
+                    vec![],
+                    "",
+                ),
+                card(
+                    &results,
+                    vec![],
+                    vec![],
+                    vec![],
+                    vec![
+                        answer(
+                            &w("calc_gst_before"),
+                            money(st, g.map(|x| x.excluding)),
+                            false,
+                        ),
+                        answer(
+                            &fill("calc_gst_amount", &[&rate_text]),
+                            money(st, g.map(|x| x.gst)),
+                            false,
+                        ),
+                        answer(&w("calc_gst_with"), money(st, g.map(|x| x.including)), true),
+                    ],
+                    &fill("calc_gst_rate_note", &[&rate_text]),
+                ),
+            ]
+        }
+        "percent" => {
+            let of = num(st, "pct_p1", "")
+                .zip(num(st, "pct_y1", ""))
+                .map(|(p, y)| calc::tools::percent_of(p, y));
+            let what = num(st, "pct_x2", "")
+                .zip(num(st, "pct_y2", ""))
+                .map(|(x, y)| calc::tools::what_percent(x, y));
+            let change = num(st, "pct_a3", "")
+                .zip(num(st, "pct_b3", ""))
+                .map(|(a, b)| calc::tools::change(a, b));
+            let change_text = match change {
+                Some(c) if c > 0.0 => fill("calc_rise", &[&pct(st, Some(c))]),
+                Some(c) if c < 0.0 => fill("calc_fall", &[&pct(st, Some(-c))]),
+                Some(c) if c == 0.0 => w("calc_no_change"),
+                _ => "—".into(),
+            };
+            let d = num(st, "pct_price", "")
+                .zip(num(st, "pct_off", ""))
+                .map(|(p, o)| calc::tools::discount(p, o));
+            vec![
+                card(
+                    &w("calc_pct_of_title"),
+                    vec![
+                        tbox(st, &w("calc_percent_word"), "pct_p1", ""),
+                        tbox(st, &w("calc_of"), "pct_y1", ""),
+                    ],
+                    vec![],
+                    vec![],
+                    vec![],
+                    "",
+                ),
+                card(
+                    &w("calc_pct_of_title"),
+                    vec![],
+                    vec![],
+                    vec![],
+                    vec![answer(&w("calc_answer"), shown(st, of), true)],
+                    "",
+                ),
+                card(
+                    &w("calc_pct_what_title"),
+                    vec![
+                        tbox(st, &w("calc_number"), "pct_x2", ""),
+                        tbox(st, &w("calc_of"), "pct_y2", ""),
+                    ],
+                    vec![],
+                    vec![],
+                    vec![],
+                    "",
+                ),
+                card(
+                    &w("calc_pct_what_title"),
+                    vec![],
+                    vec![],
+                    vec![],
+                    vec![answer(&w("calc_answer"), pct(st, what), true)],
+                    "",
+                ),
+                card(
+                    &w("calc_pct_change_title"),
+                    vec![
+                        tbox(st, &w("calc_from"), "pct_a3", ""),
+                        tbox(st, &w("calc_to"), "pct_b3", ""),
+                    ],
+                    vec![],
+                    vec![],
+                    vec![],
+                    "",
+                ),
+                card(
+                    &w("calc_pct_change_title"),
+                    vec![],
+                    vec![],
+                    vec![],
+                    vec![answer(&w("calc_change"), change_text, true)],
+                    "",
+                ),
+                card(
+                    &w("calc_discount_title"),
+                    vec![
+                        tbox(st, &w("calc_price"), "pct_price", ""),
+                        tbox(st, &w("calc_percent_off"), "pct_off", ""),
+                    ],
+                    vec![],
+                    vec![],
+                    vec![],
+                    "",
+                ),
+                card(
+                    &w("calc_discount_title"),
+                    vec![],
+                    vec![],
+                    vec![],
+                    vec![
+                        answer(&w("calc_you_save"), money(st, d.map(|x| x.save)), false),
+                        answer(&w("calc_you_pay"), money(st, d.map(|x| x.pay)), true),
+                    ],
+                    "",
+                ),
+            ]
+        }
+        "split" => {
+            let (people, n) = step(st, &w("calc_people"), "split_people", 1, 99, 2);
+            let round = chips(
+                st,
+                "split_round",
+                &[("exact", w("calc_exact")), ("up", w("calc_round_up"))],
+                "exact",
+            );
+            let up = field(st, "split_round", "exact") == "up";
+            let s = num(st, "split_bill", "")
+                .map(|b| calc::tools::split(b, num(st, "split_tip", "10").unwrap_or(0.0), n, up));
+            vec![
+                card(
+                    "",
+                    vec![
+                        tbox(st, &w("calc_bill"), "split_bill", ""),
+                        tbox(st, &w("calc_tip_percent"), "split_tip", "10"),
+                    ],
+                    round,
+                    vec![people],
+                    vec![],
+                    "",
+                ),
+                card(
+                    &results,
+                    vec![],
+                    vec![],
+                    vec![],
+                    vec![
+                        answer(&w("calc_tip"), money(st, s.map(|x| x.tip)), false),
+                        answer(&w("calc_total"), money(st, s.map(|x| x.total)), false),
+                        answer(&w("calc_each"), money(st, s.map(|x| x.each)), true),
+                    ],
+                    "",
+                ),
+            ]
+        }
+        "loan" => {
+            let kind = chips(
+                st,
+                "loan_kind",
+                &[("loan", w("calc_loan")), ("save", w("calc_savings"))],
+                "loan",
+            );
+            let freqs = [
+                ("12", w("calc_monthly")),
+                ("26", w("calc_fortnightly")),
+                ("52", w("calc_weekly")),
+            ];
+            if field(st, "loan_kind", "loan") == "save" {
+                let per = chips(st, "save_per", &freqs, "12");
+                let per_year = field(st, "save_per", "12").parse::<i32>().unwrap_or(12);
+                let s = calc::tools::savings(
+                    num(st, "save_start", "").unwrap_or(0.0),
+                    num(st, "save_deposit", "").unwrap_or(0.0),
+                    num(st, "save_rate", "").unwrap_or(0.0),
+                    num(st, "save_years", "5").unwrap_or(0.0),
+                    per_year,
+                );
+                vec![
+                    card("", vec![], kind, vec![], vec![], ""),
+                    card(
+                        &w("calc_deposits"),
+                        vec![
+                            tbox(st, &w("calc_start_amount"), "save_start", ""),
+                            tbox(st, &w("calc_deposit"), "save_deposit", ""),
+                            tbox(st, &w("calc_rate"), "save_rate", ""),
+                            tbox(st, &w("calc_years"), "save_years", "5"),
+                        ],
+                        per,
+                        vec![],
+                        vec![],
+                        "",
+                    ),
+                    card(
+                        &results,
+                        vec![],
+                        vec![],
+                        vec![],
+                        vec![
+                            answer(&w("calc_balance"), money(st, s.map(|x| x.balance)), true),
+                            answer(&w("calc_put_in"), money(st, s.map(|x| x.deposited)), false),
+                            answer(
+                                &w("calc_interest_earned"),
+                                money(st, s.map(|x| x.interest)),
+                                false,
+                            ),
+                        ],
+                        &w("calc_savings_note"),
+                    ),
+                ]
+            } else {
+                let per = chips(st, "loan_per", &freqs, "12");
+                let per_year = field(st, "loan_per", "12").parse::<i32>().unwrap_or(12);
+                let l = num(st, "loan_amount", "").and_then(|a| {
+                    calc::tools::loan(
+                        a,
+                        num(st, "loan_rate", "").unwrap_or(0.0),
+                        num(st, "loan_years", "30").unwrap_or(0.0),
+                        per_year,
+                    )
+                });
+                vec![
+                    card("", vec![], kind, vec![], vec![], ""),
+                    card(
+                        &w("calc_repayments"),
+                        vec![
+                            tbox(st, &w("calc_loan_amount"), "loan_amount", ""),
+                            tbox(st, &w("calc_rate"), "loan_rate", ""),
+                            tbox(st, &w("calc_years"), "loan_years", "30"),
+                        ],
+                        per,
+                        vec![],
+                        vec![],
+                        "",
+                    ),
+                    card(
+                        &results,
+                        vec![],
+                        vec![],
+                        vec![],
+                        vec![
+                            answer(
+                                &w("calc_each_repayment"),
+                                money(st, l.map(|x| x.repayment)),
+                                true,
+                            ),
+                            answer(
+                                &w("calc_repayment_count"),
+                                l.map(|x| x.count.to_string()).unwrap_or_else(|| "—".into()),
+                                false,
+                            ),
+                            answer(&w("calc_total_paid"), money(st, l.map(|x| x.total)), false),
+                            answer(
+                                &w("calc_total_interest"),
+                                money(st, l.map(|x| x.interest)),
+                                false,
+                            ),
+                        ],
+                        &w("calc_loan_note"),
+                    ),
+                ]
+            }
+        }
+        "fuel" => {
+            let metric =
+                plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None)
+                    .metric();
+            let cents_a_litre = st.saved.settings.fuel_cents;
+            let price_label = w(if !metric {
+                "calc_price_gal"
+            } else if cents_a_litre {
+                "calc_price_cents"
+            } else {
+                "calc_price_dollars"
+            });
+            let both = chips(
+                st,
+                "fuel_both",
+                &[("one", w("calc_one_way")), ("both", w("calc_return_trip"))],
+                "one",
+            );
+            let (people, n) = step(st, &w("calc_people_sharing"), "fuel_people", 1, 99, 1);
+            let price = num(st, "fuel_price", "").map(|p| {
+                if metric && cents_a_litre {
+                    p / 100.0
+                } else {
+                    p
+                }
+            });
+            let t = num(st, "fuel_dist", "")
+                .zip(num(st, "fuel_use", ""))
+                .zip(price)
+                .and_then(|((d, u), p)| {
+                    calc::tools::trip(d, u, p, field(st, "fuel_both", "one") == "both", n, metric)
+                });
+            let litres = t
+                .map(|x| {
+                    st.marks().shown(&calc::show::format(
+                        &Num::from_f64(x.fuel),
+                        Some(1),
+                        st.saved.settings.grouping,
+                    ))
+                })
+                .unwrap_or_else(|| "—".into());
+            vec![
+                card(
+                    "",
+                    vec![
+                        tbox(
+                            st,
+                            &w(if metric {
+                                "calc_distance_km"
+                            } else {
+                                "calc_distance_mi"
+                            }),
+                            "fuel_dist",
+                            "",
+                        ),
+                        tbox(
+                            st,
+                            &w(if metric {
+                                "calc_use_l100"
+                            } else {
+                                "calc_use_mpg"
+                            }),
+                            "fuel_use",
+                            "",
+                        ),
+                        tbox(st, &price_label, "fuel_price", ""),
+                    ],
+                    both,
+                    vec![people],
+                    vec![],
+                    "",
+                ),
+                card(
+                    &results,
+                    vec![],
+                    vec![],
+                    vec![],
+                    vec![
+                        answer(
+                            &w(if metric {
+                                "calc_fuel_litres"
+                            } else {
+                                "calc_fuel_gallons"
+                            }),
+                            litres,
+                            false,
+                        ),
+                        answer(&w("calc_trip_cost"), money(st, t.map(|x| x.cost)), true),
+                        answer(&w("calc_each"), money(st, t.map(|x| x.each)), false),
+                    ],
+                    "",
+                ),
+            ]
+        }
+        "bases" => {
+            // type in any base; the others follow (0.20.4: the last box typed in wins)
+            let from = field(st, "bases_from", "10");
+            let base: u32 = from.parse().unwrap_or(10);
+            let v = calc::tools::parse_base(&field(st, &format!("bases_{base}"), ""), base);
+            let b = |label: &str, k: u32| {
+                let text = if k == base {
+                    field(st, &format!("bases_{k}"), "")
+                } else {
+                    v.map(|x| calc::tools::show_base(x, k)).unwrap_or_default()
+                };
+                ToolBox {
+                    label: label.into(),
+                    key: format!("bases_{k}").into(),
+                    text: text.into(),
+                }
+            };
+            vec![card(
+                "",
+                vec![
+                    b(&w("calc_decimal"), 10),
+                    b(&w("calc_binary"), 2),
+                    b(&w("calc_octal"), 8),
+                    b(&w("calc_hex"), 16),
+                ],
+                vec![],
+                vec![],
+                vec![],
+                &w("calc_bases_note"),
+            )]
+        }
+        _ => vec![card(
+            "",
+            vec![],
+            vec![],
+            vec![],
+            vec![],
+            &w("calc_new_coming"),
+        )],
+    }
+}
+
+/// Puts a tool's cards on screen.
+pub fn show(win: &crate::CalcWindow, st: &State) {
+    let mode = st.mode().to_string();
+    win.set_tool_cards(ModelRc::new(VecModel::from(cards(st, &mode))));
+    win.set_tool_tip(w("calc_tool_tip").into());
+    win.set_mode_name(SharedString::from(
+        calc::modes::of(&mode).map_or("", |m| m.name),
+    ));
+}
+
+/// What a box's edit means: its field, and for number bases which base was typed in.
+pub fn edited(st: &mut State, key: &str, text: &str) {
+    let text: String = text.chars().take(60).collect();
+    if let Some(b) = key.strip_prefix("bases_") {
+        st.saved.own.fields.insert("bases_from".into(), b.into());
+    }
+    st.saved.own.fields.insert(key.into(), text);
+}
+
+/// After typing in a box: only the answers (and the other boxes' text, for number bases) change, in place, so the
+/// box being typed in keeps its place and focus.
+pub fn refresh(win: &crate::CalcWindow, st: &State, typed: &str) {
+    use slint::Model;
+    let new = cards(st, st.mode());
+    let cur = win.get_tool_cards();
+    if cur.row_count() != new.len() {
+        show(win, st);
+        return;
+    }
+    for (i, n) in new.iter().enumerate() {
+        let Some(mut c) = cur.row_data(i) else {
+            continue;
+        };
+        c.answers = n.answers.clone();
+        c.note = n.note.clone();
+        for b in 0..c.boxes.row_count() {
+            if let (Some(old), Some(nb)) = (c.boxes.row_data(b), n.boxes.row_data(b)) {
+                if old.key != typed && old.text != nb.text {
+                    c.boxes.set_row_data(b, nb);
+                }
+            }
+        }
+        cur.set_row_data(i, c);
+    }
+}
