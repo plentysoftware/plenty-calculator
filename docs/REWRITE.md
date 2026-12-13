@@ -77,6 +77,10 @@ From the Kotlin code (`app/src/main/AndroidManifest.xml`, `CalcShortcuts.kt`, `M
 - **Words are 0.20.4's** (`calc_results`, `calc_gst_before`, `calc_gst_amount`, `calc_gst_with`, `calc_gst_rate_note`, `calc_pct_of_title`… see `app/src/main/kotlin/.../ToolScreens.kt` for each tool's exact layout and `crates/app/words/en.json` for the words). Money answers as 0.20.4's `CalcUi.money`: two places, Format's currency sign.
 - Then the converter (`ConverterScreen.kt`: 17 groups plus currency, type in either box, swap, save, recent, send to the calculator), then the new tools (handover §6).
 
+## Calculator's own Settings pages (14 Dec)
+
+Numbers and keys, Converter (Currency rates switch, Update the rates now, the Frankfurter credit; Clear saved to the bin, Clear recent) and Tools (GST rate, Back to 10%, Round cash to 5c, Fuel prices in, Electricity price, Paint covers, the Format note) are built from the handover's §7. The number settings are action rows that open a plenty-ui dialog with a number box (Plenty Core's rows have no number box of their own). Tools checked on the Pixel 9a.
+
 ## The converter (14 Dec, in flight)
 
 **Built and checked on the Pixel 9a (14 Dec): 71 cm = 27.9527559055 in.** Next: Currency (the ask, Frankfurter), the swap key's icon (calc_ic_swap) for the ⇄. 0.20.4's converter (`ConverterScreen.kt`) has its own keypad, so it's its own screen (7), not the tool screen: a Group row (opens the choice list of 17 groups, plus Currency once turned on), a From card and a To card (each unit opens the choice list; the active one takes the typing), saved and recent conversions as chips ("length|cm|in", 20 saved, 8 recent), and a 4 × 4 keypad from the calculator's `Keys` piece: 7 8 9 ⌫ / 4 5 6 AC / 1 2 3 Copy / ± 0 decimal Swap. Fields kept as 0.20.4's: `conv_group`, `conv_input`, `conv_active`, `conv_from_<group>`, `conv_to_<group>`. Currency asks first (Turn on / Keep off), then fetches Frankfurter over https (rates parsed by `calc::tools::rates`).

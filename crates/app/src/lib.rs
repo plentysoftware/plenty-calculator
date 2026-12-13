@@ -52,6 +52,8 @@ struct State {
     files: Option<PathBuf>,
     offset: i64,
     picker_query: String,
+    /// The number setting a dialog is open for.
+    editing: Option<String>,
     /// The converter's choice list: which (group, from, to) and its values.
     conv_choosing: Option<(String, Vec<String>)>,
 }
@@ -250,18 +252,142 @@ fn own_page(st: &State, id: &str) -> Option<Page> {
                 ],
             ))
         }
-        "calc_converter" => Some(make::page(
-            "calc_converter",
-            &w("calc_mode_converter"),
-            &w("calc_new_converter_desc"),
-            vec![make::section(None, vec![make::note(&w("calc_new_coming"))])],
-        )),
-        "calc_tools" => Some(make::page(
-            "calc_tools",
-            &w("calc_new_tools"),
-            &w("calc_new_tools_desc"),
-            vec![make::section(None, vec![make::note(&w("calc_new_coming"))])],
-        )),
+        "calc_converter" => {
+            let on = s.currency == calc::data::CURRENCY_ON;
+            let mut currency = vec![make::toggle(
+                &w("calc_currency_rates"),
+                Some(&w("calc_currency_rates_info")),
+                "currency",
+                on,
+                None,
+            )];
+            if on {
+                currency.push(make::action(
+                    &w("calc_rates_update_now"),
+                    None,
+                    "rates_update",
+                    None,
+                    false,
+                ));
+            }
+            currency.push(make::note(&w("calc_rates_credit")));
+            let saved = st.saved.data.saved.len();
+            let recent = st.saved.data.recent.len();
+            Some(make::page(
+                "calc_converter",
+                &w("calc_mode_converter"),
+                &w("calc_new_converter_desc"),
+                vec![
+                    make::section(Some(&w("calc_new_currency_label")), currency),
+                    make::section(
+                        Some(&w("calc_new_saved_recent_label")),
+                        vec![
+                            make::action(
+                                &w("calc_clear_saved"),
+                                None,
+                                "clear_saved",
+                                Some(&saved.to_string()),
+                                true,
+                            ),
+                            make::action(
+                                &w("calc_clear_recent"),
+                                None,
+                                "clear_recent",
+                                Some(&recent.to_string()),
+                                false,
+                            ),
+                        ],
+                    ),
+                ],
+            ))
+        }
+        "calc_tools" => {
+            let rate = format!(
+                "{}%",
+                st.marks()
+                    .shown(&format(&Num::from_f64(s.gst_rate), None, false))
+            );
+            let mut money_rows = vec![make::action(
+                &w("calc_new_gst_rate"),
+                None,
+                "edit_gst_rate",
+                Some(&rate),
+                false,
+            )];
+            if s.gst_rate != 10.0 {
+                money_rows.push(make::action(
+                    &w("calc_new_back_to_10"),
+                    None,
+                    "gst_back",
+                    None,
+                    false,
+                ));
+            }
+            money_rows.push(make::toggle(
+                &w("calc_new_cash_round"),
+                None,
+                "cash_round",
+                s.cash_round,
+                Some(&w("calc_new_cash_round_line")),
+            ));
+            let power = s
+                .power_price
+                .map(|p| {
+                    format!(
+                        "{} {}",
+                        st.marks().shown(&format(&Num::from_f64(p), None, false)),
+                        w("calc_new_power_price_unit")
+                    )
+                })
+                .unwrap_or_else(|| w("calc_new_not_set"));
+            let paint = format!(
+                "{} {}",
+                st.marks()
+                    .shown(&format(&Num::from_f64(s.paint_cover), None, false)),
+                w("calc_new_paint_cover_unit")
+            );
+            Some(make::page(
+                "calc_tools",
+                &w("calc_new_tools"),
+                &w("calc_new_tools_desc"),
+                vec![
+                    make::section(Some(&w("calc_new_money_label")), money_rows),
+                    make::section(
+                        Some(&w("calc_new_trip_power_label")),
+                        vec![
+                            make::choice(
+                                &w("calc_new_fuel_in"),
+                                None,
+                                "fuel_cents",
+                                vec![
+                                    (b(true), w("calc_new_cents_litre")),
+                                    (b(false), w("calc_new_dollars_litre")),
+                                ],
+                                b(s.fuel_cents),
+                            ),
+                            make::action(
+                                &w("calc_new_power_price"),
+                                Some(&w("calc_new_power_price_line")),
+                                "edit_power_price",
+                                Some(&power),
+                                false,
+                            ),
+                        ],
+                    ),
+                    make::section(
+                        Some(&w("calc_new_paint_label")),
+                        vec![make::action(
+                            &w("calc_new_paint_cover"),
+                            Some(&w("calc_new_paint_cover_line")),
+                            "edit_paint_cover",
+                            Some(&paint),
+                            false,
+                        )],
+                    ),
+                    make::section(None, vec![make::note(&w("calc_new_tools_foot"))]),
+                ],
+            ))
+        }
         _ => None,
     }
 }
@@ -279,6 +405,15 @@ fn set_own(st: &mut State, key: &str, v: &Value) -> bool {
         ("keep_history", _) => s.keep_history = on,
         ("places", Value::Int(p)) => s.places = (*p).clamp(-1, 10),
         ("start_in", Value::Text(t)) => s.start_in = t.clone(),
+        ("cash_round", _) => s.cash_round = on,
+        ("fuel_cents", _) => s.fuel_cents = on,
+        ("currency", _) => {
+            s.currency = if on {
+                calc::data::CURRENCY_ON
+            } else {
+                calc::data::CURRENCY_OFF
+            }
+        }
         _ => return false,
     }
     true
@@ -727,6 +862,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         files,
         offset,
         picker_query: String::new(),
+        editing: None,
         conv_choosing: None,
     }));
     {
@@ -1227,6 +1363,33 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             );
         });
     }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_edited_number(move |text| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            let v = s.marks().number(&text);
+            match s.editing.take().as_deref() {
+                Some("edit_gst_rate") => {
+                    if let Some(v) = v.filter(|v| (0.0..=100.0).contains(v)) {
+                        s.saved.settings.gst_rate = v;
+                    }
+                }
+                Some("edit_power_price") => {
+                    s.saved.settings.power_price = v.filter(|v| *v > 0.0 && *v < 10_000.0)
+                }
+                Some("edit_paint_cover") => {
+                    if let Some(v) = v.filter(|v| *v > 0.0 && *v <= 100.0) {
+                        s.saved.settings.paint_cover = v;
+                    }
+                }
+                _ => {}
+            }
+            s.keep();
+            show_settings(&win, &s);
+        });
+    }
     // the converter
     {
         let w2 = win.as_weak();
@@ -1404,6 +1567,57 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                 Tapped::Set(k, v) => set_value(&k, &v),
                 Tapped::Action(id) => match id.as_str() {
                     "clear_history" => win.set_dialog(2),
+                    "edit_gst_rate" | "edit_power_price" | "edit_paint_cover" => {
+                        let s = st.borrow();
+                        let (title, now) = match id.as_str() {
+                            "edit_gst_rate" => {
+                                (w("calc_new_gst_rate"), Some(s.saved.settings.gst_rate))
+                            }
+                            "edit_power_price" => {
+                                (w("calc_new_power_price"), s.saved.settings.power_price)
+                            }
+                            _ => (
+                                w("calc_new_paint_cover"),
+                                Some(s.saved.settings.paint_cover),
+                            ),
+                        };
+                        win.set_edit_title(title.clone().into());
+                        win.set_edit_label(title.into());
+                        win.set_edit_text(
+                            now.map(|v| s.marks().shown(&format(&Num::from_f64(v), None, false)))
+                                .unwrap_or_default()
+                                .into(),
+                        );
+                        drop(s);
+                        st.borrow_mut().editing = Some(id.clone());
+                        win.set_dialog(3);
+                    }
+                    "gst_back" => {
+                        let mut s = st.borrow_mut();
+                        s.saved.settings.gst_rate = 10.0;
+                        s.keep();
+                    }
+                    "clear_saved" => {
+                        let mut s = st.borrow_mut();
+                        let gone = std::mem::take(&mut s.saved.data.saved);
+                        if !gone.is_empty() {
+                            let data = serde_json::Value::from(gone.clone()).to_string();
+                            s.saved.bin.push(plenty_store::takeover::BinEntry {
+                                id: format!("saved-{}", now_ms()),
+                                kind: calc::data::BIN_SAVED.into(),
+                                title: count("calc_bin_saved", gone.len()),
+                                detail: w("calc_clear_saved"),
+                                at: now_ms(),
+                                data,
+                            });
+                        }
+                        s.keep();
+                    }
+                    "clear_recent" => {
+                        let mut s = st.borrow_mut();
+                        s.saved.data.recent.clear();
+                        s.keep();
+                    }
                     "bin" => {
                         show_bin(&win, &st.borrow());
                         win.set_screen(5);
@@ -1481,6 +1695,15 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                 let e = s.saved.bin.remove(i);
                 if e.kind == calc::data::BIN_SUM || e.kind == calc::data::BIN_HISTORY {
                     s.saved.data.history.put_back(&e.data);
+                } else if e.kind == calc::data::BIN_SAVED {
+                    if let Ok(back) = serde_json::from_str::<Vec<String>>(&e.data) {
+                        for c in back.into_iter().filter(|c| calc::data::is_conversion(c)) {
+                            if !s.saved.data.saved.contains(&c) {
+                                s.saved.data.saved.push(c);
+                            }
+                        }
+                        s.saved.data.saved.truncate(calc::data::MAX_SAVED);
+                    }
                 }
                 s.keep();
             }

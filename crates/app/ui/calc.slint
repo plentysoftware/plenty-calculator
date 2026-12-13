@@ -98,7 +98,7 @@ export component CalcWindow inherits PlentyWindow {
     // where Back comes home to: the calculator (0), a tool (6) or the converter (7)
     in property <int> home: 0;
     in-out property <int> screen: 2; // 0 main, 1 settings, 2 first open, 3 switch to, 4 history, 5 bin, 6 a tool, 7 the converter
-    in-out property <int> dialog; // 0 none, 1 choice, 2 clear history
+    in-out property <int> dialog; // 0 none, 1 choice, 2 clear history, 3 a number setting
     in-out property <int> menu; // 0 none, 1 the display's, 2 history's ⋮, 3 a sum's
     in-out property <string> message;
     in property <bool> long-messages;
@@ -189,6 +189,11 @@ export component CalcWindow inherits PlentyWindow {
     in property <[string]> choice-options;
     in-out property <int> choice-index;
     callback chose(int);
+    // a number setting's dialog (GST rate, Electricity price, Paint covers)
+    in property <string> edit-title;
+    in property <string> edit-label;
+    in-out property <string> edit-text;
+    callback edited-number(string);
 
     // the bin
     in property <[BinItem]> bin-items;
@@ -573,6 +578,14 @@ export component CalcWindow inherits PlentyWindow {
         for name[i] in root.choice-options: Choice { label: name; chosen: root.choice-index == i; clicked => { root.choice-index = i; } }
         main => { root.dialog = 0; root.chose(root.choice-index); }
         cancel => { root.dialog = 0; root.chose(-1); }
+    }
+
+    if root.dialog == 3: Dialog {
+        title: root.edit-title;
+        main-label: root.w-use;
+        TextBox { label: root.edit-label; input-type: InputType.decimal; text <=> root.edit-text; }
+        main => { root.dialog = 0; root.edited-number(root.edit-text); }
+        cancel => { root.dialog = 0; }
     }
 
     if root.dialog == 2: Dialog {
