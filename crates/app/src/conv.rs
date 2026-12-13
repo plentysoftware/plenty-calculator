@@ -35,7 +35,7 @@ pub fn group(st: &State) -> Group {
                 "EUR".to_string()
             };
             let to = if from == "USD" { "EUR" } else { "USD" };
-            let mut g = units::currency(rates, str::to_string, &from, to);
+            let mut g = units::currency(rates, plenty_ui::region::currency_name, &from, to);
             g.name = w("calc_currency");
             return g;
         }
@@ -325,7 +325,13 @@ pub fn options(st: &State, which: &str) -> (String, Vec<(String, String)>, usize
 pub fn chose(st: &mut State, which: &str, value: &str) {
     let g = group(st);
     match which {
-        "group" => set(st, "conv_group", value),
+        "group" => {
+            // a new group starts with nothing typed
+            if field(st, "conv_group", "length") != value {
+                set(st, "conv_input", "");
+            }
+            set(st, "conv_group", value);
+        }
         "from" => set(st, &format!("conv_from_{}", g.id), value),
         _ => set(st, &format!("conv_to_{}", g.id), value),
     }
