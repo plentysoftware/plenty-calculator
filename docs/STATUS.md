@@ -2,13 +2,15 @@
 
 ## Version
 
-0.20.4 (beta) is out (Kotlin). **0.21.0 (beta), the Rust rewrite**, is on the `rust` branch, nearly ready (progress and every decision in `docs/REWRITE.md`).
+**0.21.0 (beta), released 14 December 2026: rewritten in Rust** on Plenty Core 0.10.3. On GitHub (signed with the same key as 0.20.4, version code 11) and F-Droid. 0.20.4 stays on GitHub as the fallback; the older releases (0.20.3, 0.20.1, 0.20.0, 0.4.0, 0.3.0, 0.2.0, 0.1.2, 0.1.1, 0.1.0) were removed and their tags kept.
 
-## The rewrite (14 December 2026)
+## Checks it passed
 
-- Everything 0.20.4 did, on Plenty Core (its `main`, to be tagged 0.10.3), plus the handover's new tools, Switch to, the History screen and Backups.
-- Checked on the Pixel 9a: the calculator and tools, the converter with currency, Settings and every shared action, the colour wheel, Export everything and Choose what to export or import, Transfer between devices (a protected copy, Share, the QR code), Backups and the backup password, App lock (PIN and pattern, carried over from 0.20.4), History's choosing several, Time maths' This week.
-- Left before 0.21.0: the takeover test (GitHub Actions `Takeover`), all six screens green, then the release.
+- The takeover test (GitHub Actions `Takeover`): the real 0.20.4 worked out 12 × 3 =, 0.21.0 went over it, no first open, "12 × 3 = 36" in History.
+- All six screens (normal, large text, small phone, tablet, sideways, dark), the build and the app's own tests.
+- On the Pixel 9a: every new piece (see `docs/REWRITE.md`).
+
+The APK is now 52.8 MB (0.20.4 was 6.6 MB): the Rust engine is built in for three kinds of phone processor.
 
 ## Held (waiting for Declan's go)
 
