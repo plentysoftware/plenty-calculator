@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 mod conv;
+mod everything;
 mod new_tools_ui;
 mod store;
 mod tools_ui;
@@ -1619,6 +1620,23 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             win.set_message(said.into());
         });
     }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_everything_in(move |b64| {
+            let Some(win) = w2.upgrade() else { return };
+            use base64::Engine;
+            let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(b64.as_bytes()) else {
+                return;
+            };
+            let mut s = st.borrow_mut();
+            let said = everything::import(&mut s, &bytes);
+            s.keep();
+            apply_theme(&win, &s.saved.shared.choices, true, BAR, ACCENT);
+            show_settings(&win, &s);
+            win.set_message(said.into());
+        });
+    }
     // the converter
     {
         let w2 = win.as_weak();
@@ -1874,6 +1892,50 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                             });
                         }
                         s.keep();
+                    }
+                    "choose_export" | "move_save" | "move_share" => {
+                        let s = st.borrow();
+                        let local = now_ms() + s.offset;
+                        let stamp = export_stamp(local);
+                        let day = stamp.get(..10).unwrap_or("export").to_string();
+                        if let Some(bytes) = everything::export(&s, &stamp, now_ms()) {
+                            let w3 = win.as_weak();
+                            phone.save_file(
+                                &everything::file_name(&day),
+                                bytes,
+                                Box::new(move |ok| {
+                                    let _ = slint::invoke_from_event_loop(move || {
+                                        if let (Some(win), true) = (w3.upgrade(), ok) {
+                                            win.set_message(w("calc_new_saved_file").into());
+                                        }
+                                    });
+                                }),
+                            );
+                        }
+                    }
+                    "choose_import" | "move_from_file" => {
+                        let w3 = win.as_weak();
+                        phone.open_file(Box::new(move |bytes| {
+                            let Some(bytes) = bytes else { return };
+                            let _ = slint::invoke_from_event_loop(move || {
+                                if let Some(win) = w3.upgrade() {
+                                    use base64::Engine;
+                                    win.invoke_everything_in(
+                                        base64::engine::general_purpose::STANDARD
+                                            .encode(&bytes)
+                                            .into(),
+                                    );
+                                }
+                            });
+                        }));
+                    }
+                    "whats_stored" => {
+                        let s = st.borrow();
+                        win.set_confirm_title(plenty_ui::words::word("plenty_whats_stored").into());
+                        win.set_confirm_body(everything::whats_stored(&s).into());
+                        win.set_confirm_button("OK".into());
+                        win.set_confirm_danger(false);
+                        win.set_dialog(5);
                     }
                     "calc_export" => {
                         let s = st.borrow();
