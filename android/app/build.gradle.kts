@@ -27,6 +27,15 @@ android {
         }
     }
     packaging { jniLibs { useLegacyPackaging = false } }
+    // one APK per phone processor (Declan, 14 December 2026): about a third the size of one APK carrying all three
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "x86_64", "arm64-v8a")
+            isUniversalApk = false
+        }
+    }
     buildTypes {
         // built here to check on the phone: its own ID beside the real app, signed with this computer's key
         debug {
@@ -42,3 +51,19 @@ android {
 }
 
 dependencies { implementation(project(":shell")) }
+
+// Each processor's APK gets its own version code: VERSION_CODE × 10, plus 1 (armeabi-v7a, old 32-bit phones),
+// 2 (x86_64, emulators and a few tablets) or 3 (arm64-v8a, nearly every phone). arm64 is highest, so F-Droid gives an
+// arm64 phone the arm64 APK; every code is above 0.21.0's 11, so phones that have it update.
+val abiCodes = mapOf("armeabi-v7a" to 1, "x86_64" to 2, "arm64-v8a" to 3)
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters
+                .find { it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI }
+                ?.identifier
+            val extra = abiCodes[abi] ?: return@forEach
+            output.versionCode.set(props.getProperty("VERSION_CODE").toInt() * 10 + extra)
+        }
+    }
+}
