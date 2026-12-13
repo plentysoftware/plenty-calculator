@@ -115,6 +115,9 @@ export component CalcWindow inherits PlentyWindow {
     in property <int> result-kind; // 0 the answer as you type (quiet), 1 the answer, 2 a problem
     in property <[KeyData]> basic-keys;
     in property <[KeyData]> sci-keys;
+    in property <[KeyData]> sci-keys-wide;
+    // the phone turned: every key at once, the display and scientific keys beside the basic ones
+    property <bool> sideways: root.width > root.height;
     callback key(string);
     callback key-held(string);
     callback display-held();
@@ -238,7 +241,8 @@ export component CalcWindow inherits PlentyWindow {
                 if root.keep-history: IconButton { icon: @image-url("icons/history.svg"); label: root.w-history; clicked => { root.open-history(); } }
                 IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/gear.svg"); label: root.w-settings; clicked => { root.open-settings(); } }
             }
-            VerticalLayout {
+            if !root.sideways: VerticalLayout {
+                vertical-stretch: 1;
                 padding: PlentyTheme.gap;
                 padding-bottom: PlentyTheme.inset-bottom + PlentyTheme.gap;
                 spacing: root.scientific ? 8px : 12px;
@@ -293,6 +297,40 @@ export component CalcWindow inherits PlentyWindow {
                     vertical-stretch: root.scientific ? 1 : 1.4;
                     keys: root.basic-keys;
                     columns: 4;
+                    del-icon: @image-url("icons/backspace.svg");
+                    pressed(id) => { root.key(id); }
+                    held(id) => { root.key-held(id); }
+                }
+            }
+            if root.sideways: HorizontalLayout {
+                vertical-stretch: 1;
+                padding: PlentyTheme.gap;
+                padding-bottom: PlentyTheme.inset-bottom + PlentyTheme.gap;
+                spacing: 10px;
+                VerticalLayout {
+                    horizontal-stretch: 1.2;
+                    spacing: 8px;
+                    Rectangle {
+                        vertical-stretch: 1;
+                        border-radius: 20px * PlentyTheme.corner;
+                        background: PlentyTheme.card;
+                        accessible-role: AccessibleRole.text;
+                        accessible-label: root.expression + ". " + root.result;
+                        VerticalLayout {
+                            padding: 14px;
+                            alignment: end;
+                            if root.status-line != "": Text { text: root.status-line; color: PlentyTheme.quiet; font-size: 0.857rem; accessible-role: none; }
+                            Text { text: root.expression; color: root.expression-quiet ? PlentyTheme.quiet : PlentyTheme.text; font-size: 1.571rem; horizontal-alignment: right; wrap: word-wrap; accessible-role: none; }
+                            if root.result != "": Text { text: root.result; color: root.result-kind == 2 ? PlentyTheme.danger : root.result-kind == 1 ? PlentyTheme.text : PlentyTheme.quiet; font-size: 2.0rem; horizontal-alignment: right; accessible-role: none; }
+                        }
+                    }
+                    Keys { keys: root.sci-keys-wide; columns: 5; small: true; pressed(id) => { root.key(id); } held(id) => { root.key-held(id); } }
+                }
+                Keys {
+                    horizontal-stretch: 1;
+                    keys: root.basic-keys;
+                    columns: 4;
+                    small: true;
                     del-icon: @image-url("icons/backspace.svg");
                     pressed(id) => { root.key(id); }
                     held(id) => { root.key-held(id); }

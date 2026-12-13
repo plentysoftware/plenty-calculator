@@ -509,6 +509,21 @@ fn sci_keys(st: &State) -> Vec<KeyData> {
     ]
 }
 
+/// Sideways: the same scientific keys and more (0.20.4's landscape keys).
+fn sci_keys_wide(st: &State) -> Vec<KeyData> {
+    let mut k = sci_keys(st);
+    let memory = k.split_off(15);
+    k.extend([
+        key("inv", "1/x", &w("calc_inverse"), 4),
+        key("abs", "|x|", &w("calc_abs"), 4),
+        key("ee", "EE", &w("calc_ee"), 4),
+        key("ans", "Ans", &w("calc_ans"), 4),
+        key("rand", "Rand", &w("calc_random"), 4),
+    ]);
+    k.extend(memory);
+    k
+}
+
 pub(crate) fn why(x: calc::Why) -> String {
     w(match x {
         calc::Why::DivideByZero => "calc_divide_by_zero",
@@ -527,6 +542,7 @@ fn refresh(win: &CalcWindow, st: &State) {
     win.set_keep_history(st.saved.settings.keep_history);
     win.set_basic_keys(ModelRc::new(VecModel::from(basic_keys(st))));
     win.set_sci_keys(ModelRc::new(VecModel::from(sci_keys(st))));
+    win.set_sci_keys_wide(ModelRc::new(VecModel::from(sci_keys_wide(st))));
     let mut status = Vec::new();
     if sci {
         status.push(w(if st.degrees() {
@@ -600,6 +616,11 @@ fn press(st: &mut State, id: &str) -> Option<String> {
         "sq" => p.postfix(calc::SQUARE),
         "fact" => p.postfix(calc::FACT),
         "pi" => p.constant(calc::PI_KEY),
+        "inv" => p.postfix(calc::INVERSE),
+        "abs" => p.function("abs("),
+        "ee" => p.exponent(),
+        "ans" => p.constant(calc::ANS),
+        "rand" => p.constant(calc::RAND),
         "e" => p.constant(calc::E_KEY),
         "sin" | "cos" | "tan" | "log" | "ln" | "sqrt" => {
             let second = st.second;
@@ -1049,6 +1070,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                 &[
                     (w("calc_copy"), false),
                     (w("calc_paste"), false),
+                    (w("calc_convert_this"), false),
                     (
                         w(if s.saved.settings.fractions {
                             "calc_show_decimals"
@@ -1094,6 +1116,29 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                     }
                 }
                 (1, 2) => {
+                    // Convert this: the number on screen into the converter's From box
+                    if let Some(v) = s.pad.current_value(deg) {
+                        let text = calc::show::format(&v, None, false).replace('−', "-");
+                        let text = text.trim_start_matches('-').to_string();
+                        let neg = v.is_negative();
+                        s.saved.own.fields.insert(
+                            "conv_input".into(),
+                            if neg { format!("−{text}") } else { text },
+                        );
+                        s.saved
+                            .own
+                            .fields
+                            .insert("conv_active".into(), "from".into());
+                        let old = s.mode().to_string();
+                        plenty_ui::picker::used(&mut s.saved.recent_modes, &old, 8);
+                        s.saved.own.mode = "converter".into();
+                        s.keep();
+                        conv::show(&win, &s);
+                        win.set_home(7);
+                        win.set_screen(7);
+                    }
+                }
+                (1, 3) => {
                     s.saved.settings.fractions = !s.saved.settings.fractions;
                     s.keep();
                 }
