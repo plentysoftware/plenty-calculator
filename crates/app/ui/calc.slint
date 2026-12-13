@@ -489,10 +489,15 @@ export component CalcWindow inherits PlentyWindow {
                                     input-type: InputType.decimal;
                                     edited(t) => { root.tool-edited(b.key, t); }
                                 }
-                                if c.chips.length > 0: HorizontalLayout {
-                                    spacing: 8px;
-                                    alignment: start;
-                                    for ch in c.chips: Chip { label: ch.label; chosen: ch.on; clicked => { root.tool-chip(ch.key, ch.value); } }
+                                // a long row (Pay's six periods) scrolls sideways inside the card, never widening the page
+                                if c.chips.length > 0: Flickable {
+                                    height: chiprow.preferred-height;
+                                    viewport-width: max(self.width, chiprow.preferred-width);
+                                    chiprow := HorizontalLayout {
+                                        spacing: 8px;
+                                        alignment: start;
+                                        for ch in c.chips: Chip { label: ch.label; chosen: ch.on; clicked => { root.tool-chip(ch.key, ch.value); } }
+                                    }
                                 }
                                 for s in c.steps: Stepper { label: s.label; value: s.value; stepped(by) => { root.tool-step(s.key, by); } }
                             }

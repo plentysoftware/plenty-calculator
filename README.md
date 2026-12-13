@@ -35,10 +35,13 @@
 
 
 <p align="center">
-  <img src="https://apps.plentysoftware.org/calculator/shots/1.webp" width="200" alt="Plenty Calculator: main screen">
-  <img src="https://apps.plentysoftware.org/calculator/shots/2.webp" width="200" alt="Plenty Calculator: .">
-  <img src="https://apps.plentysoftware.org/calculator/shots/3.webp" width="200" alt="Plenty Calculator: =">
-  <img src="https://apps.plentysoftware.org/calculator/shots/4.webp" width="200" alt="Plenty Calculator: main screen, dark">
+  <img src="docs/screenshots/1-basic.png" width="200" alt="Plenty Calculator: The calculator">
+  <img src="docs/screenshots/2-switch-to.png" width="200" alt="Plenty Calculator: Switch to: every mode and tool">
+  <img src="docs/screenshots/3-history.png" width="200" alt="Plenty Calculator: History">
+  <img src="docs/screenshots/4-converter.png" width="200" alt="Plenty Calculator: The converter, with currency">
+  <img src="docs/screenshots/5-pay.png" width="200" alt="Plenty Calculator: Pay, one of the new tools">
+  <img src="docs/screenshots/6-settings.png" width="200" alt="Plenty Calculator: Settings">
+  <img src="docs/screenshots/7-make-it-yours.png" width="200" alt="Plenty Calculator: Make it yours">
 </p>
 
 Plenty Calculator is a clean calculator that grows into a full toolkit: Basic and Scientific, a converter with 18 kinds of units (currency included), and sixteen everyday tools, from GST, tip and split and loans to pay, time sheets, power costs, paint and statistics. Everything works offline; only currency goes online, and only once you turn it on.
