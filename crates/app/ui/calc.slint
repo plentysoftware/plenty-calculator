@@ -240,6 +240,13 @@ export component CalcWindow inherits PlentyWindow {
     in property <string> w-pass-set;
     callback password-done(string, string);
     callback backup-folder-picked(string);
+    // a locked backup's password
+    in-out property <string> unlock-pass;
+    in property <string> unlock-problem;
+    in property <string> w-unlock-title;
+    in property <string> w-unlock-body;
+    in property <string> w-unlock-open;
+    callback unlock-done(string);
 
     // the bin
     in property <[BinItem]> bin-items;
@@ -676,6 +683,15 @@ export component CalcWindow inherits PlentyWindow {
         Text { text: root.w-currency-off-text; color: PlentyTheme.text; font-size: 1.143rem; wrap: word-wrap; }
         main => { root.dialog = 0; root.currency-answer(true); }
         cancel => { root.dialog = 0; root.currency-answer(false); }
+    }
+
+    if root.dialog == 8: Dialog {
+        title: root.w-unlock-title;
+        main-label: root.w-unlock-open;
+        Text { text: root.w-unlock-body; color: PlentyTheme.text; font-size: 1.143rem; wrap: word-wrap; }
+        TextBox { label: root.w-pass-label; input-type: InputType.password; text <=> root.unlock-pass; problem: root.unlock-problem; }
+        main => { root.unlock-done(root.unlock-pass); }
+        cancel => { root.unlock-pass = ""; root.dialog = 0; }
     }
 
     if root.dialog == 7: Dialog {

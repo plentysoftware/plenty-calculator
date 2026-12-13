@@ -64,6 +64,8 @@ struct State {
     conv_choosing: Option<(String, Vec<String>)>,
     /// A backup password is set (asked of the Keystore at start and when it changes).
     backup_password: bool,
+    /// A locked file waiting for its password.
+    locked_file: Option<Vec<u8>>,
 }
 
 impl State {
@@ -866,6 +868,16 @@ fn show_history(win: &CalcWindow, st: &mut State) {
     win.set_hist_lines(ModelRc::new(VecModel::from(lines)));
 }
 
+/// A file brought in (Import, a backup): what it held goes in, and what happened is said.
+fn bring_in(win: &CalcWindow, st: &Rc<RefCell<State>>, bytes: &[u8]) {
+    let mut s = st.borrow_mut();
+    let said = everything::import(&mut s, bytes);
+    s.keep();
+    apply_theme(win, &s.saved.shared.choices, true, BAR, ACCENT);
+    show_settings(win, &s);
+    win.set_message(said.into());
+}
+
 fn show_settings(win: &CalcWindow, st: &State) {
     let cx = st.ctx();
     let page = st.nav.page(&st.saved.shared, &cx, &|id| own_page(st, id));
@@ -995,6 +1007,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         editing: None,
         conv_choosing: None,
         backup_password: phone.has_backup_password(),
+        locked_file: None,
     }));
     {
         let mut s = st.borrow_mut();
@@ -1651,12 +1664,36 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(b64.as_bytes()) else {
                 return;
             };
-            let mut s = st.borrow_mut();
-            let said = everything::import(&mut s, &bytes);
-            s.keep();
-            apply_theme(&win, &s.saved.shared.choices, true, BAR, ACCENT);
-            show_settings(&win, &s);
-            win.set_message(said.into());
+            if plenty_crypto::locked::is_locked(&bytes) {
+                // a locked backup: its password first
+                st.borrow_mut().locked_file = Some(bytes);
+                win.set_unlock_pass(Default::default());
+                win.set_unlock_problem(Default::default());
+                win.set_dialog(8);
+                return;
+            }
+            bring_in(&win, &st, &bytes);
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_unlock_done(move |pass| {
+            let Some(win) = w2.upgrade() else { return };
+            let Some(file) = st.borrow().locked_file.clone() else {
+                return;
+            };
+            match plenty_crypto::locked::unlock(&file, &pass) {
+                Ok(plain) => {
+                    st.borrow_mut().locked_file = None;
+                    win.set_unlock_pass(Default::default());
+                    win.set_dialog(0);
+                    bring_in(&win, &st, &plain);
+                }
+                Err(_) => {
+                    win.set_unlock_problem(plenty_ui::words::word("plenty_protect_wrong").into())
+                }
+            }
         });
     }
     // the converter
@@ -1846,6 +1883,11 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         win.set_w_pass_label(word("plenty_protect_password").into());
         win.set_w_again_label(word("plenty_protect_again").into());
         win.set_w_pass_set(word("plenty_protect_lock").into());
+        win.set_w_unlock_title(word("plenty_protect_open_title").into());
+        win.set_w_unlock_body(
+            plenty_ui::words::fill("plenty_protect_open_body", &["this backup"]).into(),
+        );
+        win.set_w_unlock_open(word("plenty_protect_open").into());
     }
     {
         let w2 = win.as_weak();

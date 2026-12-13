@@ -156,6 +156,7 @@ mod tests {
             editing: None,
             conv_choosing: None,
             backup_password: false,
+            locked_file: None,
         }
     }
 

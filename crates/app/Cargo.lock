@@ -3720,6 +3720,7 @@ dependencies = [
  "calc",
  "jiff",
  "plenty-backup",
+ "plenty-crypto",
  "plenty-shell",
  "plenty-store",
  "plenty-sync",
