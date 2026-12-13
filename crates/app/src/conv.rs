@@ -21,9 +21,26 @@ fn set(st: &mut State, key: &str, v: &str) {
     st.saved.own.fields.insert(key.into(), v.into());
 }
 
-/// The group on screen (Length to start with).
+/// The group on screen (Length to start with); Currency once it's on and the rates are here.
 pub fn group(st: &State) -> Group {
-    units::group(&field(st, "conv_group", "length")).unwrap_or_else(|| {
+    let id = field(st, "conv_group", "length");
+    if id == units::CURRENCY {
+        if let Some((rates, _, _)) = &st.saved.rates {
+            let mine =
+                plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None)
+                    .currency();
+            let from = if rates.contains_key(&mine) {
+                mine
+            } else {
+                "EUR".to_string()
+            };
+            let to = if from == "USD" { "EUR" } else { "USD" };
+            let mut g = units::currency(rates, str::to_string, &from, to);
+            g.name = w("calc_currency");
+            return g;
+        }
+    }
+    units::group(&id).unwrap_or_else(|| {
         units::groups().into_iter().next().unwrap_or(Group {
             id: "length".into(),
             name: "Length".into(),
@@ -32,6 +49,14 @@ pub fn group(st: &State) -> Group {
             to: "in".into(),
         })
     })
+}
+
+/// Whether the rates need fetching: none yet, or older than 6 hours (0.20.4).
+pub fn need_rates(st: &State, now: i64) -> bool {
+    st.saved
+        .rates
+        .as_ref()
+        .is_none_or(|(_, _, at)| now - at > 6 * 3_600_000)
 }
 
 fn from_id(st: &State, g: &Group) -> String {
@@ -263,10 +288,11 @@ pub fn options(st: &State, which: &str) -> (String, Vec<(String, String)>, usize
     let g = group(st);
     match which {
         "group" => {
-            let all: Vec<(String, String)> = units::groups()
+            let mut all: Vec<(String, String)> = units::groups()
                 .into_iter()
                 .map(|g| (g.id, g.name))
                 .collect();
+            all.push((units::CURRENCY.into(), w("calc_currency")));
             let at = all.iter().position(|(id, _)| *id == g.id).unwrap_or(0);
             (w("calc_mode_converter"), all, at)
         }
