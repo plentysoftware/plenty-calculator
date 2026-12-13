@@ -136,7 +136,25 @@ impl State {
                 "serde_json".into(),
             ],
             internet: false,
-            your_data: vec![],
+            your_data: vec![make::section(
+                Some(&w("calc_new_data_label")),
+                vec![
+                    make::action(
+                        &w("calc_new_export"),
+                        Some(&w("calc_new_export_info")),
+                        "calc_export",
+                        None,
+                        false,
+                    ),
+                    make::action(
+                        &w("calc_new_import"),
+                        Some(&w("calc_new_import_info")),
+                        "calc_import",
+                        None,
+                        false,
+                    ),
+                ],
+            )],
         }
     }
 }
@@ -674,6 +692,21 @@ fn fetch_rates(win: &CalcWindow) {
             }
         });
     });
+}
+
+/// "2026-12-14-0930" for the export file's name, from local milliseconds.
+fn export_stamp(local_ms: i64) -> String {
+    match jiff::Timestamp::from_millisecond(local_ms).map(|t| t.to_zoned(jiff::tz::TimeZone::UTC)) {
+        Ok(z) => format!(
+            "{:04}-{:02}-{:02}-{:02}{:02}",
+            z.year(),
+            z.month(),
+            z.day(),
+            z.hour(),
+            z.minute()
+        ),
+        Err(_) => "export".into(),
+    }
 }
 
 fn now_ms() -> i64 {
@@ -1453,6 +1486,23 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             }
         });
     }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_imported(move |text| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            let said = match s.saved.data.import(text.as_bytes()) {
+                calc::data::Imported::Added(n) => count("calc_imported", n),
+                calc::data::Imported::Nothing => w("calc_import_nothing"),
+                calc::data::Imported::Extras => w("calc_import_extras"),
+                calc::data::Imported::TooBig => w("calc_import_too_big"),
+                calc::data::Imported::NotHistory => w("calc_not_history"),
+            };
+            s.keep();
+            win.set_message(said.into());
+        });
+    }
     // the converter
     {
         let w2 = win.as_weak();
@@ -1676,6 +1726,36 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         }
                         s.keep();
                     }
+                    "calc_export" => {
+                        let s = st.borrow();
+                        let stamp = export_stamp(now_ms() + s.offset);
+                        let bytes = s.saved.data.export().into_bytes();
+                        let w3 = win.as_weak();
+                        phone.save_file(
+                            &calc::data::Data::file_name(&stamp),
+                            bytes,
+                            Box::new(move |ok| {
+                                let _ = slint::invoke_from_event_loop(move || {
+                                    if let (Some(win), true) = (w3.upgrade(), ok) {
+                                        win.set_message(w("calc_new_saved_file").into());
+                                    }
+                                });
+                            }),
+                        );
+                    }
+                    "calc_import" => {
+                        let w3 = win.as_weak();
+                        phone.open_file(Box::new(move |bytes| {
+                            let Some(bytes) = bytes else { return };
+                            let _ = slint::invoke_from_event_loop(move || {
+                                if let Some(win) = w3.upgrade() {
+                                    win.invoke_imported(
+                                        String::from_utf8_lossy(&bytes).to_string().into(),
+                                    );
+                                }
+                            });
+                        }));
+                    }
                     "rates_update" => {
                         win.set_message(w("calc_rates_updating").into());
                         fetch_rates(&win);
@@ -1837,6 +1917,10 @@ pub trait Phone {
         now: (i32, u32, u32),
         then: Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>,
     );
+    /// Saves `bytes` as a file the person names and places; `then` says whether it was saved.
+    fn save_file(&self, name: &str, bytes: Vec<u8>, then: Box<dyn FnOnce(bool) + Send>);
+    /// Opens a file the person picks; `then` gets its bytes.
+    fn open_file(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>);
 }
 
 #[cfg(target_os = "android")]

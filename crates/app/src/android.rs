@@ -7,31 +7,50 @@ use plenty_sync::calendar_bridge::Zone;
 
 use crate::CalcWindow;
 
-struct Android(ShellPhone);
+struct Android(&'static ShellPhone);
+
+/// The phone, kept for answers that come later (a picker's).
+static PHONE: std::sync::OnceLock<ShellPhone> = std::sync::OnceLock::new();
 
 impl crate::Phone for Android {
     fn opened_at(&self) -> Option<String> {
         // 0.20.4's pinned shortcuts carry the mode in their own extra
-        plenty_shell::widget::opened_at(&self.0, &[calc::modes::OLD_EXTRA])
+        plenty_shell::widget::opened_at(self.0, &[calc::modes::OLD_EXTRA])
     }
     fn open_link(&self, url: &str) {
-        let _ = plenty_shell::files::open_link(&self.0, url);
+        let _ = plenty_shell::files::open_link(self.0, url);
     }
     fn copy(&self, text: &str) {
-        let _ = plenty_shell::files::copy_text(&self.0, "Plenty Calculator", text);
+        let _ = plenty_shell::files::copy_text(self.0, "Plenty Calculator", text);
     }
     fn paste(&self) -> Option<String> {
-        plenty_shell::files::paste_text(&self.0)
+        plenty_shell::files::paste_text(self.0)
     }
     fn tick(&self) {
-        plenty_shell::files::tick(&self.0);
+        plenty_shell::files::tick(self.0);
     }
     fn pick_date(
         &self,
         now: (i32, u32, u32),
         then: Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>,
     ) {
-        let _ = plenty_shell::pickers::date(&self.0, now, then);
+        let _ = plenty_shell::pickers::date(self.0, now, then);
+    }
+    fn save_file(&self, name: &str, bytes: Vec<u8>, then: Box<dyn FnOnce(bool) + Send>) {
+        let phone = self.0;
+        let pick = plenty_shell::files::Pick::Create("application/json".into(), name.into());
+        let _ = plenty_shell::files::pick(phone, &pick, move |got| {
+            then(got.is_some_and(|address| {
+                plenty_shell::files::write(phone, &address, &bytes).is_ok()
+            }));
+        });
+    }
+    fn open_file(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>) {
+        let phone = self.0;
+        let pick = plenty_shell::files::Pick::Open("*/*".into());
+        let _ = plenty_shell::files::pick(phone, &pick, move |got| {
+            then(got.and_then(|address| plenty_shell::files::read(phone, &address).ok()));
+        });
     }
 }
 
@@ -43,9 +62,10 @@ fn android_main(app: slint::android::AndroidApp) {
     if slint::android::init(app).is_err() {
         return;
     }
-    let Ok(phone) = ShellPhone::from_app(&app2) else {
+    let Ok(made) = ShellPhone::from_app(&app2) else {
         return;
     };
+    let phone: &'static ShellPhone = PHONE.get_or_init(|| made);
     let files = phone.files();
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

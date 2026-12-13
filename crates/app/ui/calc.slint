@@ -201,6 +201,7 @@ export component CalcWindow inherits PlentyWindow {
     in property <string> w-keep-off: "Keep off";
     callback currency-answer(bool);
     callback rates-arrived(string);
+    callback imported(string);
 
     // the bin
     in property <[BinItem]> bin-items;
