@@ -194,6 +194,13 @@ export component CalcWindow inherits PlentyWindow {
     in property <string> edit-label;
     in-out property <string> edit-text;
     callback edited-number(string);
+    // currency asks first
+    in property <string> w-currency-off;
+    in property <string> w-currency-off-text;
+    in property <string> w-turn-on: "Turn on";
+    in property <string> w-keep-off: "Keep off";
+    callback currency-answer(bool);
+    callback rates-arrived(string);
 
     // the bin
     in property <[BinItem]> bin-items;
@@ -586,6 +593,15 @@ export component CalcWindow inherits PlentyWindow {
         TextBox { label: root.edit-label; input-type: InputType.decimal; text <=> root.edit-text; }
         main => { root.dialog = 0; root.edited-number(root.edit-text); }
         cancel => { root.dialog = 0; }
+    }
+
+    if root.dialog == 4: Dialog {
+        title: root.w-currency-off;
+        main-label: root.w-turn-on;
+        cancel-label: root.w-keep-off;
+        Text { text: root.w-currency-off-text; color: PlentyTheme.text; font-size: 1.143rem; wrap: word-wrap; }
+        main => { root.dialog = 0; root.currency-answer(true); }
+        cancel => { root.dialog = 0; root.currency-answer(false); }
     }
 
     if root.dialog == 2: Dialog {

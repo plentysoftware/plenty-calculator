@@ -659,6 +659,23 @@ fn press(st: &mut State, id: &str) -> Option<String> {
     said
 }
 
+/// Fetches the currency rates on another thread (Frankfurter, https only, 2 MB at most); the answer comes back to
+/// the window's `rates-arrived` ("" when it couldn't).
+fn fetch_rates(win: &CalcWindow) {
+    let weak = win.as_weak();
+    std::thread::spawn(move || {
+        let body = plenty_sync::http::fetch(calc::tools::rates::URL, 2_000_000)
+            .ok()
+            .and_then(|b| String::from_utf8(b).ok())
+            .unwrap_or_default();
+        let _ = slint::invoke_from_event_loop(move || {
+            if let Some(win) = weak.upgrade() {
+                win.invoke_rates_arrived(body.into());
+            }
+        });
+    });
+}
+
 fn now_ms() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -1390,6 +1407,52 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             show_settings(&win, &s);
         });
     }
+    win.set_w_currency_off(w("calc_currency_off_title").into());
+    win.set_w_currency_off_text(w("calc_currency_off_text").into());
+    win.set_w_turn_on(w("calc_turn_on").into());
+    win.set_w_keep_off(w("calc_keep_off").into());
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_currency_answer(move |on| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            if on {
+                s.saved.settings.currency = calc::data::CURRENCY_ON;
+                if conv::need_rates(&s, now_ms()) {
+                    win.set_message(w("calc_rates_getting").into());
+                    fetch_rates(&win);
+                }
+            } else {
+                s.saved.settings.currency = calc::data::CURRENCY_OFF;
+                s.saved
+                    .own
+                    .fields
+                    .insert("conv_group".into(), "length".into());
+            }
+            s.keep();
+            conv::show(&win, &s);
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_rates_arrived(move |body| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            match calc::tools::rates::parse(&body) {
+                Some(p) => {
+                    s.saved.rates = Some((p.rates, p.date, now_ms()));
+                    s.keep();
+                    win.set_message(w("calc_rates_updated").into());
+                }
+                None => win.set_message(w("calc_rates_failed_short").into()),
+            }
+            if win.get_screen() == 7 {
+                conv::show(&win, &s);
+            }
+        });
+    }
     // the converter
     {
         let w2 = win.as_weak();
@@ -1613,6 +1676,10 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         }
                         s.keep();
                     }
+                    "rates_update" => {
+                        win.set_message(w("calc_rates_updating").into());
+                        fetch_rates(&win);
+                    }
                     "clear_recent" => {
                         let mut s = st.borrow_mut();
                         s.saved.data.recent.clear();
@@ -1672,6 +1739,15 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                 if let Some(v) = usize::try_from(i).ok().and_then(|i| ids.get(i)) {
                     conv::chose(&mut s, &which, v);
                     s.keep();
+                    if which == "group" && v == calc::units::CURRENCY {
+                        if s.saved.settings.currency != calc::data::CURRENCY_ON {
+                            // currency asks first (handover §7.3)
+                            win.set_dialog(4);
+                        } else if conv::need_rates(&s, now_ms()) {
+                            win.set_message(w("calc_rates_getting").into());
+                            fetch_rates(&win);
+                        }
+                    }
                 }
                 conv::show(&win, &s);
                 return;

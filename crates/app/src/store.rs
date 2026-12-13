@@ -31,6 +31,8 @@ pub struct Saved {
     pub recent_modes: Vec<String>,
     /// The recycle bin.
     pub bin: Vec<BinEntry>,
+    /// Currency rates from Frankfurter (one euro in each), their date, and when they were fetched (ms).
+    pub rates: Option<(std::collections::BTreeMap<String, f64>, String, i64)>,
 }
 
 fn obj(v: Option<&Value>) -> Map<String, Value> {
@@ -86,6 +88,13 @@ fn from_json(o: &Map<String, Value>) -> Saved {
             })
             .unwrap_or_default(),
         bin,
+        rates: o.get("rates").and_then(|r| {
+            let rates: std::collections::BTreeMap<String, f64> =
+                serde_json::from_value(r.get("rates")?.clone()).ok()?;
+            let date = r.get("date")?.as_str()?.to_string();
+            let at = r.get("at")?.as_i64()?;
+            (rates.len() >= 2).then_some((rates, date, at))
+        }),
     }
 }
 
@@ -130,6 +139,8 @@ fn take_over_from(app_dir: &Path) -> Saved {
         own,
         recent_modes: vec![],
         bin,
+        // fetched again (0.20.4's rates aren't taken: handover §9)
+        rates: None,
     }
 }
 
@@ -155,6 +166,7 @@ pub fn save(files: &Path, s: &Saved) {
         "phone": Value::Object(phone),
         "data": data,
         "bin": s.bin.iter().map(bin_json).collect::<Vec<_>>(),
+        "rates": s.rates.as_ref().map(|(r, d, at)| json!({"rates": r, "date": d, "at": at})),
     });
     let tmp = files.join(format!("{FILE}.tmp"));
     if std::fs::write(&tmp, o.to_string()).is_ok() {
