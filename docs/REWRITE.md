@@ -119,3 +119,5 @@ Everything 0.20.4 did must be there (rule 12). These shared Settings actions sti
 ## After 0.21.0
 
 - 14 Dec (Declan's yes): **one APK per phone processor**, on GitHub and F-Droid: `plenty-calculator-<v>-arm64.apk` (nearly every phone), `-armv7.apk` (old 32-bit phones), `-x86_64.apk` (emulators, a few tablets), about a third of 0.21.0's 52.8 MB each. Version codes: `VERSION_CODE` × 10 + 1 (armv7), 2 (x86_64) or 3 (arm64), arm64 highest so F-Droid picks it on arm64 phones, all above 0.21.0's 11. First in 0.21.1.
+- Building here: the debug APK is now per processor too; on the Pixel 9a install `android/app/build/outputs/apk/debug/app-arm64-v8a-debug.apk` (it was `app-debug.apk`).
+- 0.21.1 released 14 Dec night: arm64 18 MB (code 123), armv7 12 MB (121), x86_64 20 MB (122), all signed with the Plenty key. The Update test passed both routes from 0.20.4.
