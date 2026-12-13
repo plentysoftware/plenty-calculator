@@ -1,7 +1,7 @@
 // Plenty Calculator (design handover 1.0.0): Basic and Scientific, History, Switch to, Settings and first open, made
 // from plenty-ui pieces. The keypad and the display are Calculator's own (no other app has them), drawn only in
 // PlentyTheme's colours and sizes.
-import { PlentyTheme, PlentyWindow, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, ColourPicker, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
 export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, BinItem, AnswerRowData }
 
@@ -211,6 +211,22 @@ export component CalcWindow inherits PlentyWindow {
     in property <string> confirm-button;
     in property <bool> confirm-danger;
     callback confirmed();
+    // the colour wheel (Make it yours), driven by Plenty Core's colour_glue
+    in property <string> colour-title;
+    in property <[color]> colour-palette;
+    in property <color> colour-chosen;
+    in property <image> colour-wheel;
+    in-out property <float> colour-brightness: 1.0;
+    in-out property <string> colour-code;
+    in property <string> colour-swatch;
+    in property <string> colour-brightness-label;
+    in property <string> colour-code-label;
+    in property <string> colour-hint;
+    callback colour-swatch-chosen(int);
+    callback colour-picked(length, length, length);
+    callback colour-brightness-moved(float);
+    callback colour-code-typed(string);
+    callback colour-use();
 
     // the bin
     in property <[BinItem]> bin-items;
@@ -647,6 +663,28 @@ export component CalcWindow inherits PlentyWindow {
         Text { text: root.w-currency-off-text; color: PlentyTheme.text; font-size: 1.143rem; wrap: word-wrap; }
         main => { root.dialog = 0; root.currency-answer(true); }
         cancel => { root.dialog = 0; root.currency-answer(false); }
+    }
+
+    if root.dialog == 6: Dialog {
+        title: root.colour-title;
+        main-label: root.w-use;
+        ColourPicker {
+            palette: root.colour-palette;
+            chosen: root.colour-chosen;
+            wheel: root.colour-wheel;
+            brightness <=> root.colour-brightness;
+            code <=> root.colour-code;
+            swatch-label: root.colour-swatch;
+            brightness-label: root.colour-brightness-label;
+            code-label: root.colour-code-label;
+            wheel-hint: root.colour-hint;
+            swatch(i) => { root.colour-swatch-chosen(i); }
+            picked(x, y, s) => { root.colour-picked(x, y, s); }
+            brightness-moved(v) => { root.colour-brightness-moved(v); }
+            code-typed(t) => { root.colour-code-typed(t); }
+        }
+        main => { root.colour-use(); root.dialog = 0; }
+        cancel => { root.dialog = 0; }
     }
 
     if root.dialog == 5: Dialog {

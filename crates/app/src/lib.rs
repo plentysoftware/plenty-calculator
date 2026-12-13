@@ -24,6 +24,7 @@ use words::{count, fill, w};
 
 slint::include_modules!();
 plenty_ui::slint_glue!(CalcWindow, app_icon);
+plenty_ui::colour_glue!(CalcWindow, 6);
 
 /// Calculator's own icons for its own Settings rows (`ui/icons`, made from 0.20.4's).
 fn app_icon(name: &str) -> Option<&'static [u8]> {
@@ -1754,6 +1755,17 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             apply();
         }
     };
+    {
+        let set_value = set_value.clone();
+        let w2 = win.as_weak();
+        let st2 = st.clone();
+        wire_colour(win, move |key, colour| {
+            set_value(key, &Value::Int(i64::from(colour)));
+            if let Some(win) = w2.upgrade() {
+                show_settings(&win, &st2.borrow());
+            }
+        });
+    }
     if st.borrow().saved.shared.hide_screens {
         phone.secure_screen(true);
     }
@@ -1917,7 +1929,27 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         }
                     }
                 },
-                Tapped::Colour => win.set_message(w("calc_new_coming").into()),
+                Tapped::Colour => {
+                    let s = st.borrow();
+                    let cx = s.ctx();
+                    let row = s.nav.row(
+                        &s.saved.shared,
+                        &cx,
+                        &|id| own_page(&s, id),
+                        sec as usize,
+                        r as usize,
+                    );
+                    if let Some(plenty_ui::settings::Row::Colour {
+                        title,
+                        key,
+                        palette,
+                        chosen,
+                        ..
+                    }) = row
+                    {
+                        open_colour(&win, &title, key, &palette, chosen);
+                    }
+                }
                 Tapped::Nothing => {}
             }
             show_settings(&win, &st.borrow());
