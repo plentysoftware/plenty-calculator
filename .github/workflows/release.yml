@@ -1,6 +1,7 @@
 name: Release
 # Tag a version (git tag v0.1.0 && git push origin v0.1.0) to build a signed APK, publish it as a GitHub
-# release (Obtainium reads these). The Plenty F-Droid repo (plentysoftware/plenty-fdroid) picks it up within the hour.
+# release (Obtainium reads these). The Plenty F-Droid repo (plentysoftware/plenty-fdroid) picks it up straight away with the
+# PLENTY_FDROID_DISPATCH secret (last step), or else on its own schedule (GitHub runs it every 9 to 15 hours).
 # Needs these repository secrets: PLENTY_KEYSTORE_B64, PLENTY_KEYSTORE_PASSWORD, PLENTY_KEY_ALIAS (the app key,
 # shared by all Plenty apps).
 # Run it by hand (Actions > Release > Run workflow) to release the version in gradle.properties if it isn't yet.
@@ -110,3 +111,16 @@ jobs:
           pre=""
           if [ "${v%%.*}" = "0" ]; then pre="--prerelease"; fi
           gh release create "$TAG" out/*.apk --target "$GITHUB_SHA" --title "$title" --notes "$notes" --generate-notes $pre
+      - name: Tell the F-Droid repo straight away
+        if: steps.version.outputs.publish == 'true'
+        env:
+          # a fine-grained token for plentysoftware/plenty-fdroid only (Contents: read and write), saved as this repo's
+          # secret PLENTY_FDROID_DISPATCH. Without it, F-Droid still picks the release up on its own schedule, which
+          # GitHub runs only every 9 to 15 hours.
+          GH_TOKEN: ${{ secrets.PLENTY_FDROID_DISPATCH }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::No PLENTY_FDROID_DISPATCH secret: F-Droid picks this release up on its own schedule (or run its workflow by hand)."
+            exit 0
+          fi
+          gh api repos/plentysoftware/plenty-fdroid/dispatches -f event_type=app-released && echo "F-Droid repo told to rebuild"
