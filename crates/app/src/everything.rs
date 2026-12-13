@@ -15,23 +15,23 @@ pub fn file_name(day: &str) -> String {
 }
 
 /// The settings part, as 0.20.4's settings file writes it.
-fn settings_json(st: &State) -> Vec<u8> {
+fn settings_json(saved: &crate::store::Saved) -> Vec<u8> {
     let mut o = Map::new();
     o.insert("plenty_settings".into(), json!(1));
     o.insert("app".into(), json!("org.plentysoftware.calculator"));
-    o.insert("Prefs".into(), Value::Object(st.saved.shared.to_prefs()));
+    o.insert("Prefs".into(), Value::Object(saved.shared.to_prefs()));
     o.insert(
         "plenty_calculator".into(),
-        Value::Object(st.saved.settings.to_values()),
+        Value::Object(saved.settings.to_values()),
     );
     Value::Object(o).to_string().into_bytes()
 }
 
 /// Everything, as the file.
-pub fn export(st: &State, stamp: &str, now: i64) -> Option<Vec<u8>> {
-    let data = st.saved.data.export().into_bytes();
+pub fn export(saved: &crate::store::Saved, stamp: &str, now: i64) -> Option<Vec<u8>> {
+    let data = saved.data.export().into_bytes();
     let data_name = format!("data/{}", calc::data::Data::file_name(stamp));
-    let settings = settings_json(st);
+    let settings = settings_json(saved);
     let parts = vec![
         Part::new(everything::DATA, &[everything::DATA], move || {
             Ok(Entry::bytes(&data_name, data))
@@ -155,6 +155,7 @@ mod tests {
             confirming: None,
             editing: None,
             conv_choosing: None,
+            backup_password: false,
         }
     }
 
@@ -172,7 +173,7 @@ mod tests {
             at: 1_765_000_000_000,
             pinned: true,
         });
-        let file = export(&state(saved), "2026-12-13_15-40", 1_765_000_000_000).unwrap();
+        let file = export(&saved, "2026-12-13_15-40", 1_765_000_000_000).unwrap();
         // a zip, with 0.20.4's names
         assert_eq!(&file[..2], b"PK");
         let mut back = state(crate::store::Saved::default());
@@ -188,7 +189,7 @@ mod tests {
     fn a_file_never_turns_currency_on() {
         let mut saved = crate::store::Saved::default();
         saved.settings.currency = calc::data::CURRENCY_ON;
-        let file = export(&state(saved), "2026-12-13_15-40", 0).unwrap();
+        let file = export(&saved, "2026-12-13_15-40", 0).unwrap();
         let mut back = state(crate::store::Saved::default());
         let was = back.saved.settings.currency;
         import(&mut back, &file);

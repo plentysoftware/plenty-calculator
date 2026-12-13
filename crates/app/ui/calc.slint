@@ -1,7 +1,7 @@
 // Plenty Calculator (design handover 1.0.0): Basic and Scientific, History, Switch to, Settings and first open, made
 // from plenty-ui pieces. The keypad and the display are Calculator's own (no other app has them), drawn only in
 // PlentyTheme's colours and sizes.
-import { PlentyTheme, PlentyWindow, ColourPicker, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, ColourPicker, PasswordFields, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
 export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, BinItem, AnswerRowData }
 
@@ -228,6 +228,18 @@ export component CalcWindow inherits PlentyWindow {
     callback colour-brightness-moved(float);
     callback colour-code-typed(string);
     callback colour-use();
+    // the backup password (Backups), typed twice
+    in-out property <string> pass;
+    in-out property <string> again;
+    in property <string> pass-problem;
+    in property <string> again-problem;
+    in property <string> w-pass-title;
+    in property <string> w-pass-body;
+    in property <string> w-pass-label;
+    in property <string> w-again-label;
+    in property <string> w-pass-set;
+    callback password-done(string, string);
+    callback backup-folder-picked(string);
 
     // the bin
     in property <[BinItem]> bin-items;
@@ -664,6 +676,22 @@ export component CalcWindow inherits PlentyWindow {
         Text { text: root.w-currency-off-text; color: PlentyTheme.text; font-size: 1.143rem; wrap: word-wrap; }
         main => { root.dialog = 0; root.currency-answer(true); }
         cancel => { root.dialog = 0; root.currency-answer(false); }
+    }
+
+    if root.dialog == 7: Dialog {
+        title: root.w-pass-title;
+        main-label: root.w-pass-set;
+        PasswordFields {
+            body: root.w-pass-body;
+            pass-label: root.w-pass-label;
+            again-label: root.w-again-label;
+            pass-problem: root.pass-problem;
+            again-problem: root.again-problem;
+            pass <=> root.pass;
+            again <=> root.again;
+        }
+        main => { root.password-done(root.pass, root.again); }
+        cancel => { root.pass = ""; root.again = ""; root.dialog = 0; }
     }
 
     if root.dialog == 6: Dialog {

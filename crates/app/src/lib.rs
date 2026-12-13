@@ -6,6 +6,7 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 
+mod backups;
 mod conv;
 mod everything;
 mod new_tools_ui;
@@ -61,6 +62,8 @@ struct State {
     editing: Option<String>,
     /// The converter's choice list: which (group, from, to) and its values.
     conv_choosing: Option<(String, Vec<String>)>,
+    /// A backup password is set (asked of the Keystore at start and when it changes).
+    backup_password: bool,
 }
 
 impl State {
@@ -411,6 +414,9 @@ fn own_page(st: &State, id: &str) -> Option<Page> {
                 ],
             ))
         }
+        plenty_ui::settings::ids::BACKUPS => {
+            Some(backups::page(&st.saved, st.backup_password, now_ms()))
+        }
         _ => None,
     }
 }
@@ -721,7 +727,7 @@ fn fetch_rates(win: &CalcWindow) {
 }
 
 /// "2026-12-14-0930" for the export file's name, from local milliseconds.
-fn export_stamp(local_ms: i64) -> String {
+pub(crate) fn export_stamp(local_ms: i64) -> String {
     match jiff::Timestamp::from_millisecond(local_ms).map(|t| t.to_zoned(jiff::tz::TimeZone::UTC)) {
         Ok(z) => format!(
             "{:04}-{:02}-{:02}-{:02}{:02}",
@@ -782,7 +788,7 @@ fn do_action(
     }
 }
 
-fn now_ms() -> i64 {
+pub(crate) fn now_ms() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis() as i64)
@@ -988,6 +994,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         confirming: None,
         editing: None,
         conv_choosing: None,
+        backup_password: phone.has_backup_password(),
     }));
     {
         let mut s = st.borrow_mut();
@@ -1061,13 +1068,28 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     {
         let w2 = win.as_weak();
         let st = st.clone();
+        let phone = phone.clone();
         win.on_fo_backup(move || {
             if let Some(win) = w2.upgrade() {
                 let mut s = st.borrow_mut();
                 s.saved.first_done = true;
                 s.keep();
-                // bringing in a backup comes with Your data (milestone 2); for now it starts fresh
                 win.set_screen(0);
+                // a backup or Export everything file, chosen now, comes in as Import brings it
+                let w3 = win.as_weak();
+                phone.open_file(Box::new(move |bytes| {
+                    let Some(bytes) = bytes else { return };
+                    let _ = slint::invoke_from_event_loop(move || {
+                        if let Some(win) = w3.upgrade() {
+                            use base64::Engine;
+                            win.invoke_everything_in(
+                                base64::engine::general_purpose::STANDARD
+                                    .encode(&bytes)
+                                    .into(),
+                            );
+                        }
+                    });
+                }));
             }
         });
     }
@@ -1759,7 +1781,36 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         let st = st.clone();
         let apply = apply.clone();
         let phone = phone.clone();
+        let w_set = win.as_weak();
         move |key: &str, v: &Value| {
+            if key == "plenty_backup_password" {
+                if matches!(v, Value::Bool(true)) {
+                    if let Some(win) = w_set.upgrade() {
+                        win.set_pass(Default::default());
+                        win.set_again(Default::default());
+                        win.set_pass_problem(Default::default());
+                        win.set_again_problem(Default::default());
+                        win.set_dialog(7);
+                    }
+                } else {
+                    let ok = phone.set_backup_password(None).is_ok();
+                    st.borrow_mut().backup_password = !ok && phone.has_backup_password();
+                }
+                apply();
+                return;
+            }
+            if key == "every" {
+                if let Value::Text(e) = v {
+                    let mut s = st.borrow_mut();
+                    backups::set_every(&mut s.saved, e);
+                    s.keep();
+                    if e != "OFF" {
+                        phone.schedule_backups();
+                    }
+                }
+                apply();
+                return;
+            }
             {
                 let mut s = st.borrow_mut();
                 if !s.saved.shared.set(key, v) {
@@ -1786,6 +1837,60 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     }
     if st.borrow().saved.shared.hide_screens {
         phone.secure_screen(true);
+    }
+    // Backups: the password typed twice, and the folder picked
+    {
+        use plenty_ui::words::word;
+        win.set_w_pass_title(word("plenty_backup_password").into());
+        win.set_w_pass_body(word("plenty_backup_password_info").into());
+        win.set_w_pass_label(word("plenty_protect_password").into());
+        win.set_w_again_label(word("plenty_protect_again").into());
+        win.set_w_pass_set(word("plenty_protect_lock").into());
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_password_done(move |pass, again| {
+            let Some(win) = w2.upgrade() else { return };
+            match plenty_ui::protect::check(&pass, &again) {
+                Err(plenty_ui::protect::Problem::Pass(e)) => {
+                    win.set_pass_problem(e.into());
+                    win.set_again_problem(Default::default());
+                }
+                Err(plenty_ui::protect::Problem::Again(e)) => {
+                    win.set_pass_problem(Default::default());
+                    win.set_again_problem(e.into());
+                }
+                Ok(()) => {
+                    let set = phone.set_backup_password(Some(pass.as_str()));
+                    win.set_pass(Default::default());
+                    win.set_again(Default::default());
+                    win.set_dialog(0);
+                    if let Err(e) = set {
+                        win.set_message(e.into());
+                    }
+                    let mut s = st.borrow_mut();
+                    s.backup_password = phone.has_backup_password();
+                    show_settings(&win, &s);
+                }
+            }
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_backup_folder_picked(move |tree| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            backups::set_tree(&mut s.saved, &tree);
+            s.keep();
+            if backups::every(&s.saved) != "OFF" {
+                phone.schedule_backups();
+            }
+            show_settings(&win, &s);
+        });
     }
     {
         let w2 = win.as_weak();
@@ -1898,7 +2003,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         let local = now_ms() + s.offset;
                         let stamp = export_stamp(local);
                         let day = stamp.get(..10).unwrap_or("export").to_string();
-                        if let Some(bytes) = everything::export(&s, &stamp, now_ms()) {
+                        if let Some(bytes) = everything::export(&s.saved, &stamp, now_ms()) {
                             let w3 = win.as_weak();
                             phone.save_file(
                                 &everything::file_name(&day),
@@ -1936,6 +2041,49 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         win.set_confirm_button("OK".into());
                         win.set_confirm_danger(false);
                         win.set_dialog(5);
+                    }
+                    "backup_folder" => {
+                        let w3 = win.as_weak();
+                        phone.pick_folder(Box::new(move |tree| {
+                            let Some(tree) = tree else { return };
+                            let _ = slint::invoke_from_event_loop(move || {
+                                if let Some(win) = w3.upgrade() {
+                                    win.invoke_backup_folder_picked(tree.into());
+                                }
+                            });
+                        }));
+                    }
+                    "backup_now" => {
+                        let mut s = st.borrow_mut();
+                        if backups::tree(&s.saved).is_none() {
+                            win.set_message(
+                                plenty_ui::words::word("plenty_core_backups_no_folder").into(),
+                            );
+                            return;
+                        }
+                        let now = now_ms();
+                        let local = export_stamp(now + s.offset);
+                        let made = match backups::tree(&s.saved) {
+                            None => {
+                                Err(plenty_ui::words::word("plenty_backups_nowhere").to_string())
+                            }
+                            Some(tree) => match backups::export(&s.saved, &local, now) {
+                                Some((bytes, name)) => phone.backup(&tree, &bytes, &name, &local),
+                                None => {
+                                    Err(plenty_ui::words::word("plenty_move_failed").to_string())
+                                }
+                            },
+                        };
+                        backups::note(&mut s.saved, &made, now);
+                        s.keep();
+                        win.set_message(
+                            match &made {
+                                Ok(_) => plenty_ui::words::word("plenty_backups_done").to_string(),
+                                Err(e) => e.clone(),
+                            }
+                            .into(),
+                        );
+                        show_settings(&win, &s);
                     }
                     "calc_export" => {
                         let s = st.borrow();
@@ -2166,6 +2314,23 @@ pub trait Phone {
     fn save_file(&self, name: &str, bytes: Vec<u8>, then: Box<dyn FnOnce(bool) + Send>);
     /// Opens a file the person picks; `then` gets its bytes.
     fn open_file(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>);
+    /// Android's folder picker (Backups): the folder's address, kept across restarts.
+    fn pick_folder(&self, then: Box<dyn FnOnce(Option<String>) + Send>);
+    /// One backup into the folder `tree` (locked with the backup password when set, the newest 8 kept): its name,
+    /// or the problem in plain words.
+    fn backup(
+        &self,
+        tree: &str,
+        export: &[u8],
+        export_name: &str,
+        local: &str,
+    ) -> Result<String, String>;
+    /// Whether a backup password is set.
+    fn has_backup_password(&self) -> bool;
+    /// Sets the backup password, or forgets it.
+    fn set_backup_password(&self, password: Option<&str>) -> Result<(), String>;
+    /// Asks Android to wake the app daily to see whether a backup is due.
+    fn schedule_backups(&self);
 }
 
 #[cfg(target_os = "android")]
