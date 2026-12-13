@@ -1,7 +1,7 @@
 // Plenty Calculator (design handover 1.0.0): Basic and Scientific, History, Switch to, Settings and first open, made
 // from plenty-ui pieces. The keypad and the display are Calculator's own (no other app has them), drawn only in
 // PlentyTheme's colours and sizes.
-import { PlentyTheme, PlentyWindow, ColourPicker, PasswordFields, LockScreen, QrCode, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, ColourPicker, PasswordFields, LockScreen, QrCode, SwitchRow, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
 export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, BinItem, AnswerRowData }
 
@@ -248,6 +248,18 @@ export component CalcWindow inherits PlentyWindow {
     in property <string> qr-label;
     in property <string> qr-hint;
     in property <string> qr-done: "Done";
+    // Choose what to export or import: the ticks
+    in property <string> pick-title;
+    in property <string> pick-intro;
+    in property <string> pick-main;
+    in property <string> pick-data-label;
+    in property <string> pick-settings-label;
+    in property <bool> pick-has-data;
+    in property <bool> pick-has-settings;
+    in-out property <bool> pick-data;
+    in-out property <bool> pick-settings;
+    callback pick-in(string);
+    callback pick-done(bool, bool);
     callback password-done(string, string);
     callback backup-folder-picked(string);
     // a locked backup's password
@@ -714,6 +726,16 @@ export component CalcWindow inherits PlentyWindow {
         Text { text: root.w-currency-off-text; color: PlentyTheme.text; font-size: 1.143rem; wrap: word-wrap; }
         main => { root.dialog = 0; root.currency-answer(true); }
         cancel => { root.dialog = 0; root.currency-answer(false); }
+    }
+
+    if root.dialog == 10: Dialog {
+        title: root.pick-title;
+        main-label: root.pick-main;
+        Text { text: root.pick-intro; color: PlentyTheme.text; font-size: 1.143rem; wrap: word-wrap; }
+        if root.pick-has-data: SwitchRow { label: root.pick-data-label; on <=> root.pick-data; }
+        if root.pick-has-settings: SwitchRow { label: root.pick-settings-label; on <=> root.pick-settings; }
+        main => { root.pick-done(root.pick-data, root.pick-settings); }
+        cancel => { root.dialog = 0; }
     }
 
     if root.dialog == 9: Dialog {

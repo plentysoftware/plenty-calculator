@@ -29,17 +29,38 @@ fn settings_json(saved: &crate::store::Saved) -> Vec<u8> {
 
 /// Everything, as the file.
 pub fn export(saved: &crate::store::Saved, stamp: &str, now: i64) -> Option<Vec<u8>> {
+    export_parts(saved, stamp, now, true, true)
+}
+
+/// Only the parts ticked (Choose what to export).
+pub fn export_parts(
+    saved: &crate::store::Saved,
+    stamp: &str,
+    now: i64,
+    with_data: bool,
+    with_settings: bool,
+) -> Option<Vec<u8>> {
     let data = saved.data.export().into_bytes();
     let data_name = format!("data/{}", calc::data::Data::file_name(stamp));
     let settings = settings_json(saved);
-    let parts = vec![
-        Part::new(everything::DATA, &[everything::DATA], move || {
-            Ok(Entry::bytes(&data_name, data))
-        }),
-        Part::new(everything::SETTINGS, &[everything::SETTINGS], move || {
-            Ok(Entry::bytes("settings.json", settings))
-        }),
-    ];
+    let mut parts = Vec::new();
+    if with_data {
+        parts.push(Part::new(
+            everything::DATA,
+            &[everything::DATA],
+            move || Ok(Entry::bytes(&data_name, data)),
+        ));
+    }
+    if with_settings {
+        parts.push(Part::new(
+            everything::SETTINGS,
+            &[everything::SETTINGS],
+            move || Ok(Entry::bytes("settings.json", settings)),
+        ));
+    }
+    if parts.is_empty() {
+        return None;
+    }
     let info = Info {
         app: "org.plentysoftware.calculator".into(),
         app_name: "Plenty Calculator".into(),
@@ -53,6 +74,21 @@ pub fn export(saved: &crate::store::Saved, stamp: &str, now: i64) -> Option<Vec<
 
 /// What bringing a file in did, in words.
 pub fn import(st: &mut State, bytes: &[u8]) -> String {
+    import_parts(st, bytes, true, true)
+}
+
+/// What an Export everything file holds: its data, and its settings (None: not such a file).
+pub fn holds(bytes: &[u8]) -> Option<(bool, bool)> {
+    let mut data = Vec::new();
+    let o = everything::open(Cursor::new(bytes), &mut data).ok()??;
+    Some((
+        o.data_name.is_some() && !data.is_empty(),
+        o.files.contains_key("settings.json"),
+    ))
+}
+
+/// Only the parts ticked (Choose what to import).
+pub fn import_parts(st: &mut State, bytes: &[u8], with_data: bool, with_settings: bool) -> String {
     let mut data = Vec::new();
     let opened = match everything::open(Cursor::new(bytes), &mut data) {
         Ok(Some(o)) => o,
@@ -68,12 +104,19 @@ pub fn import(st: &mut State, bytes: &[u8]) -> String {
         }
     };
     let mut said = Vec::new();
-    if opened.data_name.is_some() && !data.is_empty() {
+    if with_data && opened.data_name.is_some() && !data.is_empty() {
         said.push(match st.saved.data.import(&data) {
             calc::data::Imported::Added(n) => crate::words::count("calc_imported", n),
             calc::data::Imported::Extras => crate::words::w("calc_import_extras"),
             _ => crate::words::w("calc_import_nothing"),
         });
+    }
+    if !with_settings {
+        return if said.is_empty() {
+            plenty_ui::words::word("plenty_everything_nothing").to_string()
+        } else {
+            said.join("\n")
+        };
     }
     if let Some(s) = opened
         .files
@@ -159,6 +202,7 @@ mod tests {
             locked_file: None,
             country: "AU".into(),
             pass_for: None,
+            picking: None,
         }
     }
 
