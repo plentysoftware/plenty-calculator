@@ -17,6 +17,7 @@ pub mod paste;
 pub mod region;
 pub mod show;
 pub mod tools;
+pub mod units;
 
 pub use num::{Num, Why};
 

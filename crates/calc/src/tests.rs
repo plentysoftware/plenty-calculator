@@ -366,3 +366,32 @@ fn never_crashes() {
     let deep: String = "(".repeat(300);
     let _ = calc_with(&deep, true, 0.0);
 }
+
+#[test]
+fn tiny_numbers_keep_their_digits() {
+    // a decimal's 28 places can't hold 15 digits of 3.3 × 10⁻²¹: it's worked out in floating point instead
+    assert_eq!(
+        format(
+            &calc_with("1÷300000000000000000000", true, 0.0).unwrap(),
+            None,
+            true
+        ),
+        "3.333333333E−21"
+    );
+    assert_eq!(
+        format(
+            &calc_with("1.602176634E−19×7.25", true, 0.0).unwrap(),
+            None,
+            true
+        ),
+        "1.16157806E−18"
+    );
+    assert_eq!(
+        format(
+            &calc_with("0.0000001×0.0000001", true, 0.0).unwrap(),
+            None,
+            true
+        ),
+        "1E−14"
+    );
+}
