@@ -8,18 +8,6 @@ use crate::tools_ui::{answer, card, chips, field, model, money, num, shown, step
 use crate::words::{fill, w};
 use crate::{State, ToolCardData, ToolChip, ToolDate};
 
-/// The new tools' mode ids.
-pub const BUILT: [&str; 8] = [
-    "pay",
-    "time",
-    "power",
-    "paint",
-    "speed",
-    "ratio",
-    "stats",
-    "equations",
-];
-
 fn metric(st: &State) -> bool {
     plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None).metric()
 }
