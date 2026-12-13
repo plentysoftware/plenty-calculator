@@ -203,6 +203,7 @@ mod tests {
             country: "AU".into(),
             pass_for: None,
             picking: None,
+            chosen: vec![],
         }
     }
 

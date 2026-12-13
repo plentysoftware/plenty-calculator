@@ -73,6 +73,8 @@ struct State {
     pass_for: Option<String>,
     /// Choose what to export (None inside) or import (the file): the tick dialog is open.
     picking: Option<Option<Vec<u8>>>,
+    /// History's sums chosen by holding (their places in the list); choosing while not empty.
+    chosen: Vec<usize>,
 }
 
 impl State {
@@ -864,6 +866,7 @@ fn show_history(win: &CalcWindow, st: &mut State) {
                 answer: SharedString::new(),
                 pinned: false,
                 index: -1,
+                chosen: false,
             });
             last_label = lab;
         }
@@ -885,6 +888,7 @@ fn show_history(win: &CalcWindow, st: &mut State) {
             answer: answer.into(),
             pinned: e.pinned,
             index: (index.len() - 1) as i32,
+            chosen: st.chosen.contains(&i),
         });
     }
     st.hist_index = index;
@@ -898,6 +902,25 @@ fn show_history(win: &CalcWindow, st: &mut State) {
     );
     win.set_hist_footer(w("calc_history_tip").into());
     win.set_hist_lines(ModelRc::new(VecModel::from(lines)));
+    // choosing several (Standard §5.3): the bar shows how many, and Pin (or Unpin when all are pinned), Copy, Delete
+    st.chosen.retain(|i| *i < list.len());
+    win.set_hist_selecting(!st.chosen.is_empty());
+    win.set_hist_count(
+        plenty_ui::words::fill(
+            "plenty_core_selected_count",
+            &[&st.chosen.len().to_string()],
+        )
+        .into(),
+    );
+    let all_pinned = !st.chosen.is_empty()
+        && st
+            .chosen
+            .iter()
+            .all(|i| list.get(*i).is_some_and(|e| e.pinned));
+    win.set_hist_pin_label(w(if all_pinned { "calc_unpin" } else { "calc_pin" }).into());
+    win.set_hist_copy_label(w("calc_copy_it").into());
+    win.set_hist_delete_label(w("calc_delete_sum").into());
+    win.set_hist_close_label(plenty_ui::words::word("plenty_core_close").into());
 }
 
 /// The tick dialog (Choose what to export or import): which parts there are, ticked to start with.
@@ -1147,6 +1170,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         country: phone.country(),
         pass_for: None,
         picking: None,
+        chosen: vec![],
     }));
     {
         let mut s = st.borrow_mut();
@@ -1478,6 +1502,18 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             let at = usize::try_from(i)
                 .ok()
                 .and_then(|i| s.hist_index.get(i).copied());
+            if !s.chosen.is_empty() {
+                // choosing: a tap adds or takes away
+                if let Some(h) = at {
+                    if let Some(p) = s.chosen.iter().position(|c| *c == h) {
+                        s.chosen.remove(p);
+                    } else {
+                        s.chosen.push(h);
+                    }
+                }
+                show_history(&win, &mut s);
+                return;
+            }
             if let Some(e) = at.and_then(|h| s.saved.data.history.list.get(h).cloned()) {
                 s.pad.use_number(Num::from_f64(e.answer));
                 s.keep();
@@ -1495,24 +1531,74 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             if win.get_menu() != 0 {
                 return;
             }
+            // hold: start choosing, with this one (the handover: as every list does)
             let mut s = st.borrow_mut();
-            s.held = usize::try_from(i)
+            if let Some(h) = usize::try_from(i)
                 .ok()
-                .and_then(|i| s.hist_index.get(i).copied());
-            let pinned = s
-                .held
-                .and_then(|h| s.saved.data.history.list.get(h))
-                .is_some_and(|e| e.pinned);
-            drop(s);
-            menu(
-                &win,
-                &[
-                    (w(if pinned { "calc_unpin" } else { "calc_pin" }), false),
-                    (w("calc_copy_it"), false),
-                    (w("calc_delete_sum"), true),
-                ],
-                3,
-            );
+                .and_then(|i| s.hist_index.get(i).copied())
+            {
+                if !s.chosen.contains(&h) {
+                    s.chosen.push(h);
+                }
+            }
+            show_history(&win, &mut s);
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_hist_chosen_do(move |what| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            let picked: Vec<Entry> = s
+                .chosen
+                .iter()
+                .filter_map(|i| s.saved.data.history.list.get(*i).cloned())
+                .collect();
+            match what.as_str() {
+                "pin" => {
+                    let all = picked.iter().all(|e| e.pinned);
+                    for e in &picked {
+                        s.saved.data.history.pin(e, !all);
+                    }
+                }
+                "copy" => {
+                    let text = picked
+                        .iter()
+                        .map(|e| s.show(&Num::from_f64(e.answer)))
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    phone.copy(&text);
+                    win.set_message(fill("calc_copied", &[&text]).into());
+                }
+                "delete" => {
+                    for e in &picked {
+                        let gone = s.saved.data.history.delete(e);
+                        let data =
+                            serde_json::Value::Array(gone.iter().map(Entry::to_json).collect())
+                                .to_string();
+                        let line = format!(
+                            "{} = {}",
+                            s.marks().shown(&e.sum),
+                            s.show(&Num::from_f64(e.answer))
+                        );
+                        s.saved.bin.push(plenty_store::takeover::BinEntry {
+                            id: format!("sum-{}-{}", now_ms(), e.at),
+                            kind: calc::data::BIN_SUM.into(),
+                            title: line,
+                            detail: w("calc_bin_sum"),
+                            at: now_ms(),
+                            data,
+                        });
+                    }
+                }
+                _ => {}
+            }
+            // done (or closed): choosing ends
+            s.chosen.clear();
+            s.keep();
+            show_history(&win, &mut s);
         });
     }
     {
