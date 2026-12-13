@@ -88,3 +88,7 @@ Numbers and keys, Converter (Currency rates switch, Update the rates now, the Fr
 ## The widget and the tile (14 Dec)
 
 `CalcWidget` and `CalcTileService` are one-line classes with 0.20.4's names, extending plenty-shell's `PlentyWidget` and `PlentyTile`, so widgets and tiles people placed stay. The widget keeps 0.20.4's layout, colours and spoken words; its keys go to Rust (`android.rs`'s `widget_view`, on `calc::widget::WidgetSum`, kept in `files/widget.json`, taken over from `plenty_calculator_widget` on its first draw); its display opens Basic. The tile opens Basic. Both registered on the Pixel 9a; placing them is Declan's click-test.
+
+## Your data (14 Dec, in flight)
+
+Calculator's own file: Save your history as a file (`plenty-calculator-YYYY-MM-DD-HHmm.json`, 0.20.4's format, through Android's file picker via plenty-shell) and Bring in a history file (Import's four messages). On the Your data page under the shared rows; the picker itself is Declan's click-test. Next: the shared Choose what to export and import, Transfer between devices and Backups wired to Calculator's parts (History and pins, Memory, Saved and recent conversions, Settings).
