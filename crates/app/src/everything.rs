@@ -167,13 +167,15 @@ mod tests {
         saved.shared.choices.bold = true;
         saved.data.memory = Some(7.5);
         saved.data.saved = vec!["length|cm|in".into()];
-        saved.data.history.add(calc::data::Entry {
+        let e = calc::data::Entry {
             sum: "2 × 3".into(),
             keys: vec!["2".into(), "×".into(), "3".into()],
             answer: 6.0,
             at: 1_765_000_000_000,
-            pinned: true,
-        });
+            pinned: false,
+        };
+        saved.data.history.add(e.clone());
+        saved.data.history.pin(&e, true);
         let file = export(&saved, "2026-12-13_15-40", 1_765_000_000_000).unwrap();
         // a zip, with 0.20.4's names
         assert_eq!(&file[..2], b"PK");
