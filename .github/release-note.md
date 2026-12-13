@@ -1,4 +1,3 @@
-**Plenty Calculator  0.20.4 (beta)**
+Rewritten in Rust on Plenty Core. Everything is where it was, with eight new tools: Pay, Time maths, Power cost, Paint and materials, Speed, distance and time, Ratio and scaling, Statistics and Equations. Trip cost now does electric cars, and there's an option to round cash to 5c.
 
-- About has a Privacy row, the same in every Plenty app.
-- Moving to a new phone goes a piece at a time, so it never runs the phone out of memory.
+Your history, pins, memory, saved conversions, settings, the widget's sum and anything in the recycle bin come across when you update.

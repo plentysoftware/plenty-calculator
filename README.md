@@ -41,24 +41,27 @@
   <img src="https://apps.plentysoftware.org/calculator/shots/4.webp" width="200" alt="Plenty Calculator: main screen, dark">
 </p>
 
-Plenty Calculator is a clean calculator that grows into a full toolkit: Basic and Scientific, a converter with 18 kinds of units (currency included), and everyday tools like GST, tip and split, date maths, loans and unit prices. Everything works offline; only currency goes online, and only once you turn it on.
+Plenty Calculator is a clean calculator that grows into a full toolkit: Basic and Scientific, a converter with 18 kinds of units (currency included), and sixteen everyday tools, from GST, tip and split and loans to pay, time sheets, power costs, paint and statistics. Everything works offline; only currency goes online, and only once you turn it on.
+
+Since 0.21.0 it's written in Rust on [Plenty Core](https://github.com/plentysoftware/plenty-core), the shared base every Plenty app is moving to. Everything is where it was, with your history, settings and widget carried across.
 
 > **Beta.** Plenty Calculator is in beta (versions 0.x; the badge above shows the newest). It works and is used every day, but expect the odd rough edge, and back up anything important.
 
 ## What it does
 
-- **One menu for everything**: tap the name in the top bar to switch between Basic, Scientific, the Converter and the tools.
+- **Switch to**: tap the name in the top bar for a full-screen picker of Basic, Scientific, the Converter and every tool, with search and your recent ones.
 - **Answers as you type**: See the answer before you press equals.
 - **Scientific**: Trig in degrees or radians, powers, roots, logs, factorials, π and e, plus memory keys (MC, MR, M+, M−). Turn your phone on its side and every key shows at once.
 - **Answers as fractions**: 0.75 as 3/4, 1.5 as 1 1/2, with the a/b key or in settings.
 - **Converter**: currency, length, weight, temperature, volume (Australian cups and 20 mL tablespoons), area (squares and acres), speed, time, data, internet speed, fuel use, power, energy, pressure, angle, force, torque and frequency. Type in either box, swap, save the ones you use, and send an answer to the calculator.
-- **Tools**: GST (rate changeable in settings), percent and discount, tip and split, date maths (days between dates, working days, add or take away), loan repayments and savings, unit price (which pack is cheaper), trip fuel cost, and number bases (decimal, hex, binary, octal).
+- **Tools**: GST (rate changeable in settings), percent and discount, tip and split, date maths (days between dates, working days, add or take away), loan repayments and savings, unit price (which pack is cheaper), trip cost (petrol, diesel or electric), and number bases (decimal, hex, binary, octal).
+- **New in 0.21.0**: Pay (hourly to yearly), Time maths (shift lengths, adding hours), Power cost, Paint and materials (paint, tiles, concrete), Speed, distance and time, Ratio and scaling, Statistics and Equations; and Round cash to 5c for GST and tip and split.
 - **History**: Your past sums, searchable, with pins for the ones you keep coming back to. Deleted sums go to the recycle bin for 30 days.
 - **Copy and Paste**: Hold the sum to copy the answer, paste a number or sum from anywhere, or convert it.
 - **Widget, tile and shortcuts**: a working calculator on your home screen, a Quick Settings tile, and icon shortcuts to the converter, GST and tip and split.
 - **Percentages done properly**: 200 + 10% is 220.
 - **Offline**: Only currency goes online, only once you turn it on, and only for public exchange rates. Plenty Calculator doesn't sync and never joins Plenty Connect: there's nothing to sync.
-- **Your data**: choose what to export (history, memory and saved conversions, your settings) to a file, or move everything to a new phone by QR code over your own Wi-Fi.
+- **Your data**: save your history, memory and conversions as a file (it opens in older versions too) and bring one back in, or transfer everything between devices by QR code over your own Wi-Fi.
 - **Numbers the way your region writes them**: 1,284.5 in Australia, 1.284,5 in Germany, 1 284,5 in France (Settings › Language and region). Money in the tools uses the currency in Settings › Format.
 - **Make it yours** and **Accessibility**: its own colours or the Plenty Apps family colours, any colour from a wheel, corners, spacing, light, dark or true black, text size, contrast and more. Add the widget or the Quick Settings tile from Make it yours.
 - **Privacy and security**: App lock (fingerprint, PIN or pattern) and Hide from screenshots.
@@ -372,23 +375,29 @@ Still stuck? [Open an issue](https://github.com/plentysoftware/plenty-calculator
 
 ## Build
 
+All in Rust (`crates/calc`, the maths; `crates/app`, the screens on Plenty Core); `android/` only wraps it for Android.
+
 ```
 git clone --recurse-submodules https://github.com/plentysoftware/plenty-calculator
 cd plenty-calculator
-./gradlew :app:assembleFossDebug
+cargo test                                   # the maths and its tests
+cd crates/app && cargo ndk -t arm64-v8a -o jniLibs build --release && cd ../..
+./gradlew -p android assembleDebug           # the app
 ```
+
+Building the app needs Rust, cargo-ndk, the Android NDK and Slint's screen-reader branch (see `.github/workflows/build.yml` for the exact steps).
 
 ## Credits
 
-Built on [Fossify Commons](https://github.com/FossifyOrg/Commons) (GPL-3.0). Thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
+Built in Rust on [Plenty Core](https://github.com/plentysoftware/plenty-core), with [Slint](https://slint.dev) for the screens, [rust_decimal](https://github.com/paupino/rust-decimal) for exact sums, [jiff](https://github.com/BurntSushi/jiff) for dates, and [serde_json](https://github.com/serde-rs/json). Versions before 0.21.0 were built on Fossify Commons: thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
 
 Currency rates from [Frankfurter](https://frankfurter.dev), an open-source service gathering central banks' reference rates.
 
-And the libraries in every Plenty app (Android Jetpack, Material Components, Glide, ZXing and more): [every one, with its licence](https://apps.plentysoftware.org/credits/).
+And the libraries in Plenty Core: [every one, with its licence](https://github.com/plentysoftware/plenty-core#thanks).
 
 ## Privacy
 
-No ads, no account, no analytics, no tracking, and no Plenty Connect: Plenty Calculator sends nothing about you anywhere, and your sums stay on your phone. The only time it uses the internet is to fetch public currency rates from Frankfurter, and only once you turn currency on. **Move to a new phone** goes straight to your other phone over your own Wi-Fi, encrypted. The camera is only used to scan the other phone's code when you move to a new phone.
+No ads, no account, no analytics, no tracking, and no Plenty Connect: Plenty Calculator sends nothing about you anywhere, and your sums stay on your phone. The only time it uses the internet is to fetch public currency rates from Frankfurter, and only once you turn currency on. **Transfer between devices** goes straight to your other device over your own Wi-Fi, encrypted. The camera is only used to scan the other phone's code when you move to a new phone.
 
 ## Part of Plenty Apps
 
