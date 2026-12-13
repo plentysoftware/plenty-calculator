@@ -95,9 +95,9 @@ export component CalcWindow inherits PlentyWindow {
         else if (root.screen == 5) { root.screen = 1; }
         else { root.screen = root.home; }
     }
-    // where Back comes home to: the calculator (0) or a tool (6)
+    // where Back comes home to: the calculator (0), a tool (6) or the converter (7)
     in property <int> home: 0;
-    in-out property <int> screen: 2; // 0 main, 1 settings, 2 first open, 3 switch to, 4 history, 5 bin, 6 a tool
+    in-out property <int> screen: 2; // 0 main, 1 settings, 2 first open, 3 switch to, 4 history, 5 bin, 6 a tool, 7 the converter
     in-out property <int> dialog; // 0 none, 1 choice, 2 clear history
     in-out property <int> menu; // 0 none, 1 the display's, 2 history's ⋮, 3 a sum's
     in-out property <string> message;
@@ -132,6 +132,22 @@ export component CalcWindow inherits PlentyWindow {
     callback tool-step(string, int);
     callback tool-copied(int, int);
     callback tool-date(string);
+
+    // the converter (screen 7)
+    in property <string> conv-group;
+    in property <string> conv-from-name;
+    in property <string> conv-to-name;
+    in property <string> conv-from-value;
+    in property <string> conv-to-value;
+    in property <int> conv-active;
+    in property <[KeyData]> conv-keys;
+    in property <[ToolChip]> conv-chips;
+    in property <string> w-convert-from: "Convert from";
+    in property <string> w-convert-to: "Convert to";
+    callback conv-pick(string);
+    callback conv-activate(int);
+    callback conv-key(string);
+    callback conv-chip(string, string);
 
     // first open
     in property <string> fo-title;
@@ -342,6 +358,92 @@ export component CalcWindow inherits PlentyWindow {
                         if c.note != "": Text { text: c.note; color: PlentyTheme.quiet; font-size: 0.929rem; wrap: word-wrap; }
                     }
                     Text { text: root.tool-tip; color: PlentyTheme.quiet; font-size: 0.929rem; horizontal-alignment: center; wrap: word-wrap; }
+                }
+            }
+        }
+        if root.message != "": Message {
+            x: 16px;
+            width: parent.width - 32px;
+            y: parent.height - self.height - PlentyTheme.inset-bottom - 24px;
+            text: root.message;
+            stays: root.long-messages ? 10s : 4s;
+            gone => { root.message = ""; }
+        }
+    }
+
+    if root.screen == 7: Rectangle {
+        background: PlentyTheme.page;
+        VerticalLayout {
+            TopBar {
+                title: root.mode-name;
+                switcher: true;
+                switcher-label: root.w-switch-to;
+                switch-tapped => { root.open-switcher(); }
+                IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/gear.svg"); label: root.w-settings; clicked => { root.open-settings(); } }
+            }
+            VerticalLayout {
+                padding: PlentyTheme.gap;
+                padding-bottom: PlentyTheme.inset-bottom + PlentyTheme.gap;
+                spacing: 10px;
+                Rectangle {
+                    min-height: PlentyTheme.touch;
+                    border-radius: 12px * PlentyTheme.corner;
+                    background: PlentyTheme.card;
+                    accessible-role: button;
+                    accessible-label: root.conv-group;
+                    accessible-action-default => { root.conv-pick("group"); }
+                    HorizontalLayout {
+                        alignment: center;
+                        spacing: 8px;
+                        Text { text: root.conv-group; color: PlentyTheme.text-accent; font-size: 1.143rem; font-weight: 700; vertical-alignment: center; accessible-role: none; }
+                        Image { source: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/chevron.svg"); colorize: PlentyTheme.text-accent; width: 18px; height: 18px; y: (parent.height - self.height) / 2; transform-rotation: 90deg; accessible-role: none; }
+                    }
+                    TouchArea { clicked => { root.conv-pick("group"); } }
+                }
+                for side in 2: Rectangle {
+                    border-radius: 20px * PlentyTheme.corner;
+                    background: PlentyTheme.card;
+                    border-width: root.conv-active == side ? 2px : 0px;
+                    border-color: PlentyTheme.accent;
+                    min-height: 96px;
+                    accessible-role: button;
+                    accessible-label: (side == 0 ? root.w-convert-from : root.w-convert-to) + ": " + (side == 0 ? root.conv-from-name + " " + root.conv-from-value : root.conv-to-name + " " + root.conv-to-value);
+                    accessible-action-default => { root.conv-activate(side); }
+                    TouchArea { clicked => { root.conv-activate(side); } }
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 4px;
+                        HorizontalLayout {
+                            Rectangle {
+                                min-height: 40px;
+                                horizontal-stretch: 1;
+                                accessible-role: button;
+                                accessible-label: side == 0 ? root.w-convert-from : root.w-convert-to;
+                                accessible-action-default => { root.conv-pick(side == 0 ? "from" : "to"); }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    spacing: 8px;
+                                    Text { text: side == 0 ? root.conv-from-name : root.conv-to-name; color: PlentyTheme.text-accent; font-size: 1.071rem; font-weight: 700; vertical-alignment: center; accessible-role: none; }
+                                    Image { source: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/chevron.svg"); colorize: PlentyTheme.text-accent; width: 16px; height: 16px; y: (parent.height - self.height) / 2; transform-rotation: 90deg; accessible-role: none; }
+                                }
+                                TouchArea { clicked => { root.conv-pick(side == 0 ? "from" : "to"); } }
+                            }
+                        }
+                        Text { text: side == 0 ? root.conv-from-value : root.conv-to-value; color: root.conv-active == side ? PlentyTheme.text : PlentyTheme.quiet; font-size: 2.286rem; horizontal-alignment: right; wrap: word-wrap; accessible-role: none; }
+                    }
+                }
+                if root.conv-chips.length > 0: HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    for ch in root.conv-chips: Chip { label: ch.label; chosen: ch.on; clicked => { root.conv-chip(ch.key, ch.value); } }
+                }
+                Keys {
+                    vertical-stretch: 1;
+                    keys: root.conv-keys;
+                    columns: 4;
+                    del-icon: @image-url("icons/backspace.svg");
+                    pressed(id) => { root.conv-key(id); }
+                    held(id) => { root.conv-key(id == "del" ? "ac" : id); }
                 }
             }
         }
