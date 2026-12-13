@@ -5,7 +5,7 @@
 <h1 align="center">Plenty Calculator</h1>
 
 <p align="center">
-  <strong>Sums, simply.</strong><br>
+  <strong>Sums, conversions and currency.</strong><br>
   Free and open source, for Android. Private by design: no account, no ads, no tracking.
 </p>
 
@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/plentysoftware/plenty-calculator/releases/latest"><img alt="Download the APK from GitHub" src="docs/badge-download-apk.svg" height="54"></a>
-  <a href="https://apps.plentysoftware.org/calculator/#install"><img alt="Get it on F-Droid from the Plenty Apps repo" src="docs/badge-fdroid.svg" height="54"></a>
+  <a href="https://plentysoftware.org/apps/calculator/#install"><img alt="Get it on F-Droid from the Plenty Apps repo" src="docs/badge-fdroid.svg" height="54"></a>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/plentysoftware/plenty-calculator"><img alt="Get it on Obtainium" src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="62"></a>
 </p>
 
@@ -29,52 +29,49 @@
   <a href="#help">Help</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="SECURITY.md">Security</a> ·
-  <a href="https://apps.plentysoftware.org/calculator/">Website</a> ·
+  <a href="https://plentysoftware.org/apps/calculator/">Website</a> ·
   <a href="#part-of-plenty-apps">All Plenty apps</a>
 </p>
 
 
 <p align="center">
-  <img src="docs/screenshots/1-basic.png" width="200" alt="Plenty Calculator: The calculator">
-  <img src="docs/screenshots/2-switch-to.png" width="200" alt="Plenty Calculator: Switch to: every mode and tool">
-  <img src="docs/screenshots/3-history.png" width="200" alt="Plenty Calculator: History">
-  <img src="docs/screenshots/4-converter.png" width="200" alt="Plenty Calculator: The converter, with currency">
-  <img src="docs/screenshots/5-pay.png" width="200" alt="Plenty Calculator: Pay, one of the new tools">
-  <img src="docs/screenshots/6-settings.png" width="200" alt="Plenty Calculator: Settings">
-  <img src="docs/screenshots/7-make-it-yours.png" width="200" alt="Plenty Calculator: Make it yours">
+  <img src="https://plentysoftware.org/apps/calculator/shots/1.webp" width="200" alt="Plenty Calculator: main screen">
+  <img src="https://plentysoftware.org/apps/calculator/shots/2.webp" width="200" alt="Plenty Calculator: Switch to, every mode and tool">
+  <img src="https://plentysoftware.org/apps/calculator/shots/3.webp" width="200" alt="Plenty Calculator: History">
+  <img src="https://plentysoftware.org/apps/calculator/shots/4.webp" width="200" alt="Plenty Calculator: the converter, with currency">
 </p>
 
-Plenty Calculator is a clean calculator that grows into a full toolkit: Basic and Scientific, a converter with 18 kinds of units (currency included), and sixteen everyday tools, from GST, tip and split and loans to pay, time sheets, power costs, paint and statistics. Everything works offline; only currency goes online, and only once you turn it on.
+Plenty Calculator is a clean calculator that grows into a full toolkit: Basic and Scientific, a converter with 18 kinds of units (currency included), and 16 everyday tools, from GST, tip and split and loans to pay, time maths, power cost, paint and statistics. Everything works offline; only currency goes online, and only once you turn it on. Rebuilt in Rust from 0.21.0, with everything it did before.
 
-Since 0.21.0 it's written in Rust on [Plenty Core](https://github.com/plentysoftware/plenty-core), the shared base every Plenty app is moving to. Everything is where it was, with your history, settings and widget carried across.
-
-> **Beta.** Plenty Calculator is in beta (versions 0.x; the badge above shows the newest). It works and is used every day, but expect the odd rough edge, and back up anything important.
+> **Beta.** Plenty Calculator is in beta (versions 0.x; the badge above shows the newest). It works and people use it every day, but expect the odd rough edge, and back up anything important. Releases are marked "(beta)".
 
 ## What it does
 
-- **Switch to**: tap the name in the top bar for a full-screen picker of Basic, Scientific, the Converter and every tool, with search and your recent ones.
+- **Switch to**: tap the name in the top bar for every mode and tool in one place, in groups, with a search and your recent ones first.
 - **Answers as you type**: See the answer before you press equals.
 - **Scientific**: Trig in degrees or radians, powers, roots, logs, factorials, π and e, plus memory keys (MC, MR, M+, M−). Turn your phone on its side and every key shows at once.
 - **Answers as fractions**: 0.75 as 3/4, 1.5 as 1 1/2, with the a/b key or in settings.
 - **Converter**: currency, length, weight, temperature, volume (Australian cups and 20 mL tablespoons), area (squares and acres), speed, time, data, internet speed, fuel use, power, energy, pressure, angle, force, torque and frequency. Type in either box, swap, save the ones you use, and send an answer to the calculator.
-- **Tools**: GST (rate changeable in settings), percent and discount, tip and split, date maths (days between dates, working days, add or take away), loan repayments and savings, unit price (which pack is cheaper), trip cost (petrol, diesel or electric), and number bases (decimal, hex, binary, octal).
-- **New in 0.21.0**: Pay (hourly to yearly), Time maths (shift lengths, adding hours), Power cost, Paint and materials (paint, tiles, concrete), Speed, distance and time, Ratio and scaling, Statistics and Equations; and Round cash to 5c for GST and tip and split.
-- **History**: Your past sums, searchable, with pins for the ones you keep coming back to. Deleted sums go to the recycle bin for 30 days.
+- **Tools**: GST (rate changeable in settings), percent and discount, tip and split, date maths (days between dates, working days, add or take away), loan repayments and savings, unit price (which pack is cheaper), trip cost (fuel or electric), and number bases (decimal, hex, binary, octal).
+- **New tools**: Pay (hourly to yearly), Time maths (shift length, add up the week, add or take away hours), Power cost, Paint and materials (with tiles and concrete), Speed, distance and time, Ratio and scaling, Statistics, and Equations. Round cash to 5c is an option.
+- **History**: Your past sums on their own screen, searchable, with pins for the ones you keep coming back to. Hold to choose several, then pin, copy or delete them. Deleted sums go to the recycle bin for 30 days.
 - **Copy and Paste**: Hold the sum to copy the answer, paste a number or sum from anywhere, or convert it.
 - **Widget, tile and shortcuts**: a working calculator on your home screen, a Quick Settings tile, and icon shortcuts to the converter, GST and tip and split.
 - **Percentages done properly**: 200 + 10% is 220.
 - **Offline**: Only currency goes online, only once you turn it on, and only for public exchange rates. Plenty Calculator doesn't sync and never joins Plenty Connect: there's nothing to sync.
-- **Your data**: save your history, memory and conversions as a file (it opens in older versions too) and bring one back in, or transfer everything between devices by QR code over your own Wi-Fi.
+- **Your data**: choose what to export (history, memory and saved conversions, your settings) to a file, or transfer everything between devices by QR code over your own Wi-Fi.
+- **Backups**: daily or weekly to a folder you choose, locked with a password if you like; the newest 8 are kept.
 - **Numbers the way your region writes them**: 1,284.5 in Australia, 1.284,5 in Germany, 1 284,5 in France (Settings › Language and region). Money in the tools uses the currency in Settings › Format.
 - **Make it yours** and **Accessibility**: its own colours or the Plenty Apps family colours, any colour from a wheel, corners, spacing, light, dark or true black, text size, contrast and more. Add the widget or the Quick Settings tile from Make it yours.
 - **Privacy and security**: App lock (fingerprint, PIN or pattern) and Hide from screenshots.
 - **For tinkerers**: export just your settings as a readable JSON file (Your data › Choose what to export), bring them into another phone, and see exactly what the app stores.
+- **Send feedback**: email Plenty Software (no account needed) or report it on GitHub; the app and phone details go in only if you tick them.
 
 ## Install
 
 | | |
 |---|---|
-| **F-Droid** (recommended) | Add the Plenty Apps repo: on your phone, open [https://apps.plentysoftware.org/calculator/](https://apps.plentysoftware.org/calculator/) and tap **Add the Plenty Apps repo**, or in F-Droid go to Settings → Repositories → + and paste the link below. Then search for Plenty Calculator. |
+| **F-Droid** (recommended) | Add the Plenty Apps repo: on your phone, open [https://plentysoftware.org/apps/calculator/](https://plentysoftware.org/apps/calculator/) and tap **Add the Plenty Apps repo**, or in F-Droid go to Settings → Repositories → + and paste the link below. Then search for Plenty Calculator. |
 | **Obtainium** | [Add Plenty Calculator to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/plentysoftware/plenty-calculator), or add `https://github.com/plentysoftware/plenty-calculator`. |
 | **APK** | Download it from [Releases](https://github.com/plentysoftware/plenty-calculator/releases/latest). |
 
@@ -95,28 +92,28 @@ real thing (SHA-256):
 <details>
 <summary><b>Why doesn't it sync or back up to my server?</b></summary>
 
-There's nothing worth syncing in a calculator, so it never joins Plenty Connect and your sums never leave the phone. Use **Settings › Your data** to take your history, memory, saved conversions and settings to another phone: **Choose what to export** saves a file, and **Move to a new phone** sends everything straight to the other phone over your Wi-Fi.
+There's nothing worth syncing in a calculator, so it never joins Plenty Connect and your sums never leave the phone. Use **Settings › Your data** to take your history, memory, saved conversions and settings to another phone: **Choose what to export** saves a file, and **Transfer between devices** sends everything straight to the other phone over your Wi-Fi. For copies on a schedule, use **Settings › Backups**.
 
 </details>
 
 <details>
 <summary><b>Does it go online?</b></summary>
 
-For the internet, only for currency, and only once you turn it on (the first time you open Currency it asks, with **Turn on** and **Keep off**). It then fetches public exchange rates from [Frankfurter](https://frankfurter.dev): one HTTPS request, no account, nothing about you or your sums in it. The rates are kept on the phone so currency works offline, and they update when they're more than 6 hours old and you open Currency, or when you tap the rates line. Turn currency off in Settings, Converter, and the kept rates are deleted. A settings file or Move to a new phone can turn currency off but never on: going online is only ever your choice on that phone. (**Move to a new phone** talks to your other phone over your own Wi-Fi, encrypted, never through the internet.)
+For the internet, only for currency, and only once you turn it on (the first time you open Currency it asks, with **Turn on** and **Keep off**). It then fetches public exchange rates from [Frankfurter](https://frankfurter.dev): one HTTPS request, no account, nothing about you or your sums in it. The rates are kept on the phone so currency works offline, and they update when they're more than 6 hours old and you open Currency, or when you tap the rates line. Turn currency off in Settings, Converter, and the kept rates are deleted. A settings file or Transfer between devices can turn currency off but never on: going online is only ever your choice on that phone. (**Transfer between devices** talks to your other phone over your own Wi-Fi, encrypted, never through the internet.)
 
 </details>
 
 <details>
 <summary><b>How do I switch to the converter or a tool?</b></summary>
 
-Tap the name in the top bar (Basic, with a ▾). The menu lists Basic and Scientific, the Converter, then the tools. Settings, Numbers and keys, **Open in** picks what shows when you open the app. You can also hold the app icon for the converter, GST and tip and split.
+Tap the name in the top bar (Basic, with a ▾) to open **Switch to**: Basic and Scientific, the Converter and every tool, in groups, with a search and your recent ones at the top. Settings, Numbers and keys, **Open in** picks what shows when you open the app. You can also hold the app icon for the converter, GST and tip and split.
 
 </details>
 
 <details>
 <summary><b>How does the converter work?</b></summary>
 
-Pick a kind of unit from the row at the top, then tap a unit's name to change it. Tap either box to type in it; the other one follows. ⇅ swaps the units, ☆ saves the conversion to the row at the top, and **Use in calculator** puts the answer into a sum. From the calculator, hold the sum and tap **Convert this**.
+Pick a kind of unit from the row at the top, then tap a unit's name to change it. Tap either box to type in it; the other one follows. ⇄ swaps the units, **Save this conversion** keeps it in the row of chips, with your recent ones beside it. From the calculator, hold the sum and tap **Convert this**.
 
 </details>
 
@@ -158,7 +155,7 @@ Hold the sum to copy the answer, or paste a number or a whole sum from anywhere.
 <details>
 <summary><b>How much history does it keep?</b></summary>
 
-The last 200 sums, on the phone only, plus any you pin (pinned sums stay at the top and aren't cleared). Tap one to use it again; hold it to pin, copy or delete it. You can search them, and turn history off in settings. A deleted sum, or a cleared history, goes to **Settings › Recycle bin** for 30 days, where you can put it back.
+The last 200 sums, on the phone only, plus any you pin (pinned sums stay at the top and aren't cleared). Tap one to use it again. Hold one to choose it, tap others to choose them too, then **Pin to the top**, **Copy** or **Delete** from the top bar. You can search them, and turn history off in settings. A deleted sum, or a cleared history, goes to **Settings › Recycle bin** for 30 days, where you can put it back.
 
 </details>
 
@@ -176,9 +173,23 @@ Yes: numbers follow your region (**Settings › Language and region**). Where a 
 
 </details>
 
+<details>
+<summary><b>How do backups work?</b></summary>
+
+**Settings › Backups**: choose a folder (on the phone, an SD card or a cloud folder your phone shows), then **Back up** daily or weekly, or tap **Back up now**. Each backup is the whole Export everything file; the newest 8 are kept. Turn on **Password for backups** and every backup is locked with it (it's kept sealed by your phone's secure hardware; forget it and those backups can't be opened). Bring one back with **Your data › Import**, or **Bring back a backup** when you first open the app.
+
+</details>
+
+<details>
+<summary><b>How do I add up my shifts for the week?</b></summary>
+
+Open **Time maths** (Switch to), work out a shift with Start, Finish and the unpaid break, then tap **Add to the week**. The **This week** card lists each shift with its day (tap a day to change it, hold it to remove it) and the **Week total**. **Start a new week** clears it. The week stays on this phone.
+
+</details>
+
 ### Every Plenty app
 
-The same in every app, so you only learn it once. Also on [the help page](https://apps.plentysoftware.org/help/).
+The same in every app, so you only learn it once. Also on [the help page](https://plentysoftware.org/apps/help/).
 
 **Getting started**
 
@@ -192,7 +203,7 @@ There isn't one. Every Plenty app is free and open source (GPL-3.0): no ads, no 
 <details>
 <summary><b>Do I need a server or an account?</b></summary>
 
-No. Every app works fully on its own phone, offline. **Plenty Connect** is an optional server you can run at home so your phones and your household stay in step and backed up. Nobody needs an account anywhere.
+No. Every app works fully on its own phone, offline. **Plenty Connect** is an optional server you can run at home so your phones and your household stay in step and backed up. Two phones of your own can also stay in step with no server at all (**Settings › Plenty Connect › Other ways to sync**). Nobody needs an account anywhere.
 
 </details>
 
@@ -206,7 +217,7 @@ Android 8 or newer, on any phone or tablet. No Google Play services needed, so t
 <details>
 <summary><b>How do I get updates?</b></summary>
 
-If you installed from the [Plenty F-Droid repo](https://apps.plentysoftware.org/), F-Droid (or Droid-ify, Neo Store) updates them for you. With Obtainium, use the **Add to Obtainium** button on each app's page. From GitHub, download the newest APK from the app's releases and open it: it installs over the old one and keeps everything.
+If you installed from the [Plenty F-Droid repo](https://plentysoftware.org/apps/#install), F-Droid updates them for you. If you installed by hand from GitHub, download the newest APK from the app's releases and open it: it installs over the old one and keeps everything.
 
 </details>
 
@@ -236,14 +247,14 @@ The apps moved to Plenty Software, so each one has a new app ID (`org.plentysoft
 <details>
 <summary><b>Where is my data kept? Is any of it sent anywhere?</b></summary>
 
-On your phone. It only leaves when you send it: to your own Plenty Connect server, an account you added (like Nextcloud or Jellyfin), or a person you share with. There is no analytics, crash reporting or advertising ID in any Plenty app.
+On your phone. It only leaves when you send it: to your own Plenty Connect server, your other phone if you pair them, an account you added (like Nextcloud or Jellyfin), or a person you share with. There is no analytics, crash reporting or advertising ID in any Plenty app.
 
 </details>
 
 <details>
 <summary><b>How do I back up?</b></summary>
 
-Open **Settings › Your data**. **Choose what to export** saves one file with the parts you tick (your data, your settings and look), locked with a password if you like: keep it somewhere safe, like a USB stick or a cloud folder. Some apps (Notes, To Do and others) also make automatic backups to a folder you pick. With Plenty Connect, your things are on your server too, and the server backs itself up every night.
+Open **Settings › Your data › Choose what to export**: tick what goes in (your data, your settings, your Plenty Connect details) and save one file, locked with a password if you like. Keep it somewhere safe, like a USB stick or a cloud folder. **Settings › Backups** makes automatic backups to a folder you pick. With Plenty Connect, your things are on your server too, and the server backs itself up every night.
 
 </details>
 
@@ -252,28 +263,35 @@ Open **Settings › Your data**. **Choose what to export** saves one file with t
 
 **With Plenty Connect:** install the apps on the new phone and join (scan the QR code in the Plenty Connect app and tap **Join all my apps**, or answer **Use Plenty Connect?** when an app starts for the first time). Everything of yours comes straight down.
 
-**Without a server:** on the old phone, open **Settings › Your data › Move to a new phone**. On the new phone, open the same app and do the same, then scan the old phone's code. Both phones need the same Wi-Fi (or one phone's hotspot). It's encrypted and goes straight from phone to phone. Or save a file on the old phone and bring it in on the new one.
+**Without a server:** on the old phone, open **Settings › Your data › Move to a new phone**, and follow the steps on both phones. Both phones need the same Wi-Fi (or one phone's hotspot). It's encrypted and goes straight from phone to phone. Or save a file with **Choose what to export** on the old phone and bring it in with **Choose what to import** on the new one.
+
+</details>
+
+<details>
+<summary><b>Can my two phones stay the same without a server?</b></summary>
+
+Yes. In **Settings › Plenty Connect › Other ways to sync**, choose **Sync with your other phone** on both phones and scan the code one shows with the other (check both show the same six numbers). After that they stay in step whenever they're on the same Wi-Fi, encrypted from phone to phone. The last change wins, and something deleted on one phone goes to the other's recycle bin. **Sync through a folder** does the same through a folder both phones can see (a USB stick, Syncthing, a cloud folder), locked with a password. Each app's page says what it keeps in step.
 
 </details>
 
 <details>
 <summary><b>Does bringing something in replace what I have?</b></summary>
 
-No. Bringing things in always adds: anything with the same name is kept twice rather than written over, and nothing you have is removed. With **Export everything**, you tick exactly what comes back.
+No. Bringing things in always adds: anything with the same name is kept twice rather than written over, and nothing you have is removed. With **Choose what to import**, you tick exactly what comes back.
 
 </details>
 
 <details>
 <summary><b>I deleted something by mistake</b></summary>
 
-Look in the app's **Recycle bin** (in Settings, or the app's menu): deleted things wait there for 30 days. With Plenty Connect, an admin can also put back anything deleted in the last 30 days from **Recently deleted** on the server's web page or in the Plenty Connect app, and it comes back on every phone it was on.
+Look in **Settings › Recycle bin** (some apps have it in their menu too): deleted things wait there for 30 days. With Plenty Connect, an admin can also put back anything deleted in the last 30 days from **Recently deleted** on the server's web page or in the Plenty Connect app, and it comes back on every phone it was on.
 
 </details>
 
 <details>
 <summary><b>What does the backup password do? I forgot it.</b></summary>
 
-It locks every automatic backup, so a copied backup is no use to anyone else. It's kept sealed by your phone's secure hardware. If you forget it, backups made with it can't be opened: nobody (us included) can get it back. Set a new one and make a fresh backup straight away.
+It locks every automatic backup (in **Settings › Backups**), so a copied backup is no use to anyone else. It's kept sealed by your phone's secure hardware. If you forget it, backups made with it can't be opened: nobody (us included) can get it back. Set a new one and make a fresh backup straight away.
 
 </details>
 
@@ -289,7 +307,7 @@ Easiest: install the **Plenty Connect** app, scan the QR code from the server's 
 <details>
 <summary><b>How do I share something with my family?</b></summary>
 
-Join Plenty Connect first. Then open the list, calendar, note, card or recipe and tap **Share** (**Who sees it**), and choose **Shared with family**: **Everyone in the household** or the people you pick, each able to edit or view only. (**On your account** keeps it to yourself on all your phones; **This phone only** keeps it off the server altogether.) You stay the owner: only you can change who it's shared with, or delete it. Taking a share away takes it off their phones. Without a server, you can still send one thing to a phone nearby with a QR code.
+Join Plenty Connect first. Then open the list, calendar, note, card or recipe and tap **Share** (**Who sees it**), and choose **Shared with family**: **Everyone in the household** or the people you pick, each able to edit or view only. (**On your account** keeps it to yourself on all your phones; **This phone only** keeps it off the server altogether.) You stay the owner: only you can change who it's shared with, or delete it. Taking a share away takes it off their phones. Without a server, **Share with someone** sends one thing to a phone nearby with a QR code, or through any app.
 
 </details>
 
@@ -304,6 +322,13 @@ Whoever shared it chose view only. Ask them to change you to **Can edit**.
 <summary><b>How do I stop syncing, or leave the server?</b></summary>
 
 In the app's **Settings › Plenty Connect**: **Disconnect this app** stops only that app (your data stays on the server). **Leave the server** takes you off on every phone: choose to keep your data on the server, or have it deleted in 30 days. What's on your phones stays on your phones either way.
+
+</details>
+
+<details>
+<summary><b>An app asks me to join again</b></summary>
+
+From version 0.20.0 the link between phone and server must be encrypted, and phones that joined before Plenty Connect 0.2.0 can't do that. Scan a new code (the server's **Add a device**, or **Join all my apps** in the Plenty Connect app) and everything carries on: nothing on the phone or the server is lost.
 
 </details>
 
@@ -324,6 +349,13 @@ The [Plenty Connect guide](https://github.com/plentysoftware/plenty-connect/blob
 **Settings and privacy**
 
 <details>
+<summary><b>Every app's settings are in the same order</b></summary>
+
+On purpose: **Plenty Connect** (with **Other ways to sync**), **Your data**, **Backups** and the **Recycle bin**, then the app's own settings, **Notifications**, **Permissions**, **Make it yours**, **Accessibility**, **Language and region**, **Format**, **Privacy and security**, and **Help**, **Send feedback** and **About**. An app with real technical settings has **Advanced** just before Help; rows an app has nothing for aren't there (Plenty Calculator has no Plenty Connect). **Search settings** at the top finds any setting.
+
+</details>
+
+<details>
 <summary><b>How do I lock the app?</b></summary>
 
 Open **Settings › Privacy and security › App lock** and choose fingerprint or face, a PIN or a pattern, and how long it stays unlocked after you leave it. The PIN and pattern are kept on the phone as a salted hash. Turn on **Hide from screenshots** there too: it also blanks the app's preview in your recent apps.
@@ -331,23 +363,30 @@ Open **Settings › Privacy and security › App lock** and choose fingerprint o
 </details>
 
 <details>
-<summary><b>Every app's settings are in the same order</b></summary>
+<summary><b>What does the Permissions page show?</b></summary>
 
-On purpose, in the same order in every app: **Plenty Connect** (apps that sync), **Your data**, **Backups** and **Recycle bin**, the app's own settings, **Notifications**, **Permissions**, **Make it yours**, **Accessibility**, **Language and region** and **Format**, **Privacy and security**, then **Help**, **Send feedback** and **About**. Rows an app has nothing for aren't there (Plenty Calculator has no Plenty Connect, Backups or Notifications). **Search settings** at the top finds any setting.
+**Settings › Permissions** lists every permission the app uses, what it's for in plain words and whether it's allowed. Tap one to allow it, or to open Android's page for it. **App permissions** at the bottom opens all of them in Android's settings.
+
+</details>
+
+<details>
+<summary><b>Where are units, dates and the 12 or 24-hour clock?</b></summary>
+
+**Settings › Format**: units and measurements, currency, how dates are written, 12 or 24-hour time and the first day of the week. Each starts from your region (**Settings › Language and region**), and you can change any of them. They're the same setting in every Plenty app.
 
 </details>
 
 <details>
 <summary><b>Can I copy my look and settings to another app or phone?</b></summary>
 
-Yes: **Settings › Your data › Choose what to export**, tick only **Settings**, then bring the file in on the other phone (**Choose what to import**). It holds settings only (colours, layout, accessibility), never your data or anything secret. **Reset all settings** (Your data, at the bottom) puts every setting back without touching your data or app lock.
+Yes: **Settings › Your data › Choose what to export**, tick only **Settings**, then bring the file in on the other phone with **Choose what to import**. It holds settings only (colours, layout, accessibility), never your data or anything secret. **Reset all settings** (**Your data › On this phone**) puts every setting back without touching your data or app lock.
 
 </details>
 
 <details>
 <summary><b>Reminders or notifications come late, or not at all</b></summary>
 
-Some phones close apps in the background to save battery. In the app's settings, allow **Alarms and reminders** if it asks, turn notifications on, and set the app's battery use to **Unrestricted** (**Settings › Apps ›** the app **› Battery**). [dontkillmyapp.com](https://dontkillmyapp.com/) has steps for each phone brand.
+Some phones close apps in the background to save battery. In the app's **Settings › Permissions**, allow notifications and **Alarms and reminders** if it lists them, and set battery use to **Unrestricted**. [dontkillmyapp.com](https://dontkillmyapp.com/) has steps for each phone brand.
 
 </details>
 
@@ -363,7 +402,7 @@ Sorry about that. The next time you open it, it says so and offers **Copy detail
 <details>
 <summary><b>How do I report a problem or suggest something?</b></summary>
 
-Open an issue on the app's GitHub page (**Issues › New issue**): say what you did, what you expected and what happened, with your app and Android versions. Or email [support@plentysoftware.org](mailto:support@plentysoftware.org). Security problems: please follow the app's **SECURITY.md** instead of a public issue.
+**Settings › Send feedback**: **Email Plenty Software** (no account needed; tick the box to add the app and Android versions and the phone's model, and it shows exactly what goes in), or **Report on GitHub** (needs a GitHub account; everyone can see it). Or email [support@plentysoftware.org](mailto:support@plentysoftware.org) yourself. Security problems: please follow the app's **SECURITY.md** instead of a public issue.
 
 </details>
 
@@ -378,40 +417,34 @@ Still stuck? [Open an issue](https://github.com/plentysoftware/plenty-calculator
 
 ## Build
 
-All in Rust (`crates/calc`, the maths; `crates/app`, the screens on Plenty Core); `android/` only wraps it for Android.
-
 ```
 git clone --recurse-submodules https://github.com/plentysoftware/plenty-calculator
 cd plenty-calculator
-cargo test                                   # the maths and its tests
-cd crates/app && cargo ndk -t arm64-v8a -o jniLibs build --release && cd ../..
-./gradlew -p android assembleDebug           # the app
+./gradlew :app:assembleFossDebug
 ```
-
-Building the app needs Rust, cargo-ndk, the Android NDK and Slint's screen-reader branch (see `.github/workflows/build.yml` for the exact steps).
 
 ## Credits
 
-Built in Rust on [Plenty Core](https://github.com/plentysoftware/plenty-core), with [Slint](https://slint.dev) for the screens, [rust_decimal](https://github.com/paupino/rust-decimal) for exact sums, [jiff](https://github.com/BurntSushi/jiff) for dates, and [serde_json](https://github.com/serde-rs/json). Versions before 0.21.0 were built on Fossify Commons: thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
+Built on [Fossify Commons](https://github.com/FossifyOrg/Commons) (GPL-3.0). Thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
 
 Currency rates from [Frankfurter](https://frankfurter.dev), an open-source service gathering central banks' reference rates.
 
-And the libraries in Plenty Core: [every one, with its licence](https://github.com/plentysoftware/plenty-core#thanks).
+And the libraries in every Plenty app (Android Jetpack, Material Components, Glide, ZXing and more): [every one, with its licence](https://plentysoftware.org/apps/credits/).
 
 ## Privacy
 
-No ads, no account, no analytics, no tracking, and no Plenty Connect: Plenty Calculator sends nothing about you anywhere, and your sums stay on your phone. The only time it uses the internet is to fetch public currency rates from Frankfurter, and only once you turn currency on. **Transfer between devices** goes straight to your other device over your own Wi-Fi, encrypted. The camera is only used to scan the other phone's code when you move to a new phone.
+No ads, no account, no analytics, no tracking, and no Plenty Connect: Plenty Calculator sends nothing about you anywhere, and your sums stay on your phone. The only time it uses the internet is to fetch public currency rates from Frankfurter, and only once you turn currency on. **Transfer between devices** goes straight to your other phone over your own Wi-Fi, encrypted. The camera is only used to scan the other phone's code when you transfer between devices.
 
 ## Part of Plenty Apps
 
-<p align="center"><a href="https://apps.plentysoftware.org/"><img src="https://apps.plentysoftware.org/brand/plenty-apps-logo.svg" width="300" alt="Plenty Apps"></a></p>
+<p align="center"><a href="https://plentysoftware.org/apps/"><img src="https://plentysoftware.org/apps/brand/plenty-apps-logo.svg" width="300" alt="Plenty Apps"></a></p>
 
 <p align="center">A family of free, open-source, local-first Android apps. Private by design, open for anyone to
 check, and built to keep working for years without anyone's cloud.</p>
 
-<p align="center"><a href="https://apps.plentysoftware.org/talk/"><img src="https://apps.plentysoftware.org/brand/icons/talk.svg" width="52" alt="Plenty Talk" title="Plenty Talk"></a> <a href="https://apps.plentysoftware.org/phone/"><img src="https://apps.plentysoftware.org/brand/icons/phone.svg" width="52" alt="Plenty Phone" title="Plenty Phone"></a> <a href="https://apps.plentysoftware.org/messages/"><img src="https://apps.plentysoftware.org/brand/icons/messages.svg" width="52" alt="Plenty Messages" title="Plenty Messages"></a> <a href="https://apps.plentysoftware.org/contacts/"><img src="https://apps.plentysoftware.org/brand/icons/contacts.svg" width="52" alt="Plenty Contacts" title="Plenty Contacts"></a> <a href="https://apps.plentysoftware.org/calendar/"><img src="https://apps.plentysoftware.org/brand/icons/calendar.svg" width="52" alt="Plenty Calendar" title="Plenty Calendar"></a> <a href="https://apps.plentysoftware.org/notes/"><img src="https://apps.plentysoftware.org/brand/icons/notes.svg" width="52" alt="Plenty Notes" title="Plenty Notes"></a> <a href="https://apps.plentysoftware.org/to-do/"><img src="https://apps.plentysoftware.org/brand/icons/to-do.svg" width="52" alt="Plenty To Do" title="Plenty To Do"></a> <a href="https://apps.plentysoftware.org/clock/"><img src="https://apps.plentysoftware.org/brand/icons/clock.svg" width="52" alt="Plenty Clock" title="Plenty Clock"></a> <a href="https://apps.plentysoftware.org/voice-recorder/"><img src="https://apps.plentysoftware.org/brand/icons/voice-recorder.svg" width="52" alt="Plenty Voice Recorder" title="Plenty Voice Recorder"></a> <a href="https://apps.plentysoftware.org/wallet/"><img src="https://apps.plentysoftware.org/brand/icons/wallet.svg" width="52" alt="Plenty Wallet" title="Plenty Wallet"></a> <a href="https://apps.plentysoftware.org/music/"><img src="https://apps.plentysoftware.org/brand/icons/music.svg" width="52" alt="Plenty Music" title="Plenty Music"></a> <a href="https://apps.plentysoftware.org/recipes/"><img src="https://apps.plentysoftware.org/brand/icons/recipes.svg" width="52" alt="Plenty Recipes" title="Plenty Recipes"></a> <a href="https://apps.plentysoftware.org/files/"><img src="https://apps.plentysoftware.org/brand/icons/files.svg" width="52" alt="Plenty Files" title="Plenty Files"></a> <a href="https://apps.plentysoftware.org/weather/"><img src="https://apps.plentysoftware.org/brand/icons/weather.svg" width="52" alt="Plenty Weather" title="Plenty Weather"></a> <a href="https://apps.plentysoftware.org/warranty/"><img src="https://apps.plentysoftware.org/brand/icons/warranty.svg" width="52" alt="Plenty Warranty" title="Plenty Warranty"></a> <a href="https://apps.plentysoftware.org/gallery/"><img src="https://apps.plentysoftware.org/brand/icons/gallery.svg" width="52" alt="Plenty Gallery" title="Plenty Gallery"></a> <a href="https://apps.plentysoftware.org/mail/"><img src="https://apps.plentysoftware.org/brand/icons/mail.svg" width="52" alt="Plenty Mail" title="Plenty Mail"></a> <a href="https://apps.plentysoftware.org/maps/"><img src="https://apps.plentysoftware.org/brand/icons/maps.svg" width="52" alt="Plenty Maps" title="Plenty Maps"></a> <a href="https://apps.plentysoftware.org/plants/"><img src="https://apps.plentysoftware.org/brand/icons/plants.svg" width="52" alt="Plenty Plants" title="Plenty Plants"></a> <a href="https://apps.plentysoftware.org/connect/"><img src="https://apps.plentysoftware.org/brand/icons/connect.svg" width="52" alt="Plenty Connect" title="Plenty Connect"></a></p>
+<p align="center"><a href="https://plentysoftware.org/apps/talk/"><img src="https://plentysoftware.org/apps/brand/icons/talk.svg" width="52" alt="Plenty Talk" title="Plenty Talk"></a> <a href="https://plentysoftware.org/apps/phone/"><img src="https://plentysoftware.org/apps/brand/icons/phone.svg" width="52" alt="Plenty Phone" title="Plenty Phone"></a> <a href="https://plentysoftware.org/apps/messages/"><img src="https://plentysoftware.org/apps/brand/icons/messages.svg" width="52" alt="Plenty Messages" title="Plenty Messages"></a> <a href="https://plentysoftware.org/apps/contacts/"><img src="https://plentysoftware.org/apps/brand/icons/contacts.svg" width="52" alt="Plenty Contacts" title="Plenty Contacts"></a> <a href="https://plentysoftware.org/apps/calendar/"><img src="https://plentysoftware.org/apps/brand/icons/calendar.svg" width="52" alt="Plenty Calendar" title="Plenty Calendar"></a> <a href="https://plentysoftware.org/apps/notes/"><img src="https://plentysoftware.org/apps/brand/icons/notes.svg" width="52" alt="Plenty Notes" title="Plenty Notes"></a> <a href="https://plentysoftware.org/apps/to-do/"><img src="https://plentysoftware.org/apps/brand/icons/to-do.svg" width="52" alt="Plenty To Do" title="Plenty To Do"></a> <a href="https://plentysoftware.org/apps/clock/"><img src="https://plentysoftware.org/apps/brand/icons/clock.svg" width="52" alt="Plenty Clock" title="Plenty Clock"></a> <a href="https://plentysoftware.org/apps/voice-recorder/"><img src="https://plentysoftware.org/apps/brand/icons/voice-recorder.svg" width="52" alt="Plenty Voice Recorder" title="Plenty Voice Recorder"></a> <a href="https://plentysoftware.org/apps/wallet/"><img src="https://plentysoftware.org/apps/brand/icons/wallet.svg" width="52" alt="Plenty Wallet" title="Plenty Wallet"></a> <a href="https://plentysoftware.org/apps/music/"><img src="https://plentysoftware.org/apps/brand/icons/music.svg" width="52" alt="Plenty Music" title="Plenty Music"></a> <a href="https://plentysoftware.org/apps/recipes/"><img src="https://plentysoftware.org/apps/brand/icons/recipes.svg" width="52" alt="Plenty Recipes" title="Plenty Recipes"></a> <a href="https://plentysoftware.org/apps/files/"><img src="https://plentysoftware.org/apps/brand/icons/files.svg" width="52" alt="Plenty Files" title="Plenty Files"></a> <a href="https://plentysoftware.org/apps/weather/"><img src="https://plentysoftware.org/apps/brand/icons/weather.svg" width="52" alt="Plenty Weather" title="Plenty Weather"></a> <a href="https://plentysoftware.org/apps/warranty/"><img src="https://plentysoftware.org/apps/brand/icons/warranty.svg" width="52" alt="Plenty Warranty" title="Plenty Warranty"></a> <a href="https://plentysoftware.org/apps/gallery/"><img src="https://plentysoftware.org/apps/brand/icons/gallery.svg" width="52" alt="Plenty Gallery" title="Plenty Gallery"></a> <a href="https://plentysoftware.org/apps/mail/"><img src="https://plentysoftware.org/apps/brand/icons/mail.svg" width="52" alt="Plenty Mail" title="Plenty Mail"></a> <a href="https://plentysoftware.org/apps/maps/"><img src="https://plentysoftware.org/apps/brand/icons/maps.svg" width="52" alt="Plenty Maps" title="Plenty Maps"></a> <a href="https://plentysoftware.org/apps/plants/"><img src="https://plentysoftware.org/apps/brand/icons/plants.svg" width="52" alt="Plenty Plants" title="Plenty Plants"></a> <a href="https://plentysoftware.org/apps/camera/"><img src="https://plentysoftware.org/apps/brand/icons/camera.svg" width="52" alt="Plenty Camera" title="Plenty Camera"></a> <a href="https://plentysoftware.org/apps/budget/"><img src="https://plentysoftware.org/apps/brand/icons/budget.svg" width="52" alt="Plenty Budget" title="Plenty Budget"></a> <a href="https://plentysoftware.org/apps/connect/"><img src="https://plentysoftware.org/apps/brand/icons/connect.svg" width="52" alt="Plenty Connect" title="Plenty Connect"></a></p>
 
-<p align="center"><a href="https://apps.plentysoftware.org/">See all the apps</a> · <a href="https://github.com/plentysoftware/plenty-apps">The shared code</a></p>
+<p align="center"><a href="https://plentysoftware.org/apps/">See all the apps</a> · <a href="https://github.com/plentysoftware/plenty-apps">The shared code</a></p>
 
 ## Licence
 
