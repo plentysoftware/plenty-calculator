@@ -1,0 +1,59 @@
+name: Update test
+# Installs the real released APKs over each other on an emulator, the way people will update: 0.20.4 (works out a sum)
+# then 0.21.0 then the newest, and 0.20.4 straight to the newest. Each time: no first open, and the sum still in
+# History. Run by hand after a release (Actions > Update test > Run workflow), naming the newest tag.
+on:
+  workflow_dispatch:
+    inputs:
+      newest:
+        description: "The release to test (its tag)"
+        required: true
+        default: "v0.21.1"
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: The emulator's KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: The released APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEWEST: ${{ inputs.newest }}
+        run: |
+          gh release download v0.20.4 --pattern '*.apk' --dir a
+          gh release download v0.21.0 --pattern '*.apk' --dir b
+          gh release download "$NEWEST" --pattern '*x86_64.apk' --dir c
+          ls -l a b c
+      - name: Updates on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            echo "== 0.20.4, then 0.21.0, then the newest"
+            adb install a/*.apk
+            python3 tools/takeover_test.py old
+            adb install -r b/*.apk
+            python3 tools/takeover_test.py new
+            adb install -r c/*.apk
+            python3 tools/takeover_test.py new
+            adb shell dumpsys package org.plentysoftware.calculator | grep -m2 "versionCode\|versionName"
+            echo "== 0.20.4 straight to the newest"
+            adb uninstall org.plentysoftware.calculator
+            adb install a/*.apk
+            python3 tools/takeover_test.py old
+            adb install -r c/*.apk
+            python3 tools/takeover_test.py new
+            adb shell dumpsys package org.plentysoftware.calculator | grep -m2 "versionCode\|versionName"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-test
+          path: takeover-out
