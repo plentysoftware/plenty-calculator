@@ -14,6 +14,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 calc = { path = "../calc" }
+jiff = { version = "0.2", default-features = false, features = ["std"] }
 plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
 plenty-shell = { path = "../../plenty-core/crates/plenty-shell" }
 plenty-store = { path = "../../plenty-core/crates/plenty-store" }

@@ -5,11 +5,11 @@ use calc::num::cents;
 use calc::Num;
 
 use crate::words::{fill, w};
-use crate::{AnswerRowData, State, ToolBox, ToolCardData, ToolChip, ToolStep};
+use crate::{AnswerRowData, State, ToolBox, ToolCardData, ToolChip, ToolDate, ToolStep};
 use slint::{ModelRc, SharedString, VecModel};
 
 /// The tools built so far (the rest show "still being rebuilt").
-pub const BUILT: [&str; 6] = ["gst", "percent", "split", "loan", "fuel", "bases"];
+pub const BUILT: [&str; 7] = ["gst", "percent", "split", "loan", "fuel", "bases", "dates"];
 
 fn field(st: &State, key: &str, default: &str) -> String {
     st.saved
@@ -147,11 +147,69 @@ fn card(
 ) -> ToolCardData {
     ToolCardData {
         heading: heading.into(),
+        dates: model(vec![]),
         boxes: model(boxes),
         chips: model(chips),
         steps: model(steps),
         answers: model(answers),
         note: note.into(),
+    }
+}
+
+/// Today on this phone.
+pub fn today(st: &State) -> jiff::civil::Date {
+    let ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
+        + st.offset;
+    jiff::Timestamp::from_millisecond(ms)
+        .map(|t| t.to_zoned(jiff::tz::TimeZone::UTC).date())
+        .unwrap_or(jiff::civil::date(2026, 1, 1))
+}
+
+/// A date field (0.20.4 keeps them as "2026-12-05"), or today.
+fn date_field(st: &State, key: &str) -> jiff::civil::Date {
+    field(st, key, "")
+        .parse::<jiff::civil::Date>()
+        .unwrap_or_else(|_| today(st))
+}
+
+/// A date field as the picker opens on it.
+pub fn date_of(st: &State, key: &str) -> (i32, u32, u32) {
+    let d = date_field(st, key);
+    (i32::from(d.year()), d.month() as u32, d.day() as u32)
+}
+
+/// A date as Settings, Format writes dates.
+fn date_text(st: &State, d: jiff::civil::Date) -> String {
+    let fmt = plenty_ui::region::Region::new(st.saved.shared.region.clone(), "AU", None, None)
+        .date_format();
+    plenty_ui::settings::show_date(
+        &fmt,
+        (i32::from(d.year()), d.month() as u32, d.day() as u32),
+    )
+}
+
+fn day_name(d: jiff::civil::Date) -> String {
+    use jiff::civil::Weekday::*;
+    match d.weekday() {
+        Monday => "Monday",
+        Tuesday => "Tuesday",
+        Wednesday => "Wednesday",
+        Thursday => "Thursday",
+        Friday => "Friday",
+        Saturday => "Saturday",
+        Sunday => "Sunday",
+    }
+    .into()
+}
+
+fn tdate(st: &State, label: &str, key: &str) -> ToolDate {
+    ToolDate {
+        label: label.into(),
+        key: key.into(),
+        text: date_text(st, date_field(st, key)).into(),
     }
 }
 
@@ -598,6 +656,144 @@ pub fn cards(st: &State, mode: &str) -> Vec<ToolCardData> {
                 vec![],
                 &w("calc_bases_note"),
             )]
+        }
+        "dates" => {
+            let kind = chips(
+                st,
+                "date_kind",
+                &[("between", w("calc_between")), ("add", w("calc_add_take"))],
+                "between",
+            );
+            if field(st, "date_kind", "between") == "add" {
+                let dir = chips(
+                    st,
+                    "date_dir",
+                    &[("add", w("calc_add")), ("take", w("calc_take_away"))],
+                    "add",
+                );
+                let whole = |k: &str| {
+                    field(st, k, "")
+                        .trim()
+                        .parse::<i32>()
+                        .unwrap_or(0)
+                        .clamp(-100_000, 100_000)
+                };
+                let r = calc::tools::add(
+                    date_field(st, "date_start"),
+                    whole("date_y"),
+                    whole("date_m"),
+                    whole("date_w"),
+                    whole("date_d"),
+                    field(st, "date_dir", "add") == "take",
+                );
+                let mut input = card(
+                    "",
+                    vec![
+                        tbox(st, &w("calc_years"), "date_y", ""),
+                        tbox(st, &w("calc_months"), "date_m", ""),
+                        tbox(st, &w("calc_weeks"), "date_w", ""),
+                        tbox(st, &w("calc_days"), "date_d", ""),
+                    ],
+                    dir,
+                    vec![],
+                    vec![],
+                    "",
+                );
+                input.dates = model(vec![tdate(st, &w("calc_start_date"), "date_start")]);
+                vec![
+                    card("", vec![], kind, vec![], vec![], ""),
+                    input,
+                    card(
+                        &results,
+                        vec![],
+                        vec![],
+                        vec![],
+                        vec![
+                            answer(
+                                &w("calc_date_result"),
+                                r.map(|d| date_text(st, d)).unwrap_or_else(|| "—".into()),
+                                true,
+                            ),
+                            answer(
+                                &w("calc_day_of_week"),
+                                r.map(day_name).unwrap_or_else(|| "—".into()),
+                                false,
+                            ),
+                        ],
+                        "",
+                    ),
+                ]
+            } else {
+                let end = chips(
+                    st,
+                    "date_end",
+                    &[
+                        ("no", w("calc_end_not_counted")),
+                        ("yes", w("calc_end_counted")),
+                    ],
+                    "no",
+                );
+                let b = calc::tools::between(
+                    date_field(st, "date_from"),
+                    date_field(st, "date_to"),
+                    field(st, "date_end", "no") == "yes",
+                );
+                let mut input = card("", vec![], end, vec![], vec![], "");
+                input.dates = model(vec![
+                    tdate(st, &w("calc_from"), "date_from"),
+                    tdate(st, &w("calc_to"), "date_to"),
+                ]);
+                vec![
+                    card("", vec![], kind, vec![], vec![], ""),
+                    input,
+                    card(
+                        &results,
+                        vec![],
+                        vec![],
+                        vec![],
+                        vec![
+                            answer(
+                                &w("calc_days"),
+                                b.map(|x| x.days.to_string()).unwrap_or_else(|| "—".into()),
+                                true,
+                            ),
+                            answer(
+                                &w("calc_weeks_days"),
+                                b.map(|x| {
+                                    fill(
+                                        "calc_w_d",
+                                        &[&x.weeks.to_string(), &x.week_days.to_string()],
+                                    )
+                                })
+                                .unwrap_or_else(|| "—".into()),
+                                false,
+                            ),
+                            answer(
+                                &w("calc_years_months_days"),
+                                b.map(|x| {
+                                    fill(
+                                        "calc_y_m_d",
+                                        &[
+                                            &x.years.to_string(),
+                                            &x.months.to_string(),
+                                            &x.period_days.to_string(),
+                                        ],
+                                    )
+                                })
+                                .unwrap_or_else(|| "—".into()),
+                                false,
+                            ),
+                            answer(
+                                &w("calc_working_days"),
+                                b.map(|x| x.working_days.to_string())
+                                    .unwrap_or_else(|| "—".into()),
+                                false,
+                            ),
+                        ],
+                        &w("calc_working_days_note"),
+                    ),
+                ]
+            }
         }
         _ => vec![card(
             "",

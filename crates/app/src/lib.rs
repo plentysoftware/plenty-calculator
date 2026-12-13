@@ -1178,6 +1178,37 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             }
         });
     }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_tool_date(move |key| {
+            let now = tools_ui::date_of(&st.borrow(), &key);
+            let w3 = w2.clone();
+            let key = key.to_string();
+            let st2 = st.clone();
+            // the answer comes on another thread: back to the screen's own
+            let st_ptr = std::sync::Arc::new(std::sync::Mutex::new(Some(key)));
+            let _ = st2;
+            phone.pick_date(
+                now,
+                Box::new(move |got| {
+                    let Some((y, m, d)) = got else { return };
+                    let key = st_ptr.lock().ok().and_then(|mut k| k.take());
+                    let w4 = w3.clone();
+                    let _ = slint::invoke_from_event_loop(move || {
+                        if let (Some(win), Some(key)) = (w4.upgrade(), key) {
+                            win.invoke_tool_edited(
+                                key.into(),
+                                format!("{y:04}-{m:02}-{d:02}").into(),
+                            );
+                            win.invoke_tool_chip("".into(), "".into());
+                        }
+                    });
+                }),
+            );
+        });
+    }
     // Settings
     {
         let w2 = win.as_weak();
@@ -1393,6 +1424,12 @@ pub trait Phone {
     fn paste(&self) -> Option<String>;
     /// A small tap you can feel.
     fn tick(&self);
+    /// Android's date picker, open on `now`; `then` gets the date picked (on another thread), or None.
+    fn pick_date(
+        &self,
+        now: (i32, u32, u32),
+        then: Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>,
+    );
 }
 
 #[cfg(target_os = "android")]

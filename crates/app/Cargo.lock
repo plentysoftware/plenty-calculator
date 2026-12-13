@@ -3696,6 +3696,7 @@ name = "plenty-calculator"
 version = "0.21.0"
 dependencies = [
  "calc",
+ "jiff",
  "plenty-shell",
  "plenty-store",
  "plenty-sync",

@@ -26,6 +26,13 @@ impl crate::Phone for Android {
     fn tick(&self) {
         plenty_shell::files::tick(&self.0);
     }
+    fn pick_date(
+        &self,
+        now: (i32, u32, u32),
+        then: Box<dyn FnOnce(Option<(i32, u32, u32)>) + Send>,
+    ) {
+        let _ = plenty_shell::pickers::date(&self.0, now, then);
+    }
 }
 
 // The name android-activity's NativeActivity looks for (reviewed: it only starts the app).
