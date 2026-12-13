@@ -1687,7 +1687,9 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             let mut s = st.borrow_mut();
             // an empty key only redraws (after a date is picked); Unit price's add and remove have their own
             if !key.is_empty() {
-                if !tools_ui::item_chip(&mut s, &key, &value) {
+                if !tools_ui::item_chip(&mut s, &key, &value)
+                    && !new_tools_ui::week_chip(&mut s, &key, &value)
+                {
                     s.saved
                         .own
                         .fields
@@ -1696,6 +1698,18 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                 s.keep();
             }
             tools_ui::show(&win, &s);
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_tool_date_held(move |key| {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            if new_tools_ui::week_held(&mut s, &key) {
+                s.keep();
+                tools_ui::show(&win, &s);
+            }
         });
     }
     {

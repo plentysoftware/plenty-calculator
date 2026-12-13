@@ -210,6 +210,11 @@ pub fn date_of(st: &State, key: &str) -> (i32, u32, u32) {
     (i32::from(d.year()), d.month() as u32, d.day() as u32)
 }
 
+/// A date field as Format writes dates (Time maths' week rows).
+pub fn date_shown(st: &State, key: &str) -> String {
+    date_text(st, date_field(st, key))
+}
+
 /// A date as Settings, Format writes dates.
 fn date_text(st: &State, d: jiff::civil::Date) -> String {
     let fmt = st.region().date_format();

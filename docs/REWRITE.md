@@ -97,7 +97,7 @@ Calculator's own file: Save your history as a file (`plenty-calculator-YYYY-MM-D
 
 ## The new tools (14 Dec)
 
-All eight from the handover's §6 (Pay, Time maths, Power cost, Paint and materials with Tiles and Concrete, Speed distance and time, Ratio and scaling with Aspect ratio and Scale, Statistics, Equations), Trip cost's Electric kind, and Round cash to 5c's Cash total and Cash each, on the shared tool screen (`crates/app/src/new_tools_ui.rs`, maths in `crates/calc/src/new_tools.rs` with the handover's examples as tests). Time maths' Start and Finish use Android's time picker through plenty-shell. Pay checked on the Pixel 9a: the handover's example exactly. Not yet: Time maths' "Add to the week" card.
+All eight from the handover's §6 (Pay, Time maths, Power cost, Paint and materials with Tiles and Concrete, Speed distance and time, Ratio and scaling with Aspect ratio and Scale, Statistics, Equations), Trip cost's Electric kind, and Round cash to 5c's Cash total and Cash each, on the shared tool screen (`crates/app/src/new_tools_ui.rs`, maths in `crates/calc/src/new_tools.rs` with the handover's examples as tests). Time maths' Start and Finish use Android's time picker through plenty-shell. Pay checked on the Pixel 9a: the handover's example exactly. Time maths' Add to the week card too.
 
 ## Still to do before 0.21.0 can go out (14 Dec, written down so nothing is lost)
 
@@ -112,6 +112,6 @@ Everything 0.20.4 did must be there (rule 12). These shared Settings actions sti
 - [x] Backups (new): the Export everything file into a picked folder, daily or weekly (WorkManager wakes the app daily; `backups::due` decides) or Back up now, locked with the backup password when set (sealed by the Keystore as today's apps keep it), the newest 8 kept (`plenty-calculator-YYYY-MM-DD-HHmm.plenty`). Plenty Core 0.10.3's `schedule::run`, `secret`, `PasswordFields`. On the Pixel 9a: the page, Back up now with no folder, the password's rules, set and turned off. First open's "Bring back a backup" opens a file and brings it in.
 - [x] Opening a locked backup: Import (or first open's Bring back a backup) asks "This file has a password" first (Plenty Core's `locked::is_locked` and `unlock`); a wrong one says so. The folder picker and a real scheduled backup are Declan's click-test.
 - [x] History: hold to choose several (the handover, Standard §5.3): Plenty Core's `SelectBar` shows "2 selected" with Pin to the top (Unpin when all are pinned), Copy and Delete (to the bin); taps add or take away; Back stops choosing. On the Pixel 9a.
-- [ ] Time maths' "Add to the week" card.
+- [x] Time maths' Add to the week (the handover §6.2): a "This week" card kept on this phone like typed values; each shift's day (tap to change it, hold to remove), Week total ("16 h 0 min (16.00)"), Start a new week. On the Pixel 9a.
 - [ ] Checks: Calculator's screens check green on all six screens; the takeover test from 0.20.4 (on the emulator in GitHub Actions, signed with the real key, so Declan's own Calculator isn't touched).
 - [ ] Then: VERSION_NAME 0.21.0 and VERSION_CODE 11 in gradle.properties, merge `rust` into `main` (Declan's go), the release (signed in GitHub Actions), F-Droid, only one fallback release kept, Pixel 9a screenshots to `docs/screenshots/` and the inbox, the card and the log.
