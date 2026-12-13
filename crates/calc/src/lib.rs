@@ -14,6 +14,7 @@
 
 pub mod data;
 pub mod modes;
+pub mod new_tools;
 pub mod num;
 pub mod pad;
 pub mod paste;
