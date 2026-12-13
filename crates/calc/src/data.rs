@@ -60,6 +60,12 @@ pub struct Settings {
     pub fuel_cents: bool,
     /// Currency: ask, on or off.
     pub currency: i64,
+    /// Round cash to 5c (new): adds a cash total to GST and Tip and split.
+    pub cash_round: bool,
+    /// Electricity price in cents a kWh (new), or None (not set).
+    pub power_price: Option<f64>,
+    /// Paint covers, m² a litre (new): 16 to start with.
+    pub paint_cover: f64,
 }
 
 impl Default for Settings {
@@ -76,6 +82,9 @@ impl Default for Settings {
             gst_rate: 10.0,
             fuel_cents: true,
             currency: CURRENCY_ASK,
+            cash_round: false,
+            power_price: None,
+            paint_cover: 16.0,
         }
     }
 }
@@ -86,6 +95,11 @@ impl Settings {
         let d = Settings::default();
         let b = |k: &str, def: bool| v.get(k).and_then(Value::as_bool).unwrap_or(def);
         let i = |k: &str, def: i64| v.get(k).and_then(Value::as_i64).unwrap_or(def);
+        let num = |x: &Value| {
+            x.as_str()
+                .and_then(|s| s.parse::<f64>().ok())
+                .or_else(|| x.as_f64())
+        };
         let gst = v
             .get("gst_rate")
             .and_then(|g| {
@@ -119,6 +133,16 @@ impl Settings {
                 c @ (CURRENCY_ASK | CURRENCY_ON | CURRENCY_OFF) => c,
                 _ => CURRENCY_ASK,
             },
+            cash_round: b("cash_round", d.cash_round),
+            power_price: v
+                .get("power_price")
+                .and_then(num)
+                .filter(|p| *p > 0.0 && *p < 10_000.0),
+            paint_cover: v
+                .get("paint_cover")
+                .and_then(num)
+                .filter(|c| *c > 0.0 && *c <= 100.0)
+                .unwrap_or(d.paint_cover),
         }
     }
 
@@ -136,6 +160,14 @@ impl Settings {
         m.insert("gst_rate".into(), json!(format!("{:?}", self.gst_rate)));
         m.insert("fuel_cents".into(), json!(self.fuel_cents));
         m.insert("currency".into(), json!(self.currency));
+        m.insert("cash_round".into(), json!(self.cash_round));
+        if let Some(p) = self.power_price {
+            m.insert("power_price".into(), json!(format!("{p:?}")));
+        }
+        m.insert(
+            "paint_cover".into(),
+            json!(format!("{:?}", self.paint_cover)),
+        );
         m
     }
 
