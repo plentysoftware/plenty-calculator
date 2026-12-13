@@ -157,6 +157,7 @@ mod tests {
             conv_choosing: None,
             backup_password: false,
             locked_file: None,
+            country: "AU".into(),
         }
     }
 
