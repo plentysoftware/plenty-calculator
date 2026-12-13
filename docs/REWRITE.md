@@ -44,3 +44,8 @@ From the Kotlin code (`app/src/main/AndroidManifest.xml`, `CalcShortcuts.kt`, `M
 ## Releasing
 
 `plenty-core/docs/APP-RELEASE.md`: all in Rust; Declan's OK to merge and release; the README, help, links and What's new updated; Pixel 9a screenshots in the repo and the inbox (`4-Apps/Calculator/Screenshots/`); F-Droid picks the release up by itself; listing and website changes go to the Plenty Connect chat.
+
+## Decisions made for Declan
+
+- 14 Dec: **Numbers:** exact decimals (`rust_decimal`) for typing, + − × ÷, % and the tools, so 0.1 + 0.2 is exactly 0.3. Where decimals can't go (sin, ln, roots, powers that aren't whole, and anything past about 7.9 × 10²⁸, the most a decimal holds), the engine works in floating point tidied to 15 digits, as 0.20.4 does, and goes back to exact decimals as soon as an answer fits. So nothing today's app could do is lost (170! still works), and nothing it got right changes.
+- 14 Dec: **Layout:** a Rust workspace at the repo's root (`crates/calc`, the maths, tested on the computer; `crates/app`, the screens), and `android/` from the Plenty Core sample. The Kotlin `app/` stays as the reference until the Rust app does everything, then goes, on this branch.
