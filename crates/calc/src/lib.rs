@@ -14,7 +14,9 @@
 
 pub mod num;
 pub mod paste;
+pub mod region;
 pub mod show;
+pub mod tools;
 
 pub use num::{Num, Why};
 
@@ -433,3 +435,13 @@ fn factorial(v: Num) -> Result<Num, Why> {
     clippy::float_cmp
 )]
 mod tests;
+
+#[cfg(test)]
+#[allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::float_cmp
+)]
+mod tests_tools;

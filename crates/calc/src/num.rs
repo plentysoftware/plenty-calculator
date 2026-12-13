@@ -277,6 +277,29 @@ pub fn parse(s: &str) -> Option<Num> {
     t.parse::<f64>().ok().map(Num::Float)
 }
 
+/// 0.20.4's `Calc.tidy` on floating point: 15 significant digits (not a number and infinity stay as they are).
+pub fn tidy(v: f64) -> f64 {
+    if !v.is_finite() {
+        return v;
+    }
+    Num::Float(v).tidy().map_or(v, Num::f64)
+}
+
+/// 0.20.4's `Calc.plus` on floating point: `a + b` rounded to the bigger one's 15 digits.
+pub fn plus(a: f64, b: f64) -> f64 {
+    Num::Float(a).plus(Num::Float(b)).f64()
+}
+
+/// Money to the cent, rounded the way people do (0.125 is 0.13), from the number as it reads.
+pub fn cents(v: f64) -> f64 {
+    let Some(Num::Exact(d)) = Some(Num::from_f64(v)) else {
+        return (v * 100.0).round() / 100.0;
+    };
+    d.round_dp_with_strategy(2, RoundingStrategy::MidpointAwayFromZero)
+        .to_f64()
+        .unwrap_or(v)
+}
+
 #[cfg(test)]
 #[allow(
     clippy::unwrap_used,
