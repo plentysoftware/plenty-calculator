@@ -1,9 +1,9 @@
 // Plenty Calculator (design handover 1.0.0): Basic and Scientific, History, Switch to, Settings and first open, made
 // from plenty-ui pieces. The keypad and the display are Calculator's own (no other app has them), drawn only in
 // PlentyTheme's colours and sizes.
-import { PlentyTheme, PlentyWindow, FirstOpen, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
-export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, BinItem }
+export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, BinItem, AnswerRowData }
 
 // One key: its id (what Rust does with it), what it shows, what a screen reader says, and its kind
 // (0 number, 1 operator, 2 clear, 3 equals, 4 scientific).
@@ -11,6 +11,12 @@ export struct KeyData { id: string, label: string, spoken: string, kind: int }
 
 // A line of History: 0 a label ("Pinned", "Today"), 1 a sum's card.
 export struct HistLine { kind: int, label: string, when: string, sum: string, answer: string, pinned: bool, index: int }
+
+// A tool's pieces (Rust describes each tool as cards of these; one screen draws them all).
+export struct ToolBox { label: string, key: string, text: string }
+export struct ToolChip { key: string, value: string, label: string, on: bool }
+export struct ToolStep { label: string, key: string, value: int }
+export struct ToolCardData { heading: string, boxes: [ToolBox], chips: [ToolChip], steps: [ToolStep], answers: [AnswerRowData], note: string }
 
 // A key: tap does it; holding it (Delete) does its other thing.
 component Key inherits Rectangle {
@@ -80,14 +86,17 @@ component Keys inherits VerticalLayout {
 export component CalcWindow inherits PlentyWindow {
     title: "Plenty Calculator";
     // Back: the menu or a dialog first, then the screen (Settings a page at a time)
-    depth: (root.menu != 0 ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.screen != 0 && root.screen != 2 ? 1 : 0);
+    depth: (root.menu != 0 ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.screen != root.home && root.screen != 2 ? 1 : 0);
     go-back => {
         if (root.menu != 0) { root.menu = 0; }
         else if (root.dialog != 0) { root.dialog = 0; }
         else if (root.screen == 1) { root.settings-back(); }
-        else { root.screen = 0; }
+        else if (root.screen == 5) { root.screen = 1; }
+        else { root.screen = root.home; }
     }
-    in-out property <int> screen: 2; // 0 main, 1 settings, 2 first open, 3 switch to, 4 history, 5 bin
+    // where Back comes home to: the calculator (0) or a tool (6)
+    in property <int> home: 0;
+    in-out property <int> screen: 2; // 0 main, 1 settings, 2 first open, 3 switch to, 4 history, 5 bin, 6 a tool
     in-out property <int> dialog; // 0 none, 1 choice, 2 clear history
     in-out property <int> menu; // 0 none, 1 the display's, 2 history's ⋮, 3 a sum's
     in-out property <string> message;
@@ -113,6 +122,14 @@ export component CalcWindow inherits PlentyWindow {
     callback open-history();
     callback open-settings();
     callback open-switcher();
+
+    // a tool (screen 6)
+    in property <[ToolCardData]> tool-cards;
+    in property <string> tool-tip;
+    callback tool-edited(string, string);
+    callback tool-chip(string, string);
+    callback tool-step(string, int);
+    callback tool-copied(int, int);
 
     // first open
     in property <string> fo-title;
@@ -261,6 +278,65 @@ export component CalcWindow inherits PlentyWindow {
         }
     }
 
+    if root.screen == 6: Rectangle {
+        background: PlentyTheme.page;
+        VerticalLayout {
+            TopBar {
+                title: root.mode-name;
+                switcher: true;
+                switcher-label: root.w-switch-to;
+                switch-tapped => { root.open-switcher(); }
+                IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/gear.svg"); label: root.w-settings; clicked => { root.open-settings(); } }
+            }
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    alignment: start;
+                    padding: PlentyTheme.gap;
+                    padding-bottom: PlentyTheme.inset-bottom + PlentyTheme.gap;
+                    spacing: PlentyTheme.gap;
+                    for c[ci] in root.tool-cards: VerticalLayout {
+                        spacing: 10px;
+                        if c.boxes.length + c.chips.length + c.steps.length > 0: Card {
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 12px;
+                                if c.heading != "" && c.answers.length == 0: Text { text: c.heading; color: PlentyTheme.text; font-size: 1.214rem; font-weight: 700; wrap: word-wrap; }
+                                for b in c.boxes: TextBox {
+                                    label: b.label;
+                                    text: b.text;
+                                    input-type: InputType.decimal;
+                                    edited(t) => { root.tool-edited(b.key, t); }
+                                }
+                                if c.chips.length > 0: HorizontalLayout {
+                                    spacing: 8px;
+                                    alignment: start;
+                                    for ch in c.chips: Chip { label: ch.label; chosen: ch.on; clicked => { root.tool-chip(ch.key, ch.value); } }
+                                }
+                                for s in c.steps: Stepper { label: s.label; value: s.value; stepped(by) => { root.tool-step(s.key, by); } }
+                            }
+                        }
+                        if c.answers.length > 0: AnswersCard {
+                            label: c.heading;
+                            rows: c.answers;
+                            copied(i) => { root.tool-copied(ci, i); }
+                        }
+                        if c.note != "": Text { text: c.note; color: PlentyTheme.quiet; font-size: 0.929rem; wrap: word-wrap; }
+                    }
+                    Text { text: root.tool-tip; color: PlentyTheme.quiet; font-size: 0.929rem; horizontal-alignment: center; wrap: word-wrap; }
+                }
+            }
+        }
+        if root.message != "": Message {
+            x: 16px;
+            width: parent.width - 32px;
+            y: parent.height - self.height - PlentyTheme.inset-bottom - 24px;
+            text: root.message;
+            stays: root.long-messages ? 10s : 4s;
+            gone => { root.message = ""; }
+        }
+    }
+
     if root.screen == 2: FirstOpen {
         icon: @image-url("icons/calc.svg");
         show-icon: true;
@@ -283,7 +359,7 @@ export component CalcWindow inherits PlentyWindow {
         recent: root.mp-recent;
         lines: root.mp-lines;
         nothing: root.mp-nothing;
-        go-back => { root.screen = 0; }
+        go-back => { root.screen = root.home; }
         searched(q) => { root.mp-searched(q); }
         picked(id) => { root.mp-picked(id); }
     }
@@ -296,7 +372,7 @@ export component CalcWindow inherits PlentyWindow {
                 back: true;
                 searchable: true;
                 search-hint: root.w-search-sums;
-                go-back => { root.screen = 0; }
+                go-back => { root.screen = root.home; }
                 searched(t) => { root.hist-searched(t); }
                 IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/more.svg"); label: root.w-more; clicked => { root.hist-more(); } }
             }
