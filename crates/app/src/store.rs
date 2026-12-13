@@ -33,6 +33,8 @@ pub struct Saved {
     pub bin: Vec<BinEntry>,
     /// Currency rates from Frankfurter (one euro in each), their date, and when they were fetched (ms).
     pub rates: Option<(std::collections::BTreeMap<String, f64>, String, i64)>,
+    /// App lock, as 0.20.4's `Prefs` kept it (this phone's own: never exported).
+    pub lock: plenty_ui::lock::Lock,
 }
 
 fn obj(v: Option<&Value>) -> Map<String, Value> {
@@ -95,6 +97,7 @@ fn from_json(o: &Map<String, Value>) -> Saved {
             let at = r.get("at")?.as_i64()?;
             (rates.len() >= 2).then_some((rates, date, at))
         }),
+        lock: plenty_ui::lock::Lock::from_prefs(&obj(o.get("lock"))),
     }
 }
 
@@ -141,6 +144,8 @@ fn take_over_from(app_dir: &Path) -> Saved {
         bin,
         // fetched again (0.20.4's rates aren't taken: handover §9)
         rates: None,
+        // App lock carries over, so someone who had it on stays locked
+        lock: plenty_ui::lock::Lock::from_prefs(&shared_prefs),
     }
 }
 
@@ -167,6 +172,7 @@ pub fn save(files: &Path, s: &Saved) {
         "data": data,
         "bin": s.bin.iter().map(bin_json).collect::<Vec<_>>(),
         "rates": s.rates.as_ref().map(|(r, d, at)| json!({"rates": r, "date": d, "at": at})),
+        "lock": Value::Object(s.lock.to_prefs()),
     });
     let tmp = files.join(format!("{FILE}.tmp"));
     if std::fs::write(&tmp, o.to_string()).is_ok() {

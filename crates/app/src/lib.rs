@@ -27,6 +27,7 @@ use words::{count, fill, w};
 slint::include_modules!();
 plenty_ui::slint_glue!(CalcWindow, app_icon);
 plenty_ui::colour_glue!(CalcWindow, 6);
+plenty_ui::lock_glue!(CalcWindow);
 
 /// Calculator's own icons for its own Settings rows (`ui/icons`, made from 0.20.4's).
 fn app_icon(name: &str) -> Option<&'static [u8]> {
@@ -165,8 +166,23 @@ impl State {
                     ),
                 ],
             )],
+            lock: (self.saved.lock.on, self.saved.lock.after_ms),
         }
     }
+}
+
+thread_local! {
+    /// What the app does as it's left (false) and comes back (true): App lock's clock.
+    static LIFE: RefCell<Option<Box<dyn Fn(bool)>>> = const { RefCell::new(None) };
+}
+
+/// Android's Stop (false) and Start (true), from the app's start-up (android.rs).
+pub(crate) fn lifecycle(back: bool) {
+    LIFE.with(|l| {
+        if let Some(f) = l.borrow().as_ref() {
+            f(back);
+        }
+    });
 }
 
 /// Calculator's own Settings pages (handover §7.2 to §7.4).
@@ -1836,6 +1852,15 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                 apply();
                 return;
             }
+            if key == "unlock_timeout_duration_ms" {
+                if let Value::Int(ms) = v {
+                    let mut s = st.borrow_mut();
+                    s.saved.lock.after_ms = (*ms).max(0);
+                    s.keep();
+                }
+                apply();
+                return;
+            }
             if key == "every" {
                 if let Value::Text(e) = v {
                     let mut s = st.borrow_mut();
@@ -1874,6 +1899,56 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     }
     if st.borrow().saved.shared.hide_screens {
         phone.secure_screen(true);
+    }
+    // App lock: the lock screen's answers, the clock as the app is left and comes back, and locked at start
+    {
+        let st_get = st.clone();
+        let st_put = st.clone();
+        let w2 = win.as_weak();
+        let phone2 = phone.clone();
+        wire_lock(
+            win,
+            move || st_get.borrow().saved.lock.clone(),
+            move |lock, outcome| {
+                let mut s = st_put.borrow_mut();
+                s.saved.lock = lock;
+                s.keep();
+                if let Some(win) = w2.upgrade() {
+                    if let Some(plenty_ui::lock::Outcome::On(said)) = outcome {
+                        win.set_message(said.as_str().into());
+                    }
+                    if win.get_screen() == 1 {
+                        show_settings(&win, &s);
+                    }
+                }
+            },
+            move |then| phone2.ask_fingerprint(Box::new(move |a| then(a == 1))),
+        );
+    }
+    {
+        let w2 = win.as_weak();
+        let st_life = st.clone();
+        LIFE.with(|l| {
+            *l.borrow_mut() = Some(Box::new(move |back| {
+                let Some(win) = w2.upgrade() else { return };
+                let now = now_ms();
+                let mut s = st_life.borrow_mut();
+                if back {
+                    if !win.get_lock_shown() && s.saved.lock.locks(now) {
+                        let lock = s.saved.lock.clone();
+                        drop(s);
+                        open_lock(&win, plenty_ui::lock::Purpose::Open, &lock);
+                    }
+                } else if !win.get_lock_shown() {
+                    s.saved.lock.left(now);
+                    s.keep();
+                }
+            }));
+        });
+        let lock = st.borrow().saved.lock.clone();
+        if lock.locks(now_ms()) {
+            open_lock(win, plenty_ui::lock::Purpose::Open, &lock);
+        }
     }
     // Backups: the password typed twice, and the folder picked
     {
@@ -2083,6 +2158,15 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         win.set_confirm_button("OK".into());
                         win.set_confirm_danger(false);
                         win.set_dialog(5);
+                    }
+                    "app_lock" => {
+                        let lock = st.borrow().saved.lock.clone();
+                        let purpose = if lock.on {
+                            plenty_ui::lock::Purpose::TurnOff
+                        } else {
+                            plenty_ui::lock::Purpose::TurnOn
+                        };
+                        open_lock(&win, purpose, &lock);
                     }
                     "backup_folder" => {
                         let w3 = win.as_weak();
@@ -2373,6 +2457,8 @@ pub trait Phone {
     fn set_backup_password(&self, password: Option<&str>) -> Result<(), String>;
     /// Asks Android to wake the app daily to see whether a backup is due.
     fn schedule_backups(&self);
+    /// Android's fingerprint prompt (App lock): 1 recognised, 0 not, -1 none set up or not on this phone.
+    fn ask_fingerprint(&self, then: Box<dyn FnOnce(i32) + Send>);
 }
 
 #[cfg(target_os = "android")]

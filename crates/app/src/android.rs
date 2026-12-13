@@ -95,6 +95,18 @@ impl crate::Phone for Android {
     fn set_backup_password(&self, password: Option<&str>) -> Result<(), String> {
         plenty_shell::secret::set_backup_password(self.0, password)
     }
+    fn ask_fingerprint(&self, then: Box<dyn FnOnce(i32) + Send>) {
+        let title = plenty_ui::words::word("plenty_core_lock_fingerprint").to_string();
+        let cancel = plenty_ui::words::word("cancel").to_string();
+        let asked = plenty_shell::biometric::ask(self.0, &title, &cancel, move |a| {
+            then(match a {
+                plenty_shell::biometric::Answer::Yes => 1,
+                plenty_shell::biometric::Answer::No => 0,
+                plenty_shell::biometric::Answer::NotHere => -1,
+            });
+        });
+        let _ = asked;
+    }
     fn schedule_backups(&self) {
         let _ = plenty_shell::background::schedule(
             self.0,
@@ -170,7 +182,16 @@ fn background_job(job: &str, phone: &ShellPhone) -> bool {
 #[no_mangle]
 fn android_main(app: slint::android::AndroidApp) {
     let app2 = app.clone();
-    if slint::android::init(app).is_err() {
+    // Android's Stop and Start: App lock's clock (crate::lifecycle)
+    let listened = slint::android::init_with_event_listener(app, |e| {
+        use slint::android::android_activity::{MainEvent, PollEvent};
+        match e {
+            PollEvent::Main(MainEvent::Stop) => crate::lifecycle(false),
+            PollEvent::Main(MainEvent::Start) => crate::lifecycle(true),
+            _ => {}
+        }
+    });
+    if listened.is_err() {
         return;
     }
     let Ok(made) = ShellPhone::from_app(&app2) else {
