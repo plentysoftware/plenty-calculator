@@ -18,6 +18,7 @@ pub mod region;
 pub mod show;
 pub mod tools;
 pub mod units;
+pub mod widget;
 
 pub use num::{Num, Why};
 
