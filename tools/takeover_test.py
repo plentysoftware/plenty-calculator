@@ -74,11 +74,15 @@ def old():
     start()
     save("old-start")
     # first open: whatever button moves on, until the keys show
-    for _ in range(8):
+    # (0.20.4's: "Let's start", then the promise's "I agree, carry on", then setting up: start fresh, never a backup)
+    for step in range(10):
         if find(["7", "8", "9"]):
             break
-        if not tap(["Get started", "Start", "Next", "Continue", "Done", "Skip", "OK", "Got it", "Allow", "Not now", "No thanks"], tries=1):
-            tap(["start", "next", "continue", "done", "skip"], exact=False, tries=1)
+        save(f"old-step-{step}")
+        if not tap(["Let's start", "I agree, carry on", "Start fresh", "Start new", "Get started", "Start", "Next",
+                    "Continue", "Done", "Skip", "Skip for now", "Not now", "No thanks", "OK", "Got it"], tries=1):
+            tap(["carry on", "fresh", "start", "next", "continue", "done", "skip"], exact=False, tries=1)
+        time.sleep(1)
     save("old-keys")
     if not find(["7", "8", "9"]):
         sys.exit("0.20.4's keys never showed")
