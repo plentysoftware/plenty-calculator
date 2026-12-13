@@ -1,7 +1,9 @@
+import java.util.Properties
+
 plugins { id("com.android.application") }
 
 // the version, as 0.20.4 kept it: raising VERSION_NAME on main makes a release (.github/workflows/release.yml)
-val props = java.util.Properties().apply { file("../../gradle.properties").inputStream().use { load(it) } }
+val props = Properties().apply { file("../../gradle.properties").inputStream().use { load(it) } }
 
 android {
     namespace = "org.plentysoftware.calculator"
@@ -9,7 +11,7 @@ android {
     defaultConfig {
         // the same app ID as 0.20.4, so the update keeps everything (Plenty Core guide §17)
         applicationId = "org.plentysoftware.calculator"
-        minSdk = 30
+        minSdk = 26
         targetSdk = 36
         versionCode = props.getProperty("VERSION_CODE").toInt()
         versionName = props.getProperty("VERSION_NAME")
