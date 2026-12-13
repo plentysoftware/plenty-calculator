@@ -160,7 +160,8 @@ impl State {
                 "jiff".into(),
                 "serde_json".into(),
             ],
-            internet: false,
+            // Send to a phone nearby over the Wi-Fi (0.20.4 had the internet permission, so it offered it)
+            internet: true,
             your_data: vec![make::section(
                 Some(&w("calc_new_data_label")),
                 vec![
@@ -2215,6 +2216,91 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         }
                         s.keep();
                     }
+                    "move_nearby" => {
+                        use plenty_ui::words::{fill, word};
+                        let Some((host, package)) = phone.nearby() else {
+                            win.set_message(word("plenty_move_no_wifi").into());
+                            return;
+                        };
+                        let s = st.borrow();
+                        let stamp = export_stamp(now_ms() + s.offset);
+                        let Some(bytes) = everything::export(&s.saved, &stamp, now_ms()) else { return };
+                        drop(s);
+                        match plenty_backup::lan::send(&host, &package, "Plenty Calculator", bytes) {
+                            Ok((offer, sender)) => {
+                                if let Some((wd, ht, px)) = plenty_ui::qr::rgba(&offer.link(), 6) {
+                                    let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(&px, wd, ht);
+                                    win.set_qr(slint::Image::from_rgba8(buf));
+                                }
+                                win.set_qr_title(word("plenty_move_nearby").into());
+                                win.set_qr_label(word("plenty_move_nearby_qr").into());
+                                win.set_qr_hint(fill("plenty_move_nearby_hint", &["Plenty Calculator"]).into());
+                                win.set_qr_done(word("plenty_done").into());
+                                win.set_dialog(9);
+                                let w3 = win.as_weak();
+                                std::thread::spawn(move || {
+                                    let sent = sender.join().unwrap_or(false);
+                                    let _ = slint::invoke_from_event_loop(move || {
+                                        if let Some(win) = w3.upgrade() {
+                                            if win.get_dialog() == 9 {
+                                                win.set_dialog(0);
+                                            }
+                                            if sent {
+                                                win.set_message(word("plenty_move_nearby_done").into());
+                                            }
+                                        }
+                                    });
+                                });
+                            }
+                            Err(_) => win.set_message(word("plenty_move_no_wifi").into()),
+                        }
+                    }
+                    "move_scan" => {
+                        use plenty_ui::words::word;
+                        let w3 = win.as_weak();
+                        let package = phone.nearby().map(|(_, p)| p).unwrap_or_default();
+                        phone.scan_code(
+                            word("plenty_scan_receive_prompt"),
+                            Box::new(move |code| {
+                                let Some(code) = code else { return };
+                                let w_said = w3.clone();
+                                let said = move |s: String| {
+                                    let w4 = w_said.clone();
+                                    let _ = slint::invoke_from_event_loop(move || {
+                                        if let Some(win) = w4.upgrade() {
+                                            win.set_message(s.into());
+                                        }
+                                    });
+                                };
+                                let Some(offer) = plenty_backup::lan::Offer::parse(&code) else {
+                                    said(word("plenty_move_not_understood").to_string());
+                                    return;
+                                };
+                                if !offer.app.is_empty() && offer.app.trim_end_matches(".debug") != package.trim_end_matches(".debug") {
+                                    let who = if offer.name.is_empty() { offer.app.clone() } else { offer.name.clone() };
+                                    said(plenty_ui::words::fill("plenty_move_other_app", &[&who]));
+                                    return;
+                                }
+                                let w4 = w3.clone();
+                                let said2 = said.clone();
+                                std::thread::spawn(move || {
+                                    let said = said2;
+                                    let mut got = Vec::new();
+                                    match plenty_backup::lan::receive(&offer, &mut got) {
+                                        Ok(()) => {
+                                            let _ = slint::invoke_from_event_loop(move || {
+                                                if let Some(win) = w4.upgrade() {
+                                                    use base64::Engine;
+                                                    win.invoke_everything_in(base64::engine::general_purpose::STANDARD.encode(&got).into());
+                                                }
+                                            });
+                                        }
+                                        Err(e) => said(e.to_string()),
+                                    }
+                                });
+                            }),
+                        );
+                    }
                     "move_share" | "move_save" => {
                         // Transfer's copy asks first whether to protect it with a password (as 0.20.4)
                         st.borrow_mut().pass_for = Some(id.to_string());
@@ -2564,6 +2650,10 @@ pub trait Phone {
     fn schedule_backups(&self);
     /// The phone's region ("AU"), from its language setting.
     fn country(&self) -> String;
+    /// This phone's Wi-Fi address and the app's package name (Send to a phone nearby).
+    fn nearby(&self) -> Option<(String, String)>;
+    /// Android's QR scanner over the camera (Scan another phone's code): the code's text.
+    fn scan_code(&self, prompt: &str, then: Box<dyn FnOnce(Option<String>) + Send>);
     /// Hands a file to Android's share sheet (Share a copy); the problem in plain words if it can't.
     fn share_file(&self, name: &str, bytes: &[u8]) -> Result<(), String>;
     /// Android's fingerprint prompt (App lock): 1 recognised, 0 not, -1 none set up or not on this phone.

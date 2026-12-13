@@ -95,6 +95,17 @@ impl crate::Phone for Android {
     fn set_backup_password(&self, password: Option<&str>) -> Result<(), String> {
         plenty_shell::secret::set_backup_password(self.0, password)
     }
+    fn nearby(&self) -> Option<(String, String)> {
+        let host = plenty_shell::net::local_address(self.0)?.to_string();
+        Some((host, plenty_shell::phone::package(self.0)?))
+    }
+    fn scan_code(&self, prompt: &str, then: Box<dyn FnOnce(Option<String>) + Send>) {
+        let _ = plenty_shell::files::pick(
+            self.0,
+            &plenty_shell::files::Pick::Code(prompt.into()),
+            then,
+        );
+    }
     fn share_file(&self, name: &str, bytes: &[u8]) -> Result<(), String> {
         let path = plenty_shell::files::shared_file(self.0, name)
             .ok_or_else(|| plenty_ui::words::word("plenty_move_failed").to_string())?;
