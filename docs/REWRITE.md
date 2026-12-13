@@ -98,3 +98,15 @@ Calculator's own file: Save your history as a file (`plenty-calculator-YYYY-MM-D
 ## The new tools (14 Dec)
 
 All eight from the handover's §6 (Pay, Time maths, Power cost, Paint and materials with Tiles and Concrete, Speed distance and time, Ratio and scaling with Aspect ratio and Scale, Statistics, Equations), Trip cost's Electric kind, and Round cash to 5c's Cash total and Cash each, on the shared tool screen (`crates/app/src/new_tools_ui.rs`, maths in `crates/calc/src/new_tools.rs` with the handover's examples as tests). Time maths' Start and Finish use Android's time picker through plenty-shell. Pay checked on the Pixel 9a: the handover's example exactly. Not yet: Time maths' "Add to the week" card.
+
+## Still to do before 0.21.0 can go out (14 Dec, written down so nothing is lost)
+
+Everything 0.20.4 did must be there (rule 12). These shared Settings actions still say "still being rebuilt" in the Rust app, and Plenty Core's sample has working code for several (`plenty-core/samples/plenty-sample/src/system.rs`, `moving.rs`, `pairing.rs`), which belongs in Plenty Core first (rule 14) as a shared "Settings actions" piece every app calls:
+- [ ] Your data: Choose what to export / import (parts: History and pins, Memory, Saved and recent conversions, Settings), Transfer between devices (file, phone nearby by QR over Wi-Fi), What's stored, Reset all settings, the settings file export and import.
+- [ ] Privacy and security: App lock (fingerprint, PIN or pattern), Hide from screenshots (FLAG_SECURE through the shell).
+- [ ] Help and About: Send feedback (email), About's rows (version tap to copy, source code, what's new, credits, privacy).
+- [ ] Make it yours: the colour wheel (`ColourPicker`).
+- [ ] Backups (new): scheduled backups to a folder, locked with the backup password, 8 kept.
+- [ ] History: hold to select several (a shared list piece); Time maths' "Add to the week" card.
+- [ ] Checks: Calculator's screens check green on all six screens; the takeover test from 0.20.4 (on the emulator in GitHub Actions, signed with the real key, so Declan's own Calculator isn't touched).
+- [ ] Then: VERSION_NAME 0.21.0 and VERSION_CODE 11 in gradle.properties, merge `rust` into `main` (Declan's go), the release (signed in GitHub Actions), F-Droid, only one fallback release kept, Pixel 9a screenshots to `docs/screenshots/` and the inbox, the card and the log.
