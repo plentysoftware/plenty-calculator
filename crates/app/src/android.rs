@@ -77,6 +77,92 @@ impl crate::Phone for Android {
             then(got.and_then(|address| plenty_shell::files::read(phone, &address).ok()));
         });
     }
+    fn pick_folder(&self, then: Box<dyn FnOnce(Option<String>) + Send>) {
+        let _ = plenty_shell::files::pick(self.0, &plenty_shell::files::Pick::Folder, then);
+    }
+    fn backup(
+        &self,
+        tree: &str,
+        export: &[u8],
+        export_name: &str,
+        local: &str,
+    ) -> Result<String, String> {
+        backup_into(self.0, tree, export, export_name, local)
+    }
+    fn has_backup_password(&self) -> bool {
+        plenty_shell::secret::has_backup_password(self.0)
+    }
+    fn set_backup_password(&self, password: Option<&str>) -> Result<(), String> {
+        plenty_shell::secret::set_backup_password(self.0, password)
+    }
+    fn schedule_backups(&self) {
+        let _ = plenty_shell::background::schedule(
+            self.0,
+            crate::backups::JOB,
+            plenty_shell::background::When::Every(24 * 60),
+            false,
+        );
+    }
+}
+
+/// One backup into a picked folder (Plenty Core's `schedule::run`, the password from the Keystore).
+fn backup_into(
+    phone: &ShellPhone,
+    tree: &str,
+    export: &[u8],
+    export_name: &str,
+    local: &str,
+) -> Result<String, String> {
+    use plenty_sync::phone::folder::Folder;
+    let folder = plenty_shell::files::TreeFolder::new(phone, tree);
+    let password = plenty_shell::secret::backup_password(phone);
+    plenty_backup::schedule::run(
+        export,
+        crate::backups::KIND,
+        export_name,
+        local,
+        password.as_deref(),
+        |n| folder.write(None, n),
+        || {
+            folder
+                .list(None)
+                .map(|l| l.into_iter().map(|f| f.name).collect())
+        },
+        |n| folder.remove(None, n),
+    )
+    .map_err(|e| e.to_string())
+}
+
+/// The scheduled backup (WorkManager wakes the app daily): makes one when it's due, and notes how it went.
+fn background_job(job: &str, phone: &ShellPhone) -> bool {
+    if job != crate::backups::JOB {
+        return true;
+    }
+    let Some(files) = phone.files() else {
+        return false;
+    };
+    let mut saved = crate::store::load(&files);
+    let now = crate::now_ms();
+    if !crate::backups::due(&saved, now) {
+        return true;
+    }
+    let offset = plenty_shell::zone::PhoneZone::new(phone).offset(now);
+    let local = crate::export_stamp(now + offset);
+    let Some(tree) = crate::backups::tree(&saved) else {
+        return true;
+    };
+    let made = match crate::backups::export(&saved, &local, now) {
+        Some((bytes, name)) => backup_into(phone, &tree, &bytes, &name, &local),
+        None => Err("The backup couldn't be made. Try again.".into()),
+    };
+    crate::backups::note(&mut saved, &made, now);
+    crate::store::save(&files, &saved);
+    phone.log(if made.is_ok() {
+        "backup made"
+    } else {
+        "backup failed"
+    });
+    true
 }
 
 // The name android-activity's NativeActivity looks for (reviewed: it only starts the app).
@@ -241,7 +327,7 @@ fn widget_view(
 }
 
 plenty_shell::app_hooks! {
-    background: plenty_shell::defaults::background,
+    background: background_job,
     door: plenty_shell::defaults::door,
     notification: plenty_shell::defaults::notification,
     widget: widget_view,
