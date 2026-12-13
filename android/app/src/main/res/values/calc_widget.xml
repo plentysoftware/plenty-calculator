@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's colours and spoken words, exactly as 0.20.4's -->
+<resources>
+    <color name="calc_widget_bg">#F2FFF8F4</color>
+    <color name="calc_widget_key">#FFFFFFFF</color>
+    <color name="calc_widget_op">#FFFFE3D4</color>
+    <color name="calc_widget_clear">#FFFADBD8</color>
+    <color name="calc_widget_text">#FF1F1B18</color>
+    <color name="calc_widget_muted">#FF7A706A</color>
+    <color name="calc_widget_op_text">#FF9A3B14</color>
+    <color name="calc_widget_clear_text">#FFA8281E</color>
+    <color name="calc_widget_eq_text">#FF1F1B18</color>
+    <color name="plenty_default_accent">#FFFF8A4C</color>
+    <string name="calc_clear">Clear</string>
+    <string name="calc_brackets">Brackets</string>
+    <string name="calc_percent">Percent</string>
+    <string name="calc_divide">divided by</string>
+    <string name="calc_times">times</string>
+    <string name="calc_minus">minus</string>
+    <string name="calc_plus">plus</string>
+    <string name="calc_point">Point</string>
+    <string name="calc_equals">Equals</string>
+    <string name="calc_delete_key">Delete</string>
+    <string name="calc_widget_description">A working calculator on your home screen</string>
+    <string name="calc_widget_open">The sum. Tap to open Plenty Calculator.</string>
+    <string name="calc_tile">Calculator</string>
+</resources>

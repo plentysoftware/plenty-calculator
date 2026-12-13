@@ -72,8 +72,132 @@ fn android_main(app: slint::android::AndroidApp) {
     }
 }
 
+/// The widget's sum: its own small file; on its first draw, 0.20.4's (`shared_prefs/plenty_calculator_widget.xml`).
+fn widget_sum(files: &std::path::Path) -> calc::widget::WidgetSum {
+    use calc::widget::WidgetSum;
+    use calc::Num;
+    let path = files.join("widget.json");
+    if let Ok(text) = std::fs::read_to_string(&path) {
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) {
+            let keys: Vec<String> = v
+                .get("keys")
+                .and_then(|k| serde_json::from_value(k.clone()).ok())
+                .unwrap_or_default();
+            return WidgetSum {
+                keys: keys.into_iter().take(calc::MAX_KEYS).collect(),
+                answer: v
+                    .get("answer")
+                    .and_then(serde_json::Value::as_f64)
+                    .map(Num::from_f64),
+                shown: v
+                    .get("shown")
+                    .and_then(serde_json::Value::as_bool)
+                    .unwrap_or(false),
+                done: v
+                    .get("done")
+                    .and_then(serde_json::Value::as_str)
+                    .unwrap_or("")
+                    .chars()
+                    .take(2000)
+                    .collect(),
+                problem: None,
+            };
+        }
+    }
+    let old = files
+        .parent()
+        .map(|d| d.join("shared_prefs/plenty_calculator_widget.xml"));
+    let prefs = old
+        .and_then(|f| std::fs::read_to_string(f).ok())
+        .and_then(|x| plenty_store::takeover::read_prefs(&x).ok());
+    let Some(p) = prefs else {
+        return WidgetSum::default();
+    };
+    use plenty_store::takeover::Pref;
+    let keys = match p.get("keys") {
+        Some(Pref::Text(s)) => serde_json::from_str::<Vec<String>>(s).unwrap_or_default(),
+        _ => vec![],
+    };
+    let answer = match p.get("answer") {
+        Some(Pref::Long(bits)) => {
+            Some(Num::from_f64(f64::from_bits(*bits as u64))).filter(|n| n.f64().is_finite())
+        }
+        _ => None,
+    };
+    WidgetSum {
+        keys: keys.into_iter().take(calc::MAX_KEYS).collect(),
+        answer,
+        shown: matches!(p.get("shown"), Some(Pref::Bool(true))),
+        done: match p.get("done") {
+            Some(Pref::Text(s)) => s.chars().take(2000).collect(),
+            _ => String::new(),
+        },
+        problem: None,
+    }
+}
+
+/// The home-screen widget: a tap presses a key on its own sum; Rust says what each view shows and does.
+fn widget_view(
+    _id: i32,
+    tap: Option<&str>,
+    phone: &ShellPhone,
+) -> Option<plenty_shell::widget::WidgetView> {
+    let files = phone.files()?;
+    let mut sum = widget_sum(&files);
+    if let Some(key) = tap {
+        sum.press(key);
+        let v = serde_json::json!({"keys": sum.keys, "answer": sum.answer.map(|a| a.f64()), "shown": sum.shown, "done": sum.done});
+        let _ = std::fs::write(files.join("widget.json"), v.to_string());
+    }
+    // the region's marks and the grouping setting, from what the app keeps
+    let saved = crate::store::load(&files);
+    let r = plenty_ui::region::Region::new(saved.shared.region.clone(), "AU", None, None);
+    let d = r.defaults();
+    let marks = calc::region::Marks::clean(d.decimal, d.thousands);
+    let grouped = saved.settings.grouping;
+    let top = match sum.problem {
+        Some(_) => calc::show::show(&sum.keys, grouped),
+        None => sum.top(grouped),
+    };
+    let main = match sum.problem {
+        Some(w) => crate::why(w),
+        None => sum.main(grouped),
+    };
+    let mut v = plenty_shell::widget::WidgetView::new("calc_widget")
+        .text("calc_w_sum", &marks.shown(&top))
+        .text("calc_w_answer", &marks.shown(&main))
+        .text("calc_w_pt", &marks.decimal.to_string())
+        .open("calc_w_display", "basic");
+    for (view, key) in [
+        ("calc_w_0", "0"),
+        ("calc_w_1", "1"),
+        ("calc_w_2", "2"),
+        ("calc_w_3", "3"),
+        ("calc_w_4", "4"),
+        ("calc_w_5", "5"),
+        ("calc_w_6", "6"),
+        ("calc_w_7", "7"),
+        ("calc_w_8", "8"),
+        ("calc_w_9", "9"),
+        ("calc_w_pt", "."),
+        ("calc_w_add", calc::ADD),
+        ("calc_w_sub", calc::SUB),
+        ("calc_w_mul", calc::MUL),
+        ("calc_w_div", calc::DIV),
+        ("calc_w_pct", calc::PCT),
+        ("calc_w_br", "( )"),
+        ("calc_w_del", "del"),
+        ("calc_w_ac", "ac"),
+        ("calc_w_eq", "="),
+    ] {
+        v = v.tap(view, key);
+    }
+    Some(v)
+}
+
 plenty_shell::app_hooks! {
     background: plenty_shell::defaults::background,
     door: plenty_shell::defaults::door,
     notification: plenty_shell::defaults::notification,
+    widget: widget_view,
 }

@@ -20,5 +20,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!-- the home-screen widget (0.20.4's class name, so placed widgets stay); its keys work through Rust -->
+        <receiver android:name="org.plentysoftware.calculator.CalcWidget" android:exported="false"
+            android:label="@string/app_home_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/calc_widget_info" />
+        </receiver>
+        <!-- the Quick Settings tile (0.20.4's class name, so an added tile stays): opens Basic -->
+        <service android:name="org.plentysoftware.calculator.CalcTileService" android:exported="true"
+            android:icon="@drawable/calc_ic_calc" android:label="@string/calc_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="org.plentysoftware.tile_open" android:value="basic" />
+        </service>
     </application>
 </manifest>

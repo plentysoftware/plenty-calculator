@@ -491,7 +491,7 @@ fn sci_keys(st: &State) -> Vec<KeyData> {
     ]
 }
 
-fn why(x: calc::Why) -> String {
+pub(crate) fn why(x: calc::Why) -> String {
     w(match x {
         calc::Why::DivideByZero => "calc_divide_by_zero",
         calc::Why::NotANumber => "calc_not_a_number",
