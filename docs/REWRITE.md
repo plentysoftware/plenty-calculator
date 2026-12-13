@@ -67,3 +67,10 @@ From the Kotlin code (`app/src/main/AndroidManifest.xml`, `CalcShortcuts.kt`, `M
 - [ ] Was: the app crate (`crates/app`: Slint screens on plenty-ui, the Android build from the Plenty Core sample) on Plenty Core 0.9.0 once it's tagged.
 - 14 Dec: **Plenty Core as a submodule** is excluded from Calculator's own Cargo workspace (`exclude = ["plenty-core", ...]`), or Cargo reads Plenty Core's crates as part of Calculator's workspace.
 - 14 Dec: **AC** in the accent tint like the other operator keys (the handover's Basic design), not 0.20.4's red.
+
+## How the tools are being built (14 Dec, in flight)
+
+- **One tool screen for all of them**, data-driven: Rust describes a tool as cards (`ToolCard { heading, boxes: [label, field key, whole?], chips: [key, [(value, words)]], stepper: (label, key, min, max, default), answers: [label, value, main] }`) and one Slint `ToolScreen` built from Plenty Core's `TextBox`, `Chip`, `Stepper` and `AnswersCard` draws it. Each edit: Rust reads the boxes with `Marks::number`, works the answers out with `calc::tools`, and redraws.
+- **Field keys are 0.20.4's** (`gst_amount`, `gst_how`, `pct_p1`…`pct_off`, `split_bill`, `split_tip`, `split_people`, `split_round`, `date_kind`, `date_from`, `date_to`, `date_end`, `date_start`, `date_dir`, `date_y/m/w/d`, `loan_kind`, `loan_amount`, `loan_rate`, `loan_years`, `save_start`, `save_deposit`, `save_rate`, `save_years`, the frequency choices 12/26/52…), kept in `PhoneOwn.fields`, so what someone had typed in 0.20.4 is still there.
+- **Words are 0.20.4's** (`calc_results`, `calc_gst_before`, `calc_gst_amount`, `calc_gst_with`, `calc_gst_rate_note`, `calc_pct_of_title`… see `app/src/main/kotlin/.../ToolScreens.kt` for each tool's exact layout and `crates/app/words/en.json` for the words). Money answers as 0.20.4's `CalcUi.money`: two places, Format's currency sign.
+- Then the converter (`ConverterScreen.kt`: 17 groups plus currency, type in either box, swap, save, recent, send to the calculator), then the new tools (handover §6).
