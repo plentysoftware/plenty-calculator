@@ -1,7 +1,7 @@
 // Plenty Calculator (design handover 1.0.0): Basic and Scientific, History, Switch to, Settings and first open, made
 // from plenty-ui pieces. The keypad and the display are Calculator's own (no other app has them), drawn only in
 // PlentyTheme's colours and sizes.
-import { PlentyTheme, PlentyWindow, ColourPicker, PasswordFields, LockScreen, QrCode, SwitchRow, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, ColourPicker, PasswordFields, LockScreen, QrCode, SwitchRow, SelectBar, BarAction, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
 export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, BinItem, AnswerRowData }
 
@@ -10,7 +10,7 @@ export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, BinItem, Answ
 export struct KeyData { id: string, label: string, spoken: string, kind: int }
 
 // A line of History: 0 a label ("Pinned", "Today"), 1 a sum's card.
-export struct HistLine { kind: int, label: string, when: string, sum: string, answer: string, pinned: bool, index: int }
+export struct HistLine { kind: int, label: string, when: string, sum: string, answer: string, pinned: bool, index: int, chosen: bool }
 
 // A tool's pieces (Rust describes each tool as cards of these; one screen draws them all).
 export struct ToolBox { label: string, key: string, text: string }
@@ -88,9 +88,10 @@ export component CalcWindow inherits PlentyWindow {
     title: "Plenty Calculator";
     // Back: the menu or a dialog first, then the screen (Settings a page at a time)
     // the lock screen to open the app: Back leaves the app (as today); turning it on or off: Back cancels
-    depth: root.lock-shown ? (root.lock-can-cancel ? 1 : 0) : (root.menu != 0 ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.screen != root.home && root.screen != 2 ? 1 : 0);
+    depth: root.lock-shown ? (root.lock-can-cancel ? 1 : 0) : (root.screen == 4 && root.hist-selecting ? 1 : 0) + (root.menu != 0 ? 1 : 0) + (root.dialog != 0 ? 1 : 0) + (root.screen != root.home && root.screen != 2 ? 1 : 0);
     go-back => {
         if (root.lock-shown) { root.lock-cancel(); }
+        else if (root.screen == 4 && root.hist-selecting) { root.hist-chosen-do("close"); }
         else if (root.menu != 0) { root.menu = 0; }
         else if (root.dialog != 0) { root.dialog = 0; }
         else if (root.screen == 1) { root.settings-back(); }
@@ -260,6 +261,14 @@ export component CalcWindow inherits PlentyWindow {
     in-out property <bool> pick-settings;
     callback pick-in(string);
     callback pick-done(bool, bool);
+    // History: choosing several
+    in property <bool> hist-selecting;
+    in property <string> hist-count;
+    in property <string> hist-pin-label;
+    in property <string> hist-copy-label;
+    in property <string> hist-delete-label;
+    in property <string> hist-close-label;
+    callback hist-chosen-do(string);
     callback password-done(string, string);
     callback backup-folder-picked(string);
     // a locked backup's password
@@ -623,7 +632,15 @@ export component CalcWindow inherits PlentyWindow {
     if root.screen == 4: Rectangle {
         background: PlentyTheme.page;
         VerticalLayout {
-            TopBar {
+            if root.hist-selecting: SelectBar {
+                count: root.hist-count;
+                close-label: root.hist-close-label;
+                close => { root.hist-chosen-do("close"); }
+                BarAction { label: root.hist-pin-label; clicked => { root.hist-chosen-do("pin"); } }
+                BarAction { label: root.hist-copy-label; clicked => { root.hist-chosen-do("copy"); } }
+                BarAction { label: root.hist-delete-label; clicked => { root.hist-chosen-do("delete"); } }
+            }
+            if !root.hist-selecting: TopBar {
                 title: root.w-history;
                 back: true;
                 searchable: true;
@@ -647,8 +664,10 @@ export component CalcWindow inherits PlentyWindow {
                             visible: l.kind == 1;
                             border-radius: 18px * PlentyTheme.corner;
                             background: PlentyTheme.card;
+                            border-width: l.chosen ? 3px : 0px;
+                            border-color: PlentyTheme.accent;
                             accessible-role: button;
-                            accessible-label: (l.pinned ? root.w-pinned + ". " : "") + l.when + ". " + l.sum + " " + l.answer;
+                            accessible-label: (l.chosen ? "✓ " : "") + (l.pinned ? root.w-pinned + ". " : "") + l.when + ". " + l.sum + " " + l.answer;
                             accessible-action-default => { root.hist-used(l.index); }
                             VerticalLayout {
                                 padding: 16px;
