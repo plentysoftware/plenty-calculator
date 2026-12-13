@@ -94,3 +94,7 @@ Numbers and keys, Converter (Currency rates switch, Update the rates now, the Fr
 Calculator's own file: Save your history as a file (`plenty-calculator-YYYY-MM-DD-HHmm.json`, 0.20.4's format, through Android's file picker via plenty-shell) and Bring in a history file (Import's four messages). On the Your data page under the shared rows; the picker itself is Declan's click-test. Next: the shared Choose what to export and import, Transfer between devices and Backups wired to Calculator's parts (History and pins, Memory, Saved and recent conversions, Settings).
 
 - 14 Dec: Declan: "If it's good, just release it." Merge `rust` into `main` and release 0.21.0 (beta) once everything 0.20.4 did is here and every check is green, without asking again.
+
+## The new tools (14 Dec)
+
+All eight from the handover's §6 (Pay, Time maths, Power cost, Paint and materials with Tiles and Concrete, Speed distance and time, Ratio and scaling with Aspect ratio and Scale, Statistics, Equations), Trip cost's Electric kind, and Round cash to 5c's Cash total and Cash each, on the shared tool screen (`crates/app/src/new_tools_ui.rs`, maths in `crates/calc/src/new_tools.rs` with the handover's examples as tests). Time maths' Start and Finish use Android's time picker through plenty-shell. Pay checked on the Pixel 9a: the handover's example exactly. Not yet: Time maths' "Add to the week" card.

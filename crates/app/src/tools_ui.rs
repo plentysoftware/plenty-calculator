@@ -9,7 +9,7 @@ use crate::{AnswerRowData, State, ToolBox, ToolCardData, ToolChip, ToolDate, Too
 use slint::{ModelRc, SharedString, VecModel};
 
 /// The tools built so far (the rest show "still being rebuilt").
-pub const BUILT: [&str; 8] = [
+pub const BUILT: [&str; 16] = [
     "gst",
     "percent",
     "split",
@@ -18,12 +18,20 @@ pub const BUILT: [&str; 8] = [
     "bases",
     "dates",
     "unit_price",
+    "pay",
+    "time",
+    "power",
+    "paint",
+    "speed",
+    "ratio",
+    "stats",
+    "equations",
 ];
 
 /// Unit price compares this many items at most (0.20.4).
 const MAX_ITEMS: usize = 6;
 
-fn field(st: &State, key: &str, default: &str) -> String {
+pub(crate) fn field(st: &State, key: &str, default: &str) -> String {
     st.saved
         .own
         .fields
@@ -33,7 +41,7 @@ fn field(st: &State, key: &str, default: &str) -> String {
 }
 
 /// A box's number: plain ("1,284.50") or a sum ("100/3"), as the calculator would work it out; None when empty.
-fn num(st: &State, key: &str, default: &str) -> Option<f64> {
+pub(crate) fn num(st: &State, key: &str, default: &str) -> Option<f64> {
     let text = field(st, key, default);
     let plain = st.marks().to_plain(text.trim());
     if plain.is_empty() {
@@ -47,7 +55,7 @@ fn num(st: &State, key: &str, default: &str) -> Option<f64> {
     }
 }
 
-fn shown(st: &State, v: Option<f64>) -> String {
+pub(crate) fn shown(st: &State, v: Option<f64>) -> String {
     match v {
         Some(v) if v.is_finite() => st.marks().shown(&calc::show::format(
             &Num::from_f64(v),
@@ -96,7 +104,7 @@ pub fn money(st: &State, v: Option<f64>) -> String {
     )
 }
 
-fn tbox(st: &State, label: &str, key: &str, default: &str) -> ToolBox {
+pub(crate) fn tbox(st: &State, label: &str, key: &str, default: &str) -> ToolBox {
     ToolBox {
         label: label.into(),
         key: key.into(),
@@ -104,7 +112,12 @@ fn tbox(st: &State, label: &str, key: &str, default: &str) -> ToolBox {
     }
 }
 
-fn chips(st: &State, key: &str, options: &[(&str, String)], default: &str) -> Vec<ToolChip> {
+pub(crate) fn chips(
+    st: &State,
+    key: &str,
+    options: &[(&str, String)],
+    default: &str,
+) -> Vec<ToolChip> {
     let now = field(st, key, default);
     let now = if options.iter().any(|(v, _)| *v == now) {
         now
@@ -122,7 +135,14 @@ fn chips(st: &State, key: &str, options: &[(&str, String)], default: &str) -> Ve
         .collect()
 }
 
-fn step(st: &State, label: &str, key: &str, min: i32, max: i32, default: i32) -> (ToolStep, i32) {
+pub(crate) fn step(
+    st: &State,
+    label: &str,
+    key: &str,
+    min: i32,
+    max: i32,
+    default: i32,
+) -> (ToolStep, i32) {
     let v = field(st, key, &default.to_string())
         .parse::<i32>()
         .unwrap_or(default)
@@ -137,11 +157,11 @@ fn step(st: &State, label: &str, key: &str, min: i32, max: i32, default: i32) ->
     )
 }
 
-fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
+pub(crate) fn model<T: Clone + 'static>(v: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(v))
 }
 
-fn answer(label: &str, value: String, main: bool) -> AnswerRowData {
+pub(crate) fn answer(label: &str, value: String, main: bool) -> AnswerRowData {
     AnswerRowData {
         label: label.into(),
         value: value.into(),
@@ -149,7 +169,7 @@ fn answer(label: &str, value: String, main: bool) -> AnswerRowData {
     }
 }
 
-fn card(
+pub(crate) fn card(
     heading: &str,
     boxes: Vec<ToolBox>,
     chips: Vec<ToolChip>,
@@ -234,8 +254,18 @@ pub fn step_limits(key: &str) -> (i32, i32, i32) {
     }
 }
 
-/// The cards for `mode`.
+/// The cards for `mode`: the new tools and Trip cost's Electric kind first, then 0.20.4's tools, then the extras
+/// (Trip cost's kind chips, Round cash to 5c's totals).
 pub fn cards(st: &State, mode: &str) -> Vec<ToolCardData> {
+    if let Some(c) = crate::new_tools_ui::cards(st, mode) {
+        return c;
+    }
+    let mut c = old_cards(st, mode);
+    crate::new_tools_ui::extra(st, mode, &mut c);
+    c
+}
+
+fn old_cards(st: &State, mode: &str) -> Vec<ToolCardData> {
     let results = w("calc_results");
     match mode {
         "gst" => {
