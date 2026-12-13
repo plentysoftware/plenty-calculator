@@ -3707,7 +3707,7 @@ dependencies = [
 
 [[package]]
 name = "plenty-crypto"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -3725,7 +3725,7 @@ dependencies = [
 
 [[package]]
 name = "plenty-model"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3733,14 +3733,14 @@ dependencies = [
 
 [[package]]
 name = "plenty-protocol"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "plenty-shell"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "android-activity 0.6.1",
  "jni 0.21.1",
@@ -3750,7 +3750,7 @@ dependencies = [
 
 [[package]]
 name = "plenty-store"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "base64 0.22.1",
  "plenty-model",
@@ -3762,7 +3762,7 @@ dependencies = [
 
 [[package]]
 name = "plenty-sync"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "base64 0.22.1",
  "p256",
@@ -3779,7 +3779,7 @@ dependencies = [
 
 [[package]]
 name = "plenty-ui"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "plenty-model",
  "qrcode",

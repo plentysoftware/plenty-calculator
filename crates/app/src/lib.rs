@@ -20,7 +20,17 @@ use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use words::{count, fill, w};
 
 slint::include_modules!();
-plenty_ui::slint_glue!(CalcWindow);
+plenty_ui::slint_glue!(CalcWindow, app_icon);
+
+/// Calculator's own icons for its own Settings rows (`ui/icons`, made from 0.20.4's).
+fn app_icon(name: &str) -> Option<&'static [u8]> {
+    match name {
+        "calc" => Some(include_bytes!("../ui/icons/calc.svg")),
+        "convert" => Some(include_bytes!("../ui/icons/convert.svg")),
+        "tools" => Some(include_bytes!("../ui/icons/percent.svg")),
+        _ => None,
+    }
+}
 
 /// The app's own colours (0.20.4's `plenty_default_bar` and `plenty_default_accent`).
 const BAR: u32 = 0xB3471D;
@@ -85,8 +95,8 @@ impl State {
 
     fn ctx(&self) -> Ctx {
         let numbers = make::opens(&w("calc_new_numbers"), "calc", "calc_numbers");
-        let converter = make::opens(&w("calc_mode_converter"), "sync", "calc_converter");
-        let tools = make::opens(&w("calc_new_tools"), "checklist", "calc_tools");
+        let converter = make::opens(&w("calc_mode_converter"), "convert", "calc_converter");
+        let tools = make::opens(&w("calc_new_tools"), "tools", "calc_tools");
         Ctx {
             app: plenty_ui::settings::App {
                 name: w("app_name"),
