@@ -1,7 +1,7 @@
 // Plenty Calculator (design handover 1.0.0): Basic and Scientific, History, Switch to, Settings and first open, made
 // from plenty-ui pieces. The keypad and the display are Calculator's own (no other app has them), drawn only in
 // PlentyTheme's colours and sizes.
-import { PlentyTheme, PlentyWindow, ColourPicker, PasswordFields, LockScreen, QrCode, SwitchRow, SelectBar, BarAction, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, ColourPicker, PasswordFields, LockScreen, QrCode, SwitchRow, SelectBar, BarAction, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem, ScreenshotBlocked } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
 export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, BinItem, AnswerRowData }
 
@@ -186,6 +186,26 @@ export component CalcWindow inherits PlentyWindow {
     // settings
     in property <string> settings-title;
     in property <string> settings-header;
+    in property <image> settings-header-icon;
+    in property <bool> settings-has-header-icon;
+    in property <bool> settings-header-is-app;
+    // Plenty Core 0.11.0: Blocked for privacy (screen 9), and checking for screenshot tries while open
+    in property <string> ss-title;
+    in property <string> ss-body;
+    in property <string> ss-question;
+    in property <string> ss-question-body;
+    in property <string> ss-allow;
+    in property <string> ss-keep-off;
+    callback ss-allowed();
+    callback ss-kept-off();
+    callback check-screenshot();
+    // the recycle bin's switch and Export (Plenty Core 0.11.0)
+    in-out property <bool> bin-use: true;
+    in property <string> bin-use-label;
+    in property <string> bin-use-info;
+    in property <string> bin-export-label;
+    callback bin-use-toggled(bool);
+    callback bin-export();
     in property <string> settings-line;
     in property <[SettingsSectionData]> settings-sections;
     callback settings-back();
@@ -700,6 +720,9 @@ export component CalcWindow inherits PlentyWindow {
         title: root.settings-title;
         header: root.settings-header;
         header-line: root.settings-line;
+        header-icon: root.settings-header-icon;
+        has-header-icon: root.settings-has-header-icon;
+        header-is-app: root.settings-header-is-app;
         message <=> root.message;
         stays: root.long-messages ? 10s : 4s;
         go-back => { root.settings-back(); }
@@ -718,9 +741,33 @@ export component CalcWindow inherits PlentyWindow {
         empty-label: root.bin-empty-label;
         restore-label: root.bin-restore;
         items: root.bin-items;
+        use-bin <=> root.bin-use;
+        use-label: root.bin-use-label;
+        use-info: root.bin-use-info;
+        export-label: root.bin-export-label;
+        use-toggled(on) => { root.bin-use-toggled(on); }
+        export => { root.bin-export(); }
         go-back => { root.screen = 1; }
         restored(i) => { root.bin-restored(i); }
         empty => { root.bin-emptied(); }
+    }
+
+    if root.screen == 9: ScreenshotBlocked {
+        title: root.ss-title;
+        body: root.ss-body;
+        question: root.ss-question;
+        question-body: root.ss-question-body;
+        allow: root.ss-allow;
+        keep-off: root.ss-keep-off;
+        allowed => { root.ss-allowed(); }
+        kept-off => { root.ss-kept-off(); }
+    }
+
+    // a screenshot tried while the app is open (Android 14 and newer say so): asked about once
+    Timer {
+        interval: 1500ms;
+        running: root.screen != 9 && root.screen != 2;
+        triggered => { root.check-screenshot(); }
     }
 
     if root.menu != 0: PlentyMenu {

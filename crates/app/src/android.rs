@@ -46,6 +46,15 @@ impl crate::Phone for Android {
     fn secure_screen(&self, on: bool) {
         let _ = plenty_shell::files::secure_screen(self.0, on);
     }
+    fn watch_screenshots(&self) {
+        let _ = plenty_shell::files::watch_screenshots(self.0);
+    }
+    fn screenshot_tried(&self) -> bool {
+        plenty_shell::files::screenshot_tried(self.0)
+    }
+    fn can_notice_screenshots(&self) -> bool {
+        plenty_shell::files::can_notice_screenshots(self.0)
+    }
     fn android(&self) -> String {
         // API level to Android version, for feedback's details
         match plenty_shell::phone::sdk(self.0) {
@@ -86,8 +95,9 @@ impl crate::Phone for Android {
         export: &[u8],
         export_name: &str,
         local: &str,
+        keep: usize,
     ) -> Result<String, String> {
-        backup_into(self.0, tree, export, export_name, local)
+        backup_into(self.0, tree, export, export_name, local, keep)
     }
     fn has_backup_password(&self) -> bool {
         plenty_shell::secret::has_backup_password(self.0)
@@ -150,6 +160,7 @@ fn backup_into(
     export: &[u8],
     export_name: &str,
     local: &str,
+    keep: usize,
 ) -> Result<String, String> {
     use plenty_sync::phone::folder::Folder;
     let folder = plenty_shell::files::TreeFolder::new(phone, tree);
@@ -160,6 +171,7 @@ fn backup_into(
         export_name,
         local,
         password.as_deref(),
+        keep,
         |n| folder.write(None, n),
         || {
             folder
@@ -190,7 +202,7 @@ fn background_job(job: &str, phone: &ShellPhone) -> bool {
         return true;
     };
     let made = match crate::backups::export(&saved, &local, now) {
-        Some((bytes, name)) => backup_into(phone, &tree, &bytes, &name, &local),
+        Some((bytes, name)) => backup_into(phone, &tree, &bytes, &name, &local, crate::backups::keep(&saved)),
         None => Err("The backup couldn't be made. Try again.".into()),
     };
     crate::backups::note(&mut saved, &made, now);
