@@ -6,7 +6,7 @@
     "calc_nt_week_total": "Week total",
     "calc_nt_week_new": "Start a new week",
     "calc_nt_week_note": "Tap a day to change it. Hold it to remove it.",
-    "calc_new_promise": "Your sums, history and conversions stay on this phone. Nothing is sent anywhere, and there are no ads or tracking. Currency rates come from the internet only if you turn them on.",
+    "calc_new_promise": "Your sums, history and conversions stay on this phone. Currency rates come from the internet only if you turn them on. No ads, no tracking, no account.",
     "calc_new_settings_desc": "How numbers show, the converter, the tools and your history",
     "calc_new_numbers": "Numbers and keys",
     "calc_new_numbers_desc": "How answers show, what opens first, and your history",
@@ -176,6 +176,9 @@
     "calc_nt_eq_quad": "a x² + b x + c = 0",
     "calc_nt_eq_two": "a₁x + b₁y = c₁ and a₂x + b₂y = c₂",
     "calc_nt_cash_total": "Cash total",
-    "calc_nt_cash_each": "Cash each"
+    "calc_nt_cash_each": "Cash each",
+    "calc_short_name": "Calculator",
+    "calc_online_rates": "Currency rates (Frankfurter)",
+    "calc_bin_export_name": "plenty-calculator-bin-%1$s.json"
   }
 }
