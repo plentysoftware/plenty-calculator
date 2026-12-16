@@ -1,13 +1,18 @@
 name: Takeover
-# The takeover test (docs/REWRITE.md): the real 0.20.4 release works out a sum on an emulator, then the Rust app,
-# signed with the same key, is installed over it; first open must not show and the sum must be in History.
+# The takeover test (docs/REWRITE.md): 0.20.4, the last Kotlin release, works out a sum on an emulator, then the Rust
+# app, signed with the same key, is installed over it; first open must not show and the sum must be in History.
+# 0.20.4's release is gone, so it's built from its tag, signed with the real key (old-kotlin-app.yml).
 # Needs the signing secrets (as Release does); never touches a real phone.
 on:
   push:
     branches: [rust]
   workflow_dispatch:
 jobs:
+  old:
+    uses: ./.github/workflows/old-kotlin-app.yml
+    secrets: inherit
   takeover:
+    needs: old
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -34,10 +39,11 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" > /dev/null
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: 0.20.4, the release people have
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release download v0.20.4 --pattern '*.apk' --dir old
+      - name: 0.20.4, built from its tag
+        uses: actions/download-artifact@v4
+        with:
+          name: calculator-0.20.4
+          path: old
       - name: Rust for Android
         run: |
           rustup toolchain install stable --profile minimal
