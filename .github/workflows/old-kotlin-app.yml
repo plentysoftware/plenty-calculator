@@ -1,0 +1,41 @@
+name: The old Kotlin app
+# Builds Plenty Calculator 0.20.4, the last Kotlin release (the one people update from), from its tag, signed with
+# the real key the way its own Release did. Its GitHub release was removed in the 16 Dec clean-up; the tag stays.
+# Called by Takeover and Update test, which install it on an emulator and then the Rust app over it. Uploads the
+# APK as the artifact "calculator-0.20.4".
+on:
+  workflow_call:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v0.20.4
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: 0.20.4, signed with the real key
+        env:
+          KEYSTORE_B64: ${{ secrets.PLENTY_KEYSTORE_B64 }}
+          SIGNING_STORE_FILE: ${{ runner.temp }}/plenty.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.PLENTY_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$SIGNING_STORE_FILE"
+          ./gradlew --no-daemon :app:assembleFossRelease
+          rm -f "$SIGNING_STORE_FILE"
+          mkdir -p out
+          cp app/build/outputs/apk/foss/release/*.apk out/plenty-calculator-0.20.4.apk
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$APKSIGNER" verify --print-certs out/*.apk | grep -i "SHA-256"
+          "${APKSIGNER%apksigner}aapt2" dump badging out/*.apk | head -1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calculator-0.20.4
+          path: out/*.apk
