@@ -331,7 +331,7 @@ fn old_cards(st: &State, mode: &str) -> Vec<ToolCardData> {
             let change_text = match change {
                 Some(c) if c > 0.0 => fill("calc_rise", &[&pct(st, Some(c))]),
                 Some(c) if c < 0.0 => fill("calc_fall", &[&pct(st, Some(-c))]),
-                Some(c) if c == 0.0 => w("calc_no_change"),
+                Some(0.0) => w("calc_no_change"),
                 _ => "—".into(),
             };
             let d = num(st, "pct_price", "")

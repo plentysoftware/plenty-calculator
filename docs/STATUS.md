@@ -2,6 +2,8 @@
 
 ## Version
 
+**0.21.2 (beta), 14 December 2026:** on Plenty Core 0.11.1 (the family look and Settings of the Standard 3.1.0): screenshots off with the one-time Blocked for privacy question, the header card's icon, values in one quiet colour, Backups' Keep (daily by default, 7 kept; weekly 4), Going online (Frankfurter), the bin's switch and Export, and the bin page's words fixed (0.21.1 showed "%1$d" and a missing word). Checked on the Pixel 9a with the debug build: the screenshot was blanked and the question came; every page's icon; Keep; Going online; the bin switch asks once and stays on when cancelled; Back reports clickable.
+
 **0.21.1 (beta), 14 December 2026:** the same app as 0.21.0, as one APK per phone processor (arm64, armv7, x86_64), each about a third the size.
 Releases on GitHub now: 0.21.1 and 0.21.0 (the fallback); 0.20.4's release was removed (its tag kept). The **Update test** workflow (run by hand) passed: the real 0.20.4 → 0.21.0 → 0.21.1, and 0.20.4 straight to 0.21.1, each with no first open and its history kept.
 
@@ -18,6 +20,14 @@ The APK is now 52.8 MB (0.20.4 was 6.6 MB): the Rust engine is built in for thre
 ## Held (waiting for Declan's go)
 
 - Nothing new. (Today's 0.20.4 fixes stay held: first open after turning the phone, the key check sideways.)
+
+## Decisions made for Declan
+
+- 14 Dec: the header card says "Calculator" (the short name, Standard 3.1.0); backups default to daily for anyone who never chose (they still need a folder first).
+
+## Click-test first (0.21.2)
+
+- Try a screenshot: blank, then Blocked for privacy; choose either. Settings: an icon on every page; Backups' Keep; Privacy and security › Going online; Recycle bin's switch (asks once) and Export.
 
 ## Click-test first (0.21.0)
 

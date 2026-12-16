@@ -1,5 +1,6 @@
 //! Backups (new in 0.21.0, the shared Backups page): the Export everything file into a folder the person picked,
-//! daily or weekly or on Back up now, locked with the backup password when one is set, the newest 8 kept. This
+//! daily (the default) or weekly or on Back up now, locked with the backup password when one is set, the newest 7
+//! kept a day or 4 a week unless the person chose (Plenty Core 0.11.0). This
 //! phone's own: the folder and when, in `own.fields`; the password sealed by the Keystore (plenty-shell's `secret`).
 
 use plenty_backup::schedule::{self, Every};
@@ -16,6 +17,7 @@ const TREE: &str = "backup_tree";
 const EVERY: &str = "backup_every";
 const LAST: &str = "backup_last";
 const PROBLEM: &str = "backup_problem";
+const KEEP: &str = "backup_keep";
 
 fn field(saved: &Saved, key: &str) -> Option<String> {
     saved.own.fields.get(key).filter(|v| !v.is_empty()).cloned()
@@ -26,9 +28,22 @@ pub fn tree(saved: &Saved) -> Option<String> {
     field(saved, TREE)
 }
 
-/// How often: OFF, DAILY or WEEKLY.
+/// How often: OFF, DAILY or WEEKLY (daily until the person chose, once a folder is picked).
 pub fn every(saved: &Saved) -> String {
-    field(saved, EVERY).unwrap_or_else(|| "OFF".into())
+    field(saved, EVERY).unwrap_or_else(|| "DAILY".into())
+}
+
+/// How many backups stay in the folder: the person's choice, else 7 a day or 4 a week.
+pub fn keep(saved: &Saved) -> usize {
+    schedule::default_keep(
+        Every::from_name(&every(saved)),
+        field(saved, KEEP).and_then(|v| v.parse().ok()),
+    )
+}
+
+/// How many to keep, from the page's choice.
+pub fn set_keep(saved: &mut Saved, n: i64) {
+    saved.own.fields.insert(KEEP.into(), n.clamp(1, 100).to_string());
 }
 
 /// A picked folder's name, from its address (`…/tree/primary%3ADocuments%2FBackups` is "Backups").
@@ -58,6 +73,7 @@ pub fn page(saved: &Saved, password: bool, now: i64) -> Page {
         now,
         // a problem means something only once there's a folder (an old one stays hidden until then)
         problem: tree(saved).and(field(saved, PROBLEM)),
+        keep: keep(saved),
     })
 }
 
