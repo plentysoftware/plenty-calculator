@@ -24,6 +24,7 @@ The APK is now 52.8 MB (0.20.4 was 6.6 MB): the Rust engine is built in for thre
 ## Decisions made for Declan
 
 - 14 Dec: the header card says "Calculator" (the short name, Standard 3.1.0); backups default to daily for anyone who never chose (they still need a folder first).
+- 16 Dec: the old Kotlin app/ removed (Declan); main gets it at the next release, when Build checks it. The root settings.gradle.kts, build.gradle.kts and gradle/libs.versions.toml went with it (the Rust build uses android/'s own); gradlew, gradle/wrapper and gradle.properties stay.
 
 ## Click-test first (0.21.2)
 
