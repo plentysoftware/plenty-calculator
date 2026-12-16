@@ -197,6 +197,7 @@ mod tests {
             picker_query: String::new(),
             confirming: None,
             editing: None,
+            ss_back: 0,
             conv_choosing: None,
             backup_password: false,
             locked_file: None,

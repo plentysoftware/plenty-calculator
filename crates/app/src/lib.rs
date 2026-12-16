@@ -59,6 +59,8 @@ struct State {
     picker_query: String,
     /// The shared action waiting for its Confirm.
     confirming: Option<String>,
+    /// The screen to go back to after Blocked for privacy.
+    ss_back: i32,
     /// The number setting a dialog is open for.
     editing: Option<String>,
     /// The converter's choice list: which (group, from, to) and its values.
@@ -186,6 +188,14 @@ impl State {
                 ],
             )],
             lock: (self.saved.lock.on, self.saved.lock.after_ms),
+            // Going online (Plenty Core 0.11.0): Calculator's only one is the currency rates
+            online: vec![make::toggle(
+                &w("calc_online_rates"),
+                Some(&w("calc_currency_rates_info")),
+                "currency",
+                self.saved.settings.currency == calc::data::CURRENCY_ON,
+                None,
+            )],
         }
     }
 }
@@ -1044,7 +1054,7 @@ fn show_settings(win: &CalcWindow, st: &State) {
     win.set_settings_header(
         if st.nav.query.trim().is_empty() {
             if st.nav.stack.is_empty() {
-                w("app_name")
+                w("calc_short_name")
             } else {
                 page.title.clone()
             }
@@ -1054,8 +1064,17 @@ fn show_settings(win: &CalcWindow, st: &State) {
         .into(),
     );
     win.set_settings_line(page.description.clone().into());
+    // the header card's icon (Plenty Core 0.11.0): the app's own on the main page, the row's icon on the others
+    let icon = st.nav.header_icon(&st.saved.shared, &cx, &|id| own_page(st, id));
+    let (img, has, is_app) = settings_header_icon(&icon, APP_ICON);
+    win.set_settings_header_icon(img);
+    win.set_settings_has_header_icon(has);
+    win.set_settings_header_is_app(is_app);
     win.set_settings_sections(settings_sections(&page));
 }
+
+/// The app's own icon, for the Settings main page's header card.
+const APP_ICON: &[u8] = include_bytes!("../../../docs/icon.svg");
 
 fn show_picker(win: &CalcWindow, st: &State) {
     use plenty_ui::picker::{view, Group, Line, Mode};
@@ -1163,6 +1182,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         offset,
         picker_query: String::new(),
         confirming: None,
+        ss_back: 0,
         editing: None,
         conv_choosing: None,
         backup_password: phone.has_backup_password(),
@@ -1207,6 +1227,14 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     win.set_w_switch_to(plenty_ui::words::word("plenty_core_switch_to").into());
     win.set_w_nothing_matches(plenty_ui::words::word("plenty_core_nothing_matches").into());
     win.set_w_pinned(plenty_ui::words::word("plenty_core_pinned").into());
+    // Blocked for privacy's words
+    win.set_ss_title(plenty_ui::words::word("plenty_core_screenshots_blocked_title").into());
+    win.set_ss_body(fill("plenty_core_screenshots_blocked_body", &[&w("app_name")]).into());
+    win.set_ss_question(fill("plenty_core_screenshots_allow_title", &[&w("app_name")]).into());
+    win.set_ss_question_body(plenty_ui::words::word("plenty_core_screenshots_allow_body").into());
+    win.set_ss_allow(plenty_ui::words::word("plenty_core_screenshots_allow").into());
+    win.set_ss_keep_off(plenty_ui::words::word("plenty_core_screenshots_keep_off").into());
+    phone.watch_screenshots();
     // first open (one screen)
     let fo = plenty_ui::first_open::one_screen(&w("app_name"), &w("calc_new_promise"));
     win.set_fo_title(fo.title.into());
@@ -1427,7 +1455,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                             s.marks().shown(&e.sum),
                             s.show(&Num::from_f64(e.answer))
                         );
-                        s.saved.bin.push(plenty_store::takeover::BinEntry {
+                        to_bin(&mut s, plenty_store::takeover::BinEntry {
                             id: format!("sum-{}", now_ms()),
                             kind: calc::data::BIN_SUM.into(),
                             title: line,
@@ -1445,7 +1473,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         let data =
                             serde_json::Value::Array(gone.iter().map(Entry::to_json).collect())
                                 .to_string();
-                        s.saved.bin.push(plenty_store::takeover::BinEntry {
+                        to_bin(&mut s, plenty_store::takeover::BinEntry {
                             id: format!("history-{}", now_ms()),
                             kind: calc::data::BIN_HISTORY.into(),
                             title: count("calc_bin_history", gone.len()),
@@ -1583,7 +1611,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                             s.marks().shown(&e.sum),
                             s.show(&Num::from_f64(e.answer))
                         );
-                        s.saved.bin.push(plenty_store::takeover::BinEntry {
+                        to_bin(&mut s, plenty_store::takeover::BinEntry {
                             id: format!("sum-{}-{}", now_ms(), e.at),
                             kind: calc::data::BIN_SUM.into(),
                             title: line,
@@ -2081,6 +2109,15 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                 apply();
                 return;
             }
+            if key == "keep" {
+                if let Value::Int(n) = v {
+                    let mut s = st.borrow_mut();
+                    backups::set_keep(&mut s.saved, *n);
+                    s.keep();
+                }
+                apply();
+                return;
+            }
             if key == "every" {
                 if let Value::Text(e) = v {
                     let mut s = st.borrow_mut();
@@ -2324,6 +2361,13 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
         win.on_confirmed(move || {
             let Some(win) = w2.upgrade() else { return };
             let then = st.borrow_mut().confirming.take();
+            if then.as_deref() == Some(BIN_OFF) {
+                let mut s = st.borrow_mut();
+                s.saved.shared.use_bin = false;
+                s.keep();
+                show_bin(&win, &s);
+                return;
+            }
             let app = st.borrow().ctx().app;
             if let Some(d) =
                 then.and_then(|t| plenty_ui::actions::action(&t, &app, &phone.android()))
@@ -2358,7 +2402,18 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                 }
             };
             match tapped {
-                Tapped::Opened => {}
+                Tapped::Opened => {
+                    // phones before Android 14 don't say when a screenshot is tried: ask once here instead
+                    let s = st.borrow();
+                    if s.nav.stack.last().map(String::as_str) == Some(plenty_ui::settings::ids::PRIVACY)
+                        && s.saved.shared.ask_about_screenshots()
+                        && !phone.can_notice_screenshots()
+                    {
+                        drop(s);
+                        st.borrow_mut().ss_back = 1;
+                        win.set_screen(9);
+                    }
+                }
                 Tapped::Choose {
                     title,
                     options,
@@ -2412,7 +2467,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         let gone = std::mem::take(&mut s.saved.data.saved);
                         if !gone.is_empty() {
                             let data = serde_json::Value::from(gone.clone()).to_string();
-                            s.saved.bin.push(plenty_store::takeover::BinEntry {
+                            to_bin(&mut s, plenty_store::takeover::BinEntry {
                                 id: format!("saved-{}", now_ms()),
                                 kind: calc::data::BIN_SAVED.into(),
                                 title: count("calc_bin_saved", gone.len()),
@@ -2589,7 +2644,9 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                                 Err(plenty_ui::words::word("plenty_backups_nowhere").to_string())
                             }
                             Some(tree) => match backups::export(&s.saved, &local, now) {
-                                Some((bytes, name)) => phone.backup(&tree, &bytes, &name, &local),
+                                Some((bytes, name)) => {
+                                    phone.backup(&tree, &bytes, &name, &local, backups::keep(&s.saved))
+                                }
                                 None => {
                                     Err(plenty_ui::words::word("plenty_move_failed").to_string())
                                 }
@@ -2783,6 +2840,107 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             show_bin(&win, &s);
         });
     }
+    // the bin's switch (turning it off asks once) and Export the bin (Plenty Core 0.11.0)
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        win.on_bin_use_toggled(move |on| {
+            let Some(win) = w2.upgrade() else { return };
+            if on {
+                let mut s = st.borrow_mut();
+                s.saved.shared.use_bin = true;
+                s.keep();
+                show_bin(&win, &s);
+            } else {
+                let (title, body, button, _) = plenty_ui::bin::turn_off();
+                st.borrow_mut().confirming = Some(BIN_OFF.into());
+                win.set_confirm_title(title.into());
+                win.set_confirm_body(body.into());
+                win.set_confirm_button(button.into());
+                win.set_confirm_danger(true);
+                win.set_dialog(5);
+                // the switch goes back on until the question is answered
+                win.set_bin_use(true);
+            }
+        });
+    }
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_bin_export(move || {
+            let s = st.borrow();
+            let entries: Vec<serde_json::Value> = s
+                .saved
+                .bin
+                .iter()
+                .map(|e| {
+                    serde_json::json!({"id": e.id, "kind": e.kind, "title": e.title, "detail": e.detail, "at": e.at, "data": e.data})
+                })
+                .collect();
+            let bytes = serde_json::to_vec_pretty(&serde_json::json!({"app": "calculator", "bin": entries}))
+                .unwrap_or_default();
+            let day = export_stamp(now_ms() + s.offset);
+            let name = fill("calc_bin_export_name", &[day.get(..10).unwrap_or(&day)]);
+            let w3 = w2.clone();
+            phone.save_file(
+                &name,
+                bytes,
+                Box::new(move |ok| {
+                    let _ = slint::invoke_from_event_loop(move || {
+                        if let (Some(win), true) = (w3.upgrade(), ok) {
+                            win.set_message(w("calc_new_saved_file").into());
+                        }
+                    });
+                }),
+            );
+        });
+    }
+    // Blocked for privacy (Plenty Core 0.11.0): after a screenshot was tried, asked once
+    {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_check_screenshot(move || {
+            let Some(win) = w2.upgrade() else { return };
+            if !st.borrow().saved.shared.ask_about_screenshots() || !phone.screenshot_tried() {
+                return;
+            }
+            st.borrow_mut().ss_back = win.get_screen();
+            win.set_screen(9);
+        });
+    }
+    for allow in [true, false] {
+        let w2 = win.as_weak();
+        let st = st.clone();
+        let phone = phone.clone();
+        let answer = move || {
+            let Some(win) = w2.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            s.saved.shared.answer_screenshots(allow);
+            s.keep();
+            phone.secure_screen(s.saved.shared.hide_screens);
+            win.set_screen(s.ss_back);
+            if s.ss_back == 1 {
+                show_settings(&win, &s);
+            }
+        };
+        if allow {
+            win.on_ss_allowed(answer);
+        } else {
+            win.on_ss_kept_off(answer);
+        }
+    }
+}
+
+/// The Confirm that turns the recycle bin off.
+const BIN_OFF: &str = "calc_bin_off";
+
+/// Something deleted goes to the bin, or straight away when the person turned the bin off (Plenty Core 0.11.0).
+fn to_bin(s: &mut State, e: plenty_store::takeover::BinEntry) {
+    if s.saved.shared.use_bin {
+        s.saved.bin.push(e);
+    }
 }
 
 fn show_bin(win: &CalcWindow, st: &State) {
@@ -2798,11 +2956,16 @@ fn show_bin(win: &CalcWindow, st: &State) {
         })
         .collect();
     win.set_bin_items(ModelRc::new(VecModel::from(items)));
-    win.set_bin_title(plenty_ui::words::word("plenty_bin").into());
-    win.set_bin_explain(plenty_ui::words::word("plenty_bin_info").into());
-    win.set_bin_nothing(plenty_ui::words::word("plenty_bin_empty").into());
-    win.set_bin_empty_label(plenty_ui::words::word("plenty_bin_empty_now").into());
-    win.set_bin_restore(plenty_ui::words::word("plenty_bin_restore").into());
+    let bw = plenty_ui::bin::words();
+    win.set_bin_title(bw.title.into());
+    win.set_bin_explain(bw.explain.into());
+    win.set_bin_nothing(bw.nothing.into());
+    win.set_bin_empty_label(bw.empty.into());
+    win.set_bin_restore(bw.restore.into());
+    win.set_bin_use(st.saved.shared.use_bin);
+    win.set_bin_use_label(bw.use_label.into());
+    win.set_bin_use_info(bw.use_info.into());
+    win.set_bin_export_label(bw.export.into());
 }
 
 /// What the app needs from the phone (the shell on Android; nothing on a computer).
@@ -2829,6 +2992,12 @@ pub trait Phone {
     fn open_system(&self, page: &str);
     /// Hide from screenshots on or off.
     fn secure_screen(&self, on: bool);
+    /// Starts noticing screenshot tries (Android 14 and newer).
+    fn watch_screenshots(&self);
+    /// Whether a screenshot was tried since last asked.
+    fn screenshot_tried(&self) -> bool;
+    /// Whether this phone says when a screenshot is tried.
+    fn can_notice_screenshots(&self) -> bool;
     /// The phone's Android version ("14").
     fn android(&self) -> String;
     /// Saves `bytes` as a file the person names and places; `then` says whether it was saved.
@@ -2837,14 +3006,15 @@ pub trait Phone {
     fn open_file(&self, then: Box<dyn FnOnce(Option<Vec<u8>>) + Send>);
     /// Android's folder picker (Backups): the folder's address, kept across restarts.
     fn pick_folder(&self, then: Box<dyn FnOnce(Option<String>) + Send>);
-    /// One backup into the folder `tree` (locked with the backup password when set, the newest 8 kept): its name,
-    /// or the problem in plain words.
+    /// One backup into the folder `tree` (locked with the backup password when set, the newest `keep` kept): its
+    /// name, or the problem in plain words.
     fn backup(
         &self,
         tree: &str,
         export: &[u8],
         export_name: &str,
         local: &str,
+        keep: usize,
     ) -> Result<String, String>;
     /// Whether a backup password is set.
     fn has_backup_password(&self) -> bool;

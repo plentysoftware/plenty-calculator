@@ -79,7 +79,7 @@ Below is my build outline. I haven't started anything and will wait for your go.
 
 ## How long
 
-About **three to four weeks of the build session sessions**, with your click-tests in between:
+About **three to four weeks of build sessions**, with your click-tests in between:
 - the Plenty Core gaps: about 3 days;
 - the engine and the two calculators: about 4 days;
 - converter, tools, Settings and data: about 7 days;

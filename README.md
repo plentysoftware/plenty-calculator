@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/plentysoftware/plenty-calculator/releases/latest"><img alt="Download the APK from GitHub" src="docs/badge-download-apk.svg" height="54"></a>
+  <a href="https://github.com/plentysoftware/plenty-calculator/releases"><img alt="Download the APK from GitHub" src="docs/badge-download-apk.svg" height="54"></a>
   <a href="https://plentysoftware.org/apps/calculator/#install"><img alt="Get it on F-Droid from the Plenty Apps repo" src="docs/badge-fdroid.svg" height="54"></a>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/plentysoftware/plenty-calculator"><img alt="Get it on Obtainium" src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="62"></a>
 </p>
@@ -60,7 +60,8 @@ Plenty Calculator is a clean calculator that grows into a full toolkit: Basic an
 - **Percentages done properly**: 200 + 10% is 220.
 - **Offline**: Only currency goes online, only once you turn it on, and only for public exchange rates. Plenty Calculator doesn't sync and never joins Plenty Connect: there's nothing to sync.
 - **Your data**: choose what to export (history, memory and saved conversions, your settings) to a file, or transfer everything between devices by QR code over your own Wi-Fi.
-- **Backups**: daily or weekly to a folder you choose, locked with a password if you like; the newest 8 are kept.
+- **Backups**: once a day (or once a week) to a folder you choose, locked with a password if you like; it keeps the newest 7 (4 for weekly), or as many as you choose.
+- **Screenshots off to start with**: so nothing private ends up in your photos. Try one and Calculator asks once whether to allow them (Settings › Privacy and security).
 - **Numbers the way your region writes them**: 1,284.5 in Australia, 1.284,5 in Germany, 1 284,5 in France (Settings › Language and region). Money in the tools uses the currency in Settings › Format.
 - **Make it yours** and **Accessibility**: its own colours or the Plenty Apps family colours, any colour from a wheel, corners, spacing, light, dark or true black, text size, contrast and more. Add the widget or the Quick Settings tile from Make it yours.
 - **Privacy and security**: App lock (fingerprint, PIN or pattern) and Hide from screenshots.
@@ -73,7 +74,7 @@ Plenty Calculator is a clean calculator that grows into a full toolkit: Basic an
 |---|---|
 | **F-Droid** (recommended) | Add the Plenty Apps repo: on your phone, open [https://plentysoftware.org/apps/calculator/](https://plentysoftware.org/apps/calculator/) and tap **Add the Plenty Apps repo**, or in F-Droid go to Settings → Repositories → + and paste the link below. Then search for Plenty Calculator. |
 | **Obtainium** | [Add Plenty Calculator to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/plentysoftware/plenty-calculator), or add `https://github.com/plentysoftware/plenty-calculator`. |
-| **APK** | Download it from [Releases](https://github.com/plentysoftware/plenty-calculator/releases/latest). |
+| **APK** | Download it from [Releases](https://github.com/plentysoftware/plenty-calculator/releases). |
 
 ```
 https://apps.plentysoftware.org/repo?fingerprint=DA44D65827E471D60B6237021C0DF362D208F990466E1C71A360FDCD469E2A87
@@ -417,28 +418,22 @@ Still stuck? [Open an issue](https://github.com/plentysoftware/plenty-calculator
 
 ## Build
 
-All in Rust since 0.21.0 (`crates/calc`, the maths; `crates/app`, the screens on
-[Plenty Core](https://github.com/plentysoftware/plenty-core)); `android/` only wraps it for Android. Raising `VERSION_NAME`
-in `gradle.properties` on `main` makes a release.
+Plenty Calculator is written in Rust on [Plenty Core](https://github.com/plentysoftware/plenty-core) (its screens in
+[Slint](https://slint.dev)). GitHub Actions builds every APK (`.github/workflows/build.yml`); to build one yourself:
 
 ```
 git clone --recurse-submodules https://github.com/plentysoftware/plenty-calculator
 cd plenty-calculator
-cargo test                                   # the maths and its tests
-cd crates/app && cargo ndk --platform 26 -t arm64-v8a -o jniLibs build --release && cd ../..
-./gradlew -p android assembleDebug           # the app
+cargo test --workspace
+(cd crates/app && cargo ndk --platform 26 -t arm64-v8a -o jniLibs build --release)
+./gradlew -p android assembleDebug
 ```
-
-Building the app needs Rust, cargo-ndk, the Android NDK and Slint's screen-reader branch (see
-`.github/workflows/build.yml` for the exact steps).
 
 ## Credits
 
-Built on [Fossify Commons](https://github.com/FossifyOrg/Commons) (GPL-3.0). Thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
-
 Currency rates from [Frankfurter](https://frankfurter.dev), an open-source service gathering central banks' reference rates.
 
-And the libraries in every Plenty app (Android Jetpack, Material Components, Glide, ZXing and more): [every one, with its licence](https://plentysoftware.org/apps/credits/).
+Every library it uses, with its licence: [the credits page](https://plentysoftware.org/apps/credits/).
 
 ## Privacy
 
