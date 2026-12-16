@@ -36,3 +36,7 @@ The APK is now 52.8 MB (0.20.4 was 6.6 MB): the Rust engine is built in for thre
 - Backups: choose a folder, Back up now, then a daily backup the next day.
 - App lock with a fingerprint.
 - Send to a phone nearby, between two phones on the same Wi-Fi.
+
+## Screens pictures (17 Dec 2026)
+
+- Screens screenshots were black (the app hides itself from screenshots until "Allow screenshots?" is answered, and the check never answered it). Fixed on `rust` 6726a75: `tools/screens_seed.sh` writes `files/calculator.json` with screenshots allowed (and True black, a new install's look) before the first start, on the emulator's debug build only (run-as), so first open is still a new person's; a broken seed fails the check. Screens 49888183704 green; its pictures (the run's artifacts; this workflow doesn't publish to ci-results) show the app. Release builds still start hidden.
