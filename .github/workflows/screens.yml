@@ -1,5 +1,7 @@
 name: Screens
 # Plenty Core's screens check on the Rust app: first open and every Settings page and button, one job per screen.
+# Before the first start, tools/screens_seed.sh has the made-up person allow screenshots (a new install hides itself
+# from them until asked), so the pictures show the app; a broken seed fails the check.
 on:
   push:
     branches: [main, rust]
@@ -59,6 +61,7 @@ jobs:
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-x86_64-debug.apk
+            bash tools/screens_seed.sh org.plentysoftware.calculator.debug
             PLENTY_SCREEN_VARIANTS=${{ matrix.variant }} python3 plenty-core/tools/screens.py org.plentysoftware.calculator.debug screens-out
       - uses: actions/upload-artifact@v4
         if: always()
