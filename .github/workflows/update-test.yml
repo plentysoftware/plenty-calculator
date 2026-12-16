@@ -1,16 +1,22 @@
 name: Update test
-# Installs the real released APKs over each other on an emulator, the way people will update: 0.20.4 (works out a sum)
-# then 0.21.0 then the newest, and 0.20.4 straight to the newest. Each time: no first open, and the sum still in
-# History. Run by hand after a release (Actions > Update test > Run workflow), naming the newest tag.
+# Installs the apps over each other on an emulator, the way people update: 0.20.4, the last Kotlin release (works out
+# a sum), then 0.21.1, the oldest Rust release still on GitHub, then the newest; and 0.20.4 straight to the newest.
+# Each time: no first open, and the sum still in History. 0.20.4's release is gone, so it's built from its tag, signed
+# with the real key (old-kotlin-app.yml). Run by hand after a release (Actions > Update test > Run workflow), naming
+# the newest tag.
 on:
   workflow_dispatch:
     inputs:
       newest:
         description: "The release to test (its tag)"
         required: true
-        default: "v0.21.1"
+        default: "v0.21.2"
 jobs:
+  old:
+    uses: ./.github/workflows/old-kotlin-app.yml
+    secrets: inherit
   update:
+    needs: old
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -19,13 +25,17 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: 0.20.4, built from its tag
+        uses: actions/download-artifact@v4
+        with:
+          name: calculator-0.20.4
+          path: a
       - name: The released APKs
         env:
           GH_TOKEN: ${{ github.token }}
           NEWEST: ${{ inputs.newest }}
         run: |
-          gh release download v0.20.4 --pattern '*.apk' --dir a
-          gh release download v0.21.0 --pattern '*.apk' --dir b
+          gh release download v0.21.1 --pattern '*x86_64.apk' --dir b
           gh release download "$NEWEST" --pattern '*x86_64.apk' --dir c
           ls -l a b c
       - name: Updates on an emulator
@@ -37,7 +47,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
-            echo "== 0.20.4, then 0.21.0, then the newest"
+            echo "== 0.20.4, then 0.21.1, then the newest"
             adb install a/*.apk
             python3 tools/takeover_test.py old
             adb install -r b/*.apk
