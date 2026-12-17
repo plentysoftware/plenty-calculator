@@ -1,10 +1,12 @@
 //! Export everything and Transfer between devices by file (0.20.4's `PlentyEverything`, the same file both ways):
 //! `data/plenty-calculator-….json` (the app's own file) and `settings.json` (the shared settings and
-//! Calculator's), in a `.plenty` zip.
+//! Calculator's), in a `.plenty` zip. The app's own file carries the recycle bin too, as `bin` (0.20.4's bin
+//! entries), which 0.20.4 and older builds pass over: bringing a backup back puts it back in the bin.
 
 use std::io::Cursor;
 
 use plenty_backup::everything::{self, Entry, Info, Part};
+use plenty_store::takeover::{self, BinEntry};
 use serde_json::{json, Map, Value};
 
 use crate::State;
@@ -40,7 +42,7 @@ pub fn export_parts(
     with_data: bool,
     with_settings: bool,
 ) -> Option<Vec<u8>> {
-    let data = saved.data.export().into_bytes();
+    let data = with_bin(saved.data.export(), &saved.bin).into_bytes();
     let data_name = format!("data/{}", calc::data::Data::file_name(stamp));
     let settings = settings_json(saved);
     let mut parts = Vec::new();
@@ -70,6 +72,98 @@ pub fn export_parts(
     let mut out = Cursor::new(Vec::new());
     everything::write(&mut out, parts, &info).ok()?;
     Some(out.into_inner())
+}
+
+/// The app's own file with the bin added as `bin`.
+fn with_bin(text: String, bin: &[BinEntry]) -> String {
+    if bin.is_empty() {
+        return text;
+    }
+    match serde_json::from_str::<Value>(&text) {
+        Ok(Value::Object(mut o)) => {
+            o.insert(
+                "bin".into(),
+                Value::Array(bin.iter().map(crate::store::bin_json).collect()),
+            );
+            serde_json::to_string_pretty(&Value::Object(o)).unwrap_or(text)
+        }
+        _ => text,
+    }
+}
+
+/// The sums a bin entry holds (a deleted sum, a cleared history).
+fn sums_of(e: &BinEntry) -> Vec<calc::data::Entry> {
+    if e.kind != calc::data::BIN_SUM && e.kind != calc::data::BIN_HISTORY {
+        return Vec::new();
+    }
+    match serde_json::from_str::<Value>(&e.data) {
+        Ok(Value::Array(a)) => a.iter().filter_map(calc::data::Entry::from_json).collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// The saved conversions a bin entry holds.
+fn conversions_of(e: &BinEntry) -> Vec<String> {
+    if e.kind != calc::data::BIN_SAVED {
+        return Vec::new();
+    }
+    serde_json::from_str::<Vec<String>>(&e.data).unwrap_or_default()
+}
+
+fn same_sum(a: &calc::data::Entry, b: &calc::data::Entry) -> bool {
+    a.sum == b.sum && a.at == b.at
+}
+
+/// Splits the app's own file: the file without what's waiting in this phone's bin (`here`), so bringing it in
+/// never brings those back, and the file's own bin.
+fn split_bin(data: &[u8], here: &[BinEntry]) -> (Vec<u8>, Vec<BinEntry>) {
+    let Ok(Value::Object(mut o)) = serde_json::from_slice::<Value>(data) else {
+        return (data.to_vec(), Vec::new());
+    };
+    let theirs = o
+        .remove("bin")
+        .map(|b| takeover::read_bin(&b.to_string()).unwrap_or_default())
+        .unwrap_or_default();
+    let sums: Vec<calc::data::Entry> = here.iter().flat_map(sums_of).collect();
+    let saved: Vec<String> = here.iter().flat_map(conversions_of).collect();
+    if let Some(Value::Array(a)) = o.get_mut("history") {
+        a.retain(|v| {
+            calc::data::Entry::from_json(v).is_none_or(|e| !sums.iter().any(|s| same_sum(s, &e)))
+        });
+    }
+    if let Some(Value::Array(a)) = o.get_mut("saved") {
+        a.retain(|v| v.as_str().is_none_or(|c| !saved.iter().any(|s| s == c)));
+    }
+    let out = serde_json::to_vec(&Value::Object(o)).unwrap_or_else(|_| data.to_vec());
+    (out, theirs)
+}
+
+/// Puts a file's bin entries back in the bin with the time each was deleted, leaving out ones already here (the
+/// same entry in the bin, or everything it holds already among the sums or saved conversions) and ones that have
+/// waited 30 days.
+fn bin_back(st: &mut State, theirs: Vec<BinEntry>, now: i64) {
+    for e in theirs {
+        let sums = sums_of(&e);
+        let saved = conversions_of(&e);
+        let d = &st.saved.data;
+        let here = if !sums.is_empty() {
+            sums.iter()
+                .all(|s| d.history.list.iter().any(|x| same_sum(x, s)))
+        } else if !saved.is_empty() {
+            saved.iter().all(|c| d.saved.contains(c))
+        } else {
+            // not one of ours
+            true
+        };
+        if here
+            || now - e.at >= crate::store::BIN_DAYS * 86_400_000
+            || st.saved.bin.iter().any(|x| x.id == e.id)
+        {
+            continue;
+        }
+        st.saved.bin.push(e);
+    }
+    st.saved.bin.sort_by_key(|e| e.at);
 }
 
 /// What bringing a file in did, in words.
@@ -105,11 +199,13 @@ pub fn import_parts(st: &mut State, bytes: &[u8], with_data: bool, with_settings
     };
     let mut said = Vec::new();
     if with_data && opened.data_name.is_some() && !data.is_empty() {
+        let (data, theirs) = split_bin(&data, &st.saved.bin);
         said.push(match st.saved.data.import(&data) {
             calc::data::Imported::Added(n) => crate::words::count("calc_imported", n),
             calc::data::Imported::Extras => crate::words::w("calc_import_extras"),
             _ => crate::words::w("calc_import_nothing"),
         });
+        bin_back(st, theirs, crate::now_ms());
     }
     if !with_settings {
         return if said.is_empty() {
@@ -234,6 +330,64 @@ mod tests {
         assert!(back.saved.shared.choices.bold);
         assert_eq!(back.saved.data.history.list.len(), 1);
         assert!(back.saved.data.history.list[0].pinned);
+    }
+
+    #[test]
+    fn the_bin_goes_in_the_backup_and_comes_back_to_the_bin() {
+        let now = crate::now_ms();
+        let sum = |s: &str, at: i64| calc::data::Entry {
+            sum: s.into(),
+            keys: vec!["2".into()],
+            answer: 2.0,
+            at,
+            pinned: false,
+        };
+        let binned = |id: &str, e: &calc::data::Entry, at: i64| BinEntry {
+            id: id.into(),
+            kind: calc::data::BIN_SUM.into(),
+            title: format!("{} = 2", e.sum),
+            detail: String::new(),
+            at,
+            data: Value::Array(vec![e.to_json()]).to_string(),
+        };
+        let kept = sum("1 + 1", now - 9_000);
+        let gone = sum("4 ÷ 2", now - 8_000);
+        let old = sum("3 − 1", now - 7_000);
+        let mut saved = crate::store::Saved::default();
+        saved.data.history.add(kept.clone());
+        saved.bin.push(binned("sum-1", &gone, now - 1000));
+        // one that has waited 30 days doesn't come back
+        saved.bin.push(binned(
+            "sum-0",
+            &old,
+            now - crate::store::BIN_DAYS * 86_400_000,
+        ));
+        let file = export(&saved, "2026-12-17_09-30", now).unwrap();
+        let mut back = state(crate::store::Saved::default());
+        import(&mut back, &file);
+        assert_eq!(
+            back.saved.data.history.list.len(),
+            1,
+            "the live one is live"
+        );
+        assert_eq!(back.saved.data.history.list[0].sum, "1 + 1");
+        assert_eq!(back.saved.bin.len(), 1, "the binned one is back in the bin");
+        assert_eq!(back.saved.bin[0].id, "sum-1");
+        assert_eq!(back.saved.bin[0].at, now - 1000, "with the same time");
+        // again: nothing new
+        import(&mut back, &file);
+        assert_eq!(back.saved.bin.len(), 1);
+        assert_eq!(back.saved.data.history.list.len(), 1);
+        // a backup holding it live doesn't bring it back while it waits in the bin
+        let mut live = crate::store::Saved::default();
+        live.data.history.add(kept);
+        live.data.history.add(gone);
+        import(&mut back, &export(&live, "2026-12-17_09-31", now).unwrap());
+        assert_eq!(back.saved.data.history.list.len(), 1);
+        // and it comes back from the bin
+        let data = back.saved.bin[0].data.clone();
+        assert!(back.saved.data.history.put_back(&data));
+        assert_eq!(back.saved.data.history.list.len(), 2);
     }
 
     #[test]
