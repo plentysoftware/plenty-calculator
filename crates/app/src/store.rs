@@ -41,7 +41,8 @@ fn obj(v: Option<&Value>) -> Map<String, Value> {
     v.and_then(Value::as_object).cloned().unwrap_or_default()
 }
 
-fn bin_json(b: &BinEntry) -> Value {
+/// A bin entry as 0.20.4's bin file (and a backup's `bin`) keeps it.
+pub(crate) fn bin_json(b: &BinEntry) -> Value {
     json!({"id": b.id, "kind": b.kind, "title": b.title, "detail": b.detail, "at": b.at, "data": b.data})
 }
 

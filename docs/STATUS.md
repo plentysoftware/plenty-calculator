@@ -25,6 +25,7 @@ The APK is now 52.8 MB (0.20.4 was 6.6 MB): the Rust engine is built in for thre
 
 - 14 Dec: the header card says "Calculator" (the short name, Standard 3.1.0); backups default to daily for anyone who never chose (they still need a folder first).
 - 16 Dec: the old Kotlin app/ removed (Declan); main gets it at the next release, when Build checks it. The root settings.gradle.kts, build.gradle.kts and gradle/libs.versions.toml went with it (the Rust build uses android/'s own); gradlew, gradle/wrapper and gradle.properties stay.
+- 17 Dec, Declan ("all yes"): **every app's backup carries the bin.** The app's own file inside the Export everything backup gains a top-level `bin` list (0.20.4's bin entries), which 0.20.4 and the released build pass over; bringing it in puts each back in the bin with its deletion time (not ones here already, nor ones 30 days old), and sums or saved conversions waiting in this phone's bin are no longer brought back live. Also: Screens pictures keep showing the app already set up for first open; the privacy round's design calls are accepted as in Plenty Core's STATUS.
 
 ## Click-test first (0.21.2)
 
