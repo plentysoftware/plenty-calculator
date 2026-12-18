@@ -45,6 +45,8 @@ const ACCENT: u32 = 0xFF8A4C;
 
 /// Everything on screen and kept.
 struct State {
+    /// Is this app genuine? (the app's signature against the Plenty app key), asked once at start.
+    genuine: Option<bool>,
     saved: store::Saved,
     pad: Pad,
     second: bool,
@@ -145,10 +147,15 @@ impl State {
                 permissions: false,
                 advanced: false,
                 help_page: Some("https://github.com/plentysoftware/plenty-calculator#help".into()),
-                version: "0.21.0".into(),
+                version: VERSION.into(),
                 home_assistant: false,
                 widgets: vec![],
                 bottom_bar: false,
+                // the app's file can carry a password; Calculator has no Plenty Connect
+                export: plenty_ui::settings::Export {
+                    password: true,
+                    connect: false,
+                },
             },
             bar: BAR,
             accent: ACCENT,
@@ -159,7 +166,7 @@ impl State {
                     (i32::from(d.year()), d.month() as u32, d.day() as u32)
                 })
                 .unwrap_or((2026, 1, 1)),
-            licence: "GPL-3.0".into(),
+            licence: "GPL-3.0-only".into(),
             credits: vec![
                 "Slint".into(),
                 "rust_decimal".into(),
@@ -196,6 +203,25 @@ impl State {
                 self.saved.settings.currency == calc::data::CURRENCY_ON,
                 None,
             )],
+            phone_first_day: None,
+            privacy: self.privacy(),
+        }
+    }
+
+    /// The privacy round's pieces Calculator turns on (docs/PRIVACY-ROUND.md): offline mode, a proxy or Tor for the
+    /// currency rates, What this app sent, and Is this app genuine? in About.
+    fn privacy(&self) -> plenty_ui::privacy::Privacy {
+        let now = now_ms();
+        plenty_ui::privacy::Privacy {
+            pieces: plenty_ui::privacy::Pieces {
+                offline: true,
+                proxy: true,
+                sent: true,
+                ..Default::default()
+            },
+            genuine: self.genuine,
+            sent: sent_lines(),
+            now: (now, self.offset),
         }
     }
 }
@@ -756,6 +782,55 @@ fn press(st: &mut State, id: &str) -> Option<String> {
     said
 }
 
+/// The app's version (About, the settings file).
+pub const VERSION: &str = "0.22.0";
+
+static SENT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// The privacy round's Going online pieces, set at start (and again whenever one changes): offline mode and the
+/// proxy for the currency rates, and every outside address reached noted for What this app sent (`sent.json` in the
+/// app's files; nothing personal, only hosts and times).
+fn privacy_start(files: Option<&std::path::Path>, shared: &plenty_ui::shared::Shared) {
+    privacy_changed(shared);
+    let Some(files) = files else { return };
+    let path = files.join("sent.json");
+    let _ = SENT.set(path.clone());
+    plenty_sync::outside::set_recorder(Some(Box::new(move |address: &str| {
+        let _ = plenty_privacy::sent::record_in(&path, address, now_ms());
+    })));
+}
+
+/// Offline mode and the proxy as the switches now say.
+fn privacy_changed(shared: &plenty_ui::shared::Shared) {
+    let _ = plenty_sync::outside::set(shared.offline, &shared.proxy);
+}
+
+/// What this app sent, the most recent first (for Privacy and security).
+fn sent_lines() -> Vec<plenty_ui::privacy::SentLine> {
+    let Some(path) = SENT.get() else {
+        return Vec::new();
+    };
+    let mut log = plenty_privacy::sent::SentLog::load(path);
+    log.forget_old(now_ms());
+    log.summary()
+        .into_iter()
+        .map(|s| plenty_ui::privacy::SentLine {
+            host: s.host,
+            times: s.times,
+            last: s.last,
+        })
+        .collect()
+}
+
+/// Clears What this app sent.
+fn clear_sent() {
+    if let Some(path) = SENT.get() {
+        let mut log = plenty_privacy::sent::SentLog::load(path);
+        log.clear();
+        let _ = log.save(path);
+    }
+}
+
 /// Fetches the currency rates on another thread (Frankfurter, https only, 2 MB at most); the answer comes back to
 /// the window's `rates-arrived` ("" when it couldn't).
 fn fetch_rates(win: &CalcWindow) {
@@ -1065,7 +1140,9 @@ fn show_settings(win: &CalcWindow, st: &State) {
     );
     win.set_settings_line(page.description.clone().into());
     // the header card's icon (Plenty Core 0.11.0): the app's own on the main page, the row's icon on the others
-    let icon = st.nav.header_icon(&st.saved.shared, &cx, &|id| own_page(st, id));
+    let icon = st
+        .nav
+        .header_icon(&st.saved.shared, &cx, &|id| own_page(st, id));
     let (img, has, is_app) = settings_header_icon(&icon, APP_ICON);
     win.set_settings_header_icon(img);
     win.set_settings_has_header_icon(has);
@@ -1111,12 +1188,14 @@ fn show_picker(win: &CalcWindow, st: &State) {
         name: name.clone().into(),
         icon: icon_for(id),
         on: *on,
+        detail: "".into(),
     };
     let empty = PickerTile {
         id: "".into(),
         name: "".into(),
         icon: slint::Image::default(),
         on: false,
+        detail: "".into(),
     };
     let lines: Vec<PickerLine> = v
         .lines
@@ -1170,7 +1249,9 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     pad.keys = saved.own.keys.clone();
     pad.answer = Some(Num::from_f64(saved.own.ans));
     let first = !saved.first_done;
+    privacy_start(files.as_deref(), &saved.shared);
     let st = Rc::new(RefCell::new(State {
+        genuine: phone.genuine(),
         saved,
         pad,
         second: false,
@@ -1225,6 +1306,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     win.set_w_clear_history_sure(w("calc_clear_history_sure").into());
     win.set_w_clear(w("calc_clear").into());
     win.set_w_switch_to(plenty_ui::words::word("plenty_core_switch_to").into());
+    win.set_w_change_mode(w("calc_change_mode").into());
     win.set_w_nothing_matches(plenty_ui::words::word("plenty_core_nothing_matches").into());
     win.set_w_pinned(plenty_ui::words::word("plenty_core_pinned").into());
     // Blocked for privacy's words
@@ -1455,14 +1537,17 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                             s.marks().shown(&e.sum),
                             s.show(&Num::from_f64(e.answer))
                         );
-                        to_bin(&mut s, plenty_store::takeover::BinEntry {
-                            id: format!("sum-{}", now_ms()),
-                            kind: calc::data::BIN_SUM.into(),
-                            title: line,
-                            detail: w("calc_bin_sum"),
-                            at: now_ms(),
-                            data,
-                        });
+                        to_bin(
+                            &mut s,
+                            plenty_store::takeover::BinEntry {
+                                id: format!("sum-{}", now_ms()),
+                                kind: calc::data::BIN_SUM.into(),
+                                title: line,
+                                detail: w("calc_bin_sum"),
+                                at: now_ms(),
+                                data,
+                            },
+                        );
                         s.keep();
                     }
                 }
@@ -1473,14 +1558,17 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         let data =
                             serde_json::Value::Array(gone.iter().map(Entry::to_json).collect())
                                 .to_string();
-                        to_bin(&mut s, plenty_store::takeover::BinEntry {
-                            id: format!("history-{}", now_ms()),
-                            kind: calc::data::BIN_HISTORY.into(),
-                            title: count("calc_bin_history", gone.len()),
-                            detail: w("calc_bin_history_detail"),
-                            at: now_ms(),
-                            data,
-                        });
+                        to_bin(
+                            &mut s,
+                            plenty_store::takeover::BinEntry {
+                                id: format!("history-{}", now_ms()),
+                                kind: calc::data::BIN_HISTORY.into(),
+                                title: count("calc_bin_history", gone.len()),
+                                detail: w("calc_bin_history_detail"),
+                                at: now_ms(),
+                                data,
+                            },
+                        );
                         s.keep();
                         win.set_message(w("calc_history_cleared").into());
                     }
@@ -1611,14 +1699,17 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                             s.marks().shown(&e.sum),
                             s.show(&Num::from_f64(e.answer))
                         );
-                        to_bin(&mut s, plenty_store::takeover::BinEntry {
-                            id: format!("sum-{}-{}", now_ms(), e.at),
-                            kind: calc::data::BIN_SUM.into(),
-                            title: line,
-                            detail: w("calc_bin_sum"),
-                            at: now_ms(),
-                            data,
-                        });
+                        to_bin(
+                            &mut s,
+                            plenty_store::takeover::BinEntry {
+                                id: format!("sum-{}-{}", now_ms(), e.at),
+                                kind: calc::data::BIN_SUM.into(),
+                                title: line,
+                                detail: w("calc_bin_sum"),
+                                at: now_ms(),
+                                data,
+                            },
+                        );
                     }
                 }
                 _ => {}
@@ -2136,6 +2227,9 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                     set_own(&mut s, key, v);
                 }
                 s.keep();
+                if key == "plenty_offline" || key == "plenty_proxy" {
+                    privacy_changed(&s.saved.shared);
+                }
                 if key == "plenty_secure_screen" {
                     phone.secure_screen(s.saved.shared.hide_screens);
                 }
@@ -2253,10 +2347,33 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     {
         let w2 = win.as_weak();
         let st_life = st.clone();
+        let phone_life = phone.clone();
         LIFE.with(|l| {
             *l.borrow_mut() = Some(Box::new(move |back| {
                 let Some(win) = w2.upgrade() else { return };
                 let now = now_ms();
+                // the tile, a shortcut or the widget while the app was already open: open the mode it asks for
+                if back && phone_life.took_new_intent() {
+                    let place = phone_life.opened_at().filter(|p| calc::modes::is_mode(p));
+                    if let Some(place) = place {
+                        let mut s = st_life.borrow_mut();
+                        s.saved.own.mode = place;
+                        s.keep();
+                        let home = if s.mode() == "converter" {
+                            conv::show(&win, &s);
+                            7
+                        } else if tools_ui::BUILT.contains(&s.mode()) {
+                            tools_ui::show(&win, &s);
+                            6
+                        } else {
+                            0
+                        };
+                        win.set_home(home);
+                        win.set_screen(home);
+                        drop(s);
+                        refresh(&win, &st_life.borrow());
+                    }
+                }
                 let mut s = st_life.borrow_mut();
                 if back {
                     if !win.get_lock_shown() && s.saved.lock.locks(now) {
@@ -2397,11 +2514,17 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                     )
                 };
                 match row {
-                    Some(row) => s.nav.tap(&row),
+                    // Transfer between devices' buttons and What's stored (Plenty Core 0.32.0): answered as before
+                    Some(row) => match s.nav.tap(&row) {
+                        Tapped::Move(m) => Tapped::Action(m.id().to_string()),
+                        t => t,
+                    },
                     None => Tapped::Nothing,
                 }
             };
             match tapped {
+                Tapped::Open(url) => phone.open_link(&url),
+                Tapped::Move(_) => {}
                 Tapped::Opened => {
                     // phones before Android 14 don't say when a screenshot is tried: ask once here instead
                     let s = st.borrow();
@@ -2697,6 +2820,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         win.set_message(w("calc_rates_updating").into());
                         fetch_rates(&win);
                     }
+                    plenty_ui::privacy::CLEAR_SENT => clear_sent(),
                     "clear_recent" => {
                         let mut s = st.borrow_mut();
                         s.saved.data.recent.clear();
@@ -2972,6 +3096,15 @@ fn show_bin(win: &CalcWindow, st: &State) {
 pub trait Phone {
     /// Where the app was asked to open (a shortcut, the widget, the tile).
     fn opened_at(&self) -> Option<String>;
+    /// Is this app genuine? (Some(true): signed with the Plenty app key alone; None when the phone didn't say.)
+    fn genuine(&self) -> Option<bool> {
+        None
+    }
+    /// A new intent reached the open screen (the tile, a shortcut or the widget while the app is open: Plenty Core
+    /// 0.16.0's `took_new_intent`), so where it asks to open is read again.
+    fn took_new_intent(&self) -> bool {
+        false
+    }
     /// Opens a web page.
     fn open_link(&self, url: &str);
     /// Copies text.

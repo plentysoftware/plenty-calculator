@@ -335,6 +335,8 @@ export component CalcWindow inherits PlentyWindow {
     in property <string> w-history: "History";
     in property <string> w-settings: "Settings";
     in property <string> w-switch-to: "Switch to";
+    // the title's spoken words after the mode's name ("Basic. Change mode"; it said "Basic. Switch to")
+    in property <string> w-change-mode: "Change mode";
     in property <string> w-search-tools: "Search tools";
     in property <string> w-nothing-matches: "Nothing matches that.";
     in property <string> w-search-sums: "Search your sums";
@@ -351,7 +353,7 @@ export component CalcWindow inherits PlentyWindow {
             TopBar {
                 title: root.mode-name;
                 switcher: true;
-                switcher-label: root.w-switch-to;
+                switcher-label: root.w-change-mode;
                 switch-tapped => { root.open-switcher(); }
                 if root.keep-history: IconButton { icon: @image-url("icons/history.svg"); label: root.w-history; clicked => { root.open-history(); } }
                 IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/gear.svg"); label: root.w-settings; clicked => { root.open-settings(); } }
@@ -368,7 +370,7 @@ export component CalcWindow inherits PlentyWindow {
                     border-radius: 24px * PlentyTheme.corner;
                     background: PlentyTheme.card;
                     accessible-role: AccessibleRole.text;
-                    accessible-label: root.expression + ". " + root.result;
+                    accessible-label: root.result-kind == 1 ? root.expression + " " + root.result : root.expression + ". " + root.result;
                     accessible-live-region: polite;
                     VerticalLayout {
                         padding: 20px;
@@ -430,7 +432,7 @@ export component CalcWindow inherits PlentyWindow {
                         border-radius: 20px * PlentyTheme.corner;
                         background: PlentyTheme.card;
                         accessible-role: AccessibleRole.text;
-                        accessible-label: root.expression + ". " + root.result;
+                        accessible-label: root.result-kind == 1 ? root.expression + " " + root.result : root.expression + ". " + root.result;
                         VerticalLayout {
                             padding: 14px;
                             alignment: end;
@@ -468,7 +470,7 @@ export component CalcWindow inherits PlentyWindow {
             TopBar {
                 title: root.mode-name;
                 switcher: true;
-                switcher-label: root.w-switch-to;
+                switcher-label: root.w-change-mode;
                 switch-tapped => { root.open-switcher(); }
                 IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/gear.svg"); label: root.w-settings; clicked => { root.open-settings(); } }
             }
@@ -549,7 +551,7 @@ export component CalcWindow inherits PlentyWindow {
             TopBar {
                 title: root.mode-name;
                 switcher: true;
-                switcher-label: root.w-switch-to;
+                switcher-label: root.w-change-mode;
                 switch-tapped => { root.open-switcher(); }
                 IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/gear.svg"); label: root.w-settings; clicked => { root.open-settings(); } }
             }

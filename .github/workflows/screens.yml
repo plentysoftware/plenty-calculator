@@ -6,6 +6,11 @@ on:
   push:
     branches: [main, rust]
   workflow_dispatch:
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
 jobs:
   screens:
     strategy:
@@ -13,7 +18,8 @@ jobs:
       matrix:
         variant: [normal, large-text, small-phone, tablet, sideways, dark]
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    # a build and a whole walk to Settings' last row (up to about two hours: Plenty Core 0.32.0's check)
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,12 +33,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Slint with its screen-reader changes
-        run: |
-          curl -sSL -o slint.tgz https://codeload.github.com/fidderr/slint/tar.gz/a7e339888d0b4067f283789df3dc60b3f446e124
-          echo "db4cfb48af49db3b717be18ac5c778db4ca66bc21262413992828c5fe4abf79b  slint.tgz" | sha256sum -c -
-          mkdir -p "$RUNNER_TEMP/slint" && tar -xzf slint.tgz -C "$RUNNER_TEMP/slint" --strip-components=1
-          sed -i "s#/home/plentydev/plenty/trial-deps/slint-a11y-a7e339888#$RUNNER_TEMP/slint#g" crates/app/Cargo.toml
+      - name: Slint with its screen-reader changes and the private keyboard, from one pinned source (Plenty Core's tools/slint.sh)
+        run: bash plenty-core/tools/slint.sh
       - name: Android's platform 36 and the emulator's KVM
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" > /dev/null
@@ -50,7 +52,7 @@ jobs:
           cargo ndk --platform 26 -t x86_64 -o jniLibs build --release
       - uses: gradle/actions/setup-gradle@v4
       - name: Package the app
-        run: ./gradlew --no-daemon -p android assembleDebug
+        run: ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g -p android assembleDebug
       - name: The screens check on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -61,10 +63,20 @@ jobs:
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-x86_64-debug.apk
-            bash tools/screens_seed.sh org.plentysoftware.calculator.debug
-            PLENTY_SCREEN_VARIANTS=${{ matrix.variant }} python3 plenty-core/tools/screens.py org.plentysoftware.calculator.debug screens-out
+            bash -c 'set -o pipefail; PLENTY_SCREENS_BEFORE=tools/screens_seed.sh PLENTY_SCREEN_VARIANTS=${{ matrix.variant }} python3 plenty-core/tools/screens.py org.plentysoftware.calculator.debug screens-out 2>&1 | tee -a build.log'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: screens-${{ matrix.variant }}
           path: screens-out
+      # the pictures and report on the ci-results branch too, as every other app's ("screens-rust", "screens-rust-dark"…)
+      - name: Save the screenshots and report
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          touch build.log
+          [ -f screens-out/report.md ] && cp screens-out/report.md report.md
+          base='${{ github.ref_name == 'main' && 'screens' || format('screens-{0}', github.ref_name) }}'
+          kind="$base${{ matrix.variant != 'normal' && format('-{0}', matrix.variant) || '' }}"
+          bash plenty-apps/tools/publish_ci_result.sh "$kind" "${{ job.status }}" build.log report.md screens-out/shots
