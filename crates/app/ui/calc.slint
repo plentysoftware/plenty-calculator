@@ -2,8 +2,9 @@
 // from plenty-ui pieces. The keypad and the display are Calculator's own (no other app has them), drawn only in
 // PlentyTheme's colours and sizes.
 import { PlentyTheme, PlentyWindow, ColourPicker, PasswordFields, LockScreen, QrCode, SwitchRow, SelectBar, BarAction, FirstOpen, TextBox, Chip, Stepper, AnswersCard, AnswerRowData, Point, ModePicker, PickerChip, PickerTile, PickerLine, SettingsList, SettingsSectionData, SettingsRowData, TopBar, Card, Dialog, Choice, Message, SettingsPage, IconButton, PlentyMenu, MenuItem, RecycleBin, BinItem, ScreenshotBlocked } from "@plenty/plenty.slint";
+import { HelpScreen, HelpItem, FeedbackScreen, ChoiceDialog } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
-export { PlentyTheme, SettingsSectionData, SettingsRowData, Point, BinItem, AnswerRowData }
+export { PlentyTheme, HelpItem, SettingsSectionData, SettingsRowData, Point, BinItem, AnswerRowData }
 
 // One key: its id (what Rust does with it), what it shows, what a screen reader says, and its kind
 // (0 number, 1 operator, 2 clear, 3 equals, 4 scientific).
@@ -96,11 +97,19 @@ export component CalcWindow inherits PlentyWindow {
         else if (root.dialog != 0) { root.dialog = 0; }
         else if (root.screen == 1) { root.settings-back(); }
         else if (root.screen == 5) { root.screen = 1; }
+        else if (root.screen == 10) { root.screen = 1; }
+        else if (root.screen == 11) { root.screen = root.feedback-from; }
         else { root.screen = root.home; }
     }
     // where Back comes home to: the calculator (0), a tool (6) or the converter (7)
     in property <int> home: 0;
-    in-out property <int> screen: 2; // 0 main, 1 settings, 2 first open, 3 switch to, 4 history, 5 bin, 6 a tool, 7 the converter
+    in-out property <int> screen: 2; // 0 main, 1 settings, 2 first open, 3 switch to, 4 history, 5 bin, 6 a tool, 7 the converter, 10 Help, 11 Send feedback
+    // Help and Send feedback (Plenty Core 0.33.0's HelpScreen and FeedbackScreen)
+    in property <[HelpItem]> help-items;
+    in property <string> feedback-details;
+    in-out property <int> feedback-from: 1;
+    callback help-web();
+    callback feedback-send(bool, string, bool);
     in-out property <int> dialog; // 0 none, 1 choice, 2 clear history, 3 a number setting
     in-out property <int> menu; // 0 none, 1 the display's, 2 history's ⋮, 3 a sum's
     in-out property <string> message;
@@ -778,18 +787,31 @@ export component CalcWindow inherits PlentyWindow {
         closed => { root.menu = 0; }
     }
 
-    if root.dialog == 1: Dialog {
+    if root.screen == 10: HelpScreen {
+        items: root.help-items;
+        go-back => { root.screen = 1; }
+        web => { root.help-web(); }
+        feedback => { root.feedback-from = 10; root.screen = 11; }
+    }
+    if root.screen == 11: FeedbackScreen {
+        details: root.feedback-details;
+        go-back => { root.screen = root.feedback-from; }
+        email(m, d) => { root.feedback-send(true, m, d); }
+        github(m, d) => { root.feedback-send(false, m, d); }
+    }
+    // a choice acts on one tap (Plenty Core 0.33.0's ChoiceDialog: no Use)
+    if root.dialog == 1: ChoiceDialog {
         title: root.choice-title;
-        main-label: root.w-use;
-        for name[i] in root.choice-options: Choice { label: name; chosen: root.choice-index == i; clicked => { root.choice-index = i; } }
-        main => { root.dialog = 0; root.chose(root.choice-index); }
+        options: root.choice-options;
+        chosen: root.choice-index;
+        picked(i) => { root.choice-index = i; root.dialog = 0; root.chose(i); }
         cancel => { root.dialog = 0; root.chose(-1); }
     }
 
     if root.dialog == 3: Dialog {
         title: root.edit-title;
         main-label: root.w-use;
-        TextBox { label: root.edit-label; input-type: InputType.decimal; text <=> root.edit-text; }
+        TextBox { label: root.edit-label; takes-focus: true; input-type: InputType.decimal; text <=> root.edit-text; }
         main => { root.dialog = 0; root.edited-number(root.edit-text); }
         cancel => { root.dialog = 0; }
     }
@@ -826,7 +848,7 @@ export component CalcWindow inherits PlentyWindow {
         title: root.w-unlock-title;
         main-label: root.w-unlock-open;
         Text { text: root.w-unlock-body; color: PlentyTheme.text; font-size: 1.143rem; wrap: word-wrap; }
-        TextBox { label: root.w-pass-label; input-type: InputType.password; text <=> root.unlock-pass; problem: root.unlock-problem; }
+        TextBox { label: root.w-pass-label; takes-focus: true; input-type: InputType.password; text <=> root.unlock-pass; problem: root.unlock-problem; }
         main => { root.unlock-done(root.unlock-pass); }
         cancel => { root.unlock-pass = ""; root.dialog = 0; }
     }

@@ -281,6 +281,7 @@ mod tests {
 
     fn state(saved: crate::store::Saved) -> State {
         State {
+            genuine: None,
             saved,
             pad: calc::pad::Pad::default(),
             second: false,

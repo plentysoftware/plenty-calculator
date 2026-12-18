@@ -18,12 +18,19 @@ impl crate::Phone for Android {
         let _ = plenty_shell::files::open_link(self.0, url);
     }
     fn genuine(&self) -> Option<bool> {
-        use plenty_privacy::genuine::{verdict, Genuine};
-        match verdict(&plenty_shell::signer::digests(self.0)) {
-            Genuine::Yes => Some(true),
-            Genuine::NotOurs => Some(false),
-            Genuine::Unknown => None,
-        }
+        plenty_shell::privacy_round::genuine(self.0)
+    }
+    fn feedback_details(&self) -> String {
+        let a = plenty_shell::crash::about(self.0);
+        plenty_ui::feedback::details(
+            &a.name,
+            Some(&a.version),
+            None,
+            &a.android,
+            a.api,
+            &a.maker,
+            &a.model,
+        )
     }
     fn took_new_intent(&self) -> bool {
         plenty_shell::widget::took_new_intent(self.0)
