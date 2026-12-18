@@ -1,133 +1,128 @@
 # screens-tablet: success
 
-- commit: e38108651e288c74ee16f66a6b6df167aa818300
+- commit: 9b3a099749f476108b719607af38564026b21fde
 - ref: main
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48404336669
-- time: 2026-12-09T21:58:22Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/50406536103
+- time: 2026-12-18T23:50:47Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Your data > About Move to a new phone: opened a dialog
-- Settings > Your data > What's stored: opened a dialog
-- Settings > Your data > About What's stored: opened a dialog
-- Settings > Recycle bin: opened a new screen
-- Settings > Numbers and keys: opened a new screen
-- Settings > Numbers and keys > Angles, Degrees: opened a dialog
-- Settings > Numbers and keys > About Angles: opened a dialog
-- Settings > Numbers and keys > Decimal places, Auto: opened a dialog
-- Settings > Numbers and keys > About Decimal places: opened a dialog
-- Settings > Numbers and keys > Commas in big numbers: changed something on the page
-- Settings > Numbers and keys > About Commas in big numbers: opened a dialog
-- Settings > Numbers and keys > Answers as fractions: changed something on the page
-- Settings > Numbers and keys > About Answers as fractions: opened a dialog
-- Settings > Numbers and keys > Open in, Where I left off: opened a dialog
-- Settings > Numbers and keys > About Open in: opened a dialog
-- Settings > Numbers and keys > Vibrate on each key: changed something on the page
-- Settings > Numbers and keys > About Vibrate on each key: opened a dialog
-- Settings > Numbers and keys > Keep history: changed something on the page
-- Settings > Numbers and keys > About Keep history: opened a dialog
-- Settings > Converter: opened a new screen
-- Settings > Converter > Currency rates: changed something on the page
-- Settings > Converter > About Currency rates: opened a dialog
-- Settings > Tools: opened a new screen
-- Settings > Tools > Fuel prices typed in, Cents a litre: opened a dialog
-- Settings > Tools > About Fuel prices typed in: opened a dialog
-- Settings > Permissions: opened a new screen
-- Settings > Permissions > Camera, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Camera: opened a dialog
-- Settings > Permissions > App permissions: opened another app (com.android.settings)
-- Settings > Permissions > About App permissions: opened a dialog
-- Settings > Make it yours: opened a new screen
-- Settings > Make it yours > Light or dark, Follow phone: opened a dialog
-- Settings > Make it yours > About Light or dark: opened a dialog
-- Settings > Make it yours > Style, Plenty: opened a dialog
-- Settings > Make it yours > About Style: opened a dialog
-- Settings > Make it yours > True black in dark mode: changed something on the page
-- Settings > Make it yours > About True black in dark mode: opened a dialog
-- Settings > Make it yours > Use the Plenty Apps colours: changed something on the page
-- Settings > Make it yours > About Use the Plenty Apps colours: opened a dialog
-- Settings > Make it yours > Accent colour, Orange #FF8A4C: opened a dialog
-- Settings > Make it yours > About Accent colour: opened a dialog
-- Settings > Make it yours > Theme colour, Orange #B3471D: opened a dialog
-- Settings > Make it yours > About Theme colour: opened a dialog
-- Settings > Make it yours > Corners, Round: opened a dialog
-- Settings > Make it yours > About Corners: opened a dialog
-- Settings > Make it yours > Spacing, Normal: opened another app (com.android.chrome)
-- Settings > Make it yours > About Spacing: **nothing happened**
-- Settings > Make it yours > Names under the tabs, Always: opened another app (com.android.chrome)
-- Settings > Make it yours > About Names under the tabs: opened a dialog
-- Settings > Make it yours > Add the calculator widget: opened another app (com.google.android.apps.nexuslauncher)
-- Settings > Make it yours > About Add the calculator widget: opened a dialog
-- Settings > Make it yours > Add the Quick Settings tile: opened a dialog
-- Settings > Make it yours > About Add the Quick Settings tile: opened a dialog
-- Settings > Accessibility: opened a new screen
-- Settings > Accessibility > Bold text: changed something on the page
-- Settings > Accessibility > About Bold text: opened a dialog
-- Settings > Accessibility > High contrast: changed something on the page
-- Settings > Accessibility > About High contrast: opened a dialog
-- Settings > Accessibility > Easier reading spacing: changed something on the page
-- Settings > Accessibility > About Easier reading spacing: opened a dialog
-- Settings > Accessibility > Show ticks on switches: changed something on the page
-- Settings > Accessibility > About Show ticks on switches: opened a dialog
-- Settings > Accessibility > Bigger buttons: changed something on the page
-- Settings > Accessibility > About Bigger buttons: opened a dialog
-- Settings > Accessibility > No swiping: changed something on the page
-- Settings > Accessibility > About No swiping: opened a dialog
-- Settings > Accessibility > Less motion: changed something on the page
-- Settings > Accessibility > About Less motion: opened a dialog
-- Settings > Accessibility > Messages stay longer: changed something on the page
-- Settings > Accessibility > About Messages stay longer: opened a dialog
-- Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
-- Settings > Language and region: opened a new screen
-- Settings > Language and region > Language, English: opened a dialog
-- Settings > Language and region > About Language: opened a dialog
-- Settings > Language and region > Region, As the phone: United States: opened a dialog
-- Settings > Language and region > About Region: opened a dialog
-- Settings > Language and region > Format: opened a new screen
-- Settings > Format: opened a new screen
-- Settings > Format > Units, Region default: Imperial: opened a dialog
-- Settings > Format > About Units: opened a dialog
-- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
-- Settings > Format > About Temperature: opened a dialog
-- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
-- Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
-- Settings > Format > About Date format: opened a dialog
-- Settings > Format > Time format, Region default: 12-hour: opened a dialog
-- Settings > Format > About Time format: opened a dialog
-- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
-- Settings > Format > About First day of the week: opened a dialog
-- Settings > Privacy and security: opened a new screen
-- Settings > Privacy and security > App lock, Off: opened a dialog
-- Settings > Privacy and security > About App lock: opened a dialog
-- Settings > Privacy and security > Hide from screenshots: changed something on the page
-- Settings > Privacy and security > About Hide from screenshots: opened a dialog
-- Settings > Help: opened another app (com.android.chrome)
-- Settings > About: opened another app (com.android.chrome)
-
-## dark (true black)
-
-- dark (true black): main screen: opened ( )
-- dark (true black): tab 0: opened AC
-- dark (true black): tab .: opened AC
-- Settings > Your data: opened a new screen
-- Settings > Recycle bin: opened a new screen
-- Settings > Numbers and keys: opened a new screen
-- Settings > Converter: opened a new screen
-- Settings > Tools: opened a new screen
-- Settings > Permissions: opened a new screen
-- Settings > Make it yours: opened a new screen
-- Settings > Accessibility: opened a new screen
-- Settings > Language and region: opened a new screen
-- Settings > Format: opened a new screen
-- Settings > Privacy and security: opened a new screen
-- Settings > Help: opened another app (com.android.chrome)
-- Settings > About: **nothing happened**
-
-## The icon on the home screen
-
-2 problems
+walk: tablet: Settings › Your data
+walk: tablet: Settings › Your data › Choose what to export
+walk: tablet: Settings › Your data › Choose what to import
+walk: tablet: Settings › Your data › Lock exports and backups
+walk: tablet: Settings › Your data › Transfer between devices
+walk: tablet: Settings › Your data › Transfer between devices › Save to a folder
+walk: tablet: Settings › Your data › Transfer between devices › Share
+walk: tablet: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: tablet: Settings › Your data › Transfer between devices › From a file
+walk: tablet: Settings › Your data › Save your history as a file
+walk: tablet: Settings › Your data › Bring in a history file
+walk: tablet: Settings › Your data › What's stored
+walk: tablet: Settings › Backups
+walk: tablet: Settings › Backups › Backup folder, Not chosen
+walk: tablet: Settings › Backups › How often, Every day
+walk: tablet: Settings › Backups › Keep, The newest 7
+walk: tablet: Settings › Backups › Password for backups
+walk: tablet: Settings › Backups › Back up now, Never
+walk: tablet: Settings › Backups › Cancel
+walk: tablet: Settings › Recycle bin
+walk: tablet: Settings › Recycle bin › Use the recycle bin
+walk: tablet: Settings › Recycle bin › Cancel
+walk: tablet: Settings › Numbers and keys
+walk: tablet: Settings › Numbers and keys › Angles, Degrees
+walk: tablet: Settings › Numbers and keys › Decimal places, Auto
+walk: tablet: Settings › Numbers and keys › Thousands marks. 1,284,000 or 1284000. The mark follows your region.
+walk: tablet: Settings › Numbers and keys › Thousands marks
+walk: tablet: Settings › Numbers and keys › Answers as fractions
+walk: tablet: Settings › Numbers and keys › Open in, Where I left off
+walk: tablet: Settings › Numbers and keys › Vibrate on each key
+walk: tablet: Settings › Numbers and keys › Keep history. The last 200 sums, on this phone
+walk: tablet: Settings › Numbers and keys › Keep history
+walk: tablet: Settings › Converter
+walk: tablet: Settings › Converter › Currency rates
+walk: tablet: Settings › Tools
+walk: tablet: Settings › Tools › Round cash to 5c. Adds a cash total to GST and Tip and split
+walk: tablet: Settings › Tools › Round cash to 5c
+walk: tablet: Settings › Tools › Fuel prices in, Cents a litre
+walk: tablet: Settings › Tools › Electricity price, Not set
+walk: tablet: Settings › Tools › Paint covers, 16 m² a litre
+walk: tablet: Settings › Make it yours
+walk: tablet: Settings › Make it yours › Theme, True black
+walk: tablet: Settings › Make it yours › App colour
+walk: tablet: Settings › Make it yours › Accent
+walk: tablet: Settings › Make it yours › Same colours in every Plenty app
+walk: tablet: Settings › Make it yours › Style, Plenty
+walk: tablet: Settings › Make it yours › Corners, Round
+walk: tablet: Settings › Make it yours › Spacing, Normal
+walk: tablet: Settings › Accessibility
+walk: tablet: Settings › Accessibility › Text size, Normal
+walk: tablet: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: tablet: Settings › Accessibility › Bold text
+walk: tablet: Settings › Accessibility › High contrast
+walk: tablet: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: tablet: Settings › Accessibility › Easier reading spacing
+walk: tablet: Settings › Accessibility › Show ticks on switches
+walk: tablet: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: tablet: Settings › Accessibility › Bigger buttons
+walk: tablet: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: tablet: Settings › Accessibility › No swiping
+walk: tablet: Settings › Accessibility › Less motion
+walk: tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: tablet: Settings › Accessibility › Messages stay longer
+walk: tablet: Settings › Accessibility › Phone's accessibility settings
+walk: tablet: Settings › Language and region
+walk: tablet: Settings › Language and region › Language, English
+walk: tablet: Settings › Language and region › Region, As the phone: Australia
+walk: tablet: Settings › Language and region › Format
+walk: tablet: Settings › Language and region › Format › Units, Region default: Metric
+walk: tablet: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: tablet: Settings › Language and region › Format › Currency, Region default: AUD
+walk: tablet: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: tablet: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: tablet: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: tablet: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: tablet: Settings › Language and region › Format › First day of the week, Region default: Monday
+walk: tablet: Settings › Format
+walk: tablet: Settings › Privacy and security
+walk: tablet: Settings › Privacy and security › App lock, Off
+walk: tablet: Settings › Privacy and security › Hide from screenshots
+walk: tablet: Settings › Privacy and security › Currency rates (Frankfurter)
+walk: tablet: Settings › Privacy and security › Offline mode
+walk: tablet: Settings › Privacy and security › Use a proxy or Tor, Off
+walk: tablet: Settings › Privacy and security › What this app sent. Nothing this month
+walk: tablet: Settings › Privacy and security › Share privately
+walk: tablet: Settings › Privacy and security › Plain file names
+walk: tablet: Settings › Privacy and security › Lock exports and backups
+walk: tablet: Settings › Help
+walk: tablet: Settings › Help › Why doesn't it sync or back up to my server?
+walk: tablet: Settings › Help › Does it go online?
+walk: tablet: Settings › Help › How do I switch to the converter or a tool?
+walk: tablet: Settings › Help › How does the converter work?
+walk: tablet: Settings › Help › How do the memory keys work?
+walk: tablet: Settings › Help › How do percentages work?
+walk: tablet: Settings › Help › Where are the scientific keys?
+walk: tablet: Settings › Help › How do I copy an answer or paste a number?
+walk: tablet: Settings › Help › How much history does it keep?
+walk: tablet: Settings › Help › Can I change decimal places or number grouping?
+walk: tablet: Settings › Help › Can it use a decimal comma?
+walk: tablet: Settings › Help › How do backups work?
+walk: tablet: Settings › Help › How do I add up my shifts for the week?
+walk: tablet: Settings › Help › Is it really free? What's the catch?
+walk: tablet: Settings › Help › Do I need a server or an account?
+walk: tablet: Settings › Help › How do I keep my things safe?
+walk: tablet: Settings › Help › How do I get updates?
+walk: tablet: Settings › Help › More help on the web
+walk: tablet: Settings › About
+walk: tablet: Settings › About › App version, 0.22.0
+walk: tablet: Settings › About › Core version, 0.33.0
+walk: tablet: Settings › About › Made by, Plenty Software
+walk: tablet: Settings › About › What's new
+walk: tablet: Settings › About › This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.
+walk: tablet: Settings › About › Privacy
+walk: tablet: Settings › Plenty Software
+88 screenshots, 0 problems: screens-out/report.md
 ```
