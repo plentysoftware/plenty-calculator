@@ -179,6 +179,7 @@
     "calc_nt_cash_each": "Cash each",
     "calc_short_name": "Calculator",
     "calc_online_rates": "Currency rates (Frankfurter)",
-    "calc_bin_export_name": "plenty-calculator-bin-%1$s.json"
+    "calc_bin_export_name": "plenty-calculator-bin-%1$s.json",
+    "calc_change_mode": "Change mode"
   }
 }

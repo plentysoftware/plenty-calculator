@@ -9,9 +9,6 @@ use crate::CalcWindow;
 
 struct Android(&'static ShellPhone);
 
-/// The phone, kept for answers that come later (a picker's).
-static PHONE: std::sync::OnceLock<ShellPhone> = std::sync::OnceLock::new();
-
 impl crate::Phone for Android {
     fn opened_at(&self) -> Option<String> {
         // 0.20.4's pinned shortcuts carry the mode in their own extra
@@ -19,6 +16,17 @@ impl crate::Phone for Android {
     }
     fn open_link(&self, url: &str) {
         let _ = plenty_shell::files::open_link(self.0, url);
+    }
+    fn genuine(&self) -> Option<bool> {
+        use plenty_privacy::genuine::{verdict, Genuine};
+        match verdict(&plenty_shell::signer::digests(self.0)) {
+            Genuine::Yes => Some(true),
+            Genuine::NotOurs => Some(false),
+            Genuine::Unknown => None,
+        }
+    }
+    fn took_new_intent(&self) -> bool {
+        plenty_shell::widget::took_new_intent(self.0)
     }
     fn copy(&self, text: &str) {
         let _ = plenty_shell::files::copy_text(self.0, "Plenty Calculator", text);
@@ -202,7 +210,14 @@ fn background_job(job: &str, phone: &ShellPhone) -> bool {
         return true;
     };
     let made = match crate::backups::export(&saved, &local, now) {
-        Some((bytes, name)) => backup_into(phone, &tree, &bytes, &name, &local, crate::backups::keep(&saved)),
+        Some((bytes, name)) => backup_into(
+            phone,
+            &tree,
+            &bytes,
+            &name,
+            &local,
+            crate::backups::keep(&saved),
+        ),
         None => Err("The backup couldn't be made. Try again.".into()),
     };
     crate::backups::note(&mut saved, &made, now);
@@ -225,17 +240,21 @@ fn android_main(app: slint::android::AndroidApp) {
         use slint::android::android_activity::{MainEvent, PollEvent};
         match e {
             PollEvent::Main(MainEvent::Stop) => crate::lifecycle(false),
-            PollEvent::Main(MainEvent::Start) => crate::lifecycle(true),
+            // Resume too: a new intent (the tile, a shortcut or the widget while open) comes before it
+            PollEvent::Main(MainEvent::Start) | PollEvent::Main(MainEvent::Resume { .. }) => {
+                crate::lifecycle(true)
+            }
             _ => {}
         }
     });
     if listened.is_err() {
         return;
     }
-    let Ok(made) = ShellPhone::from_app(&app2) else {
+    // the phone kept for the whole process, and told about this screen each time it starts (Plenty Core 0.12.0: a
+    // screen restarted in the same process kept the first one's, so pickers and permissions did nothing)
+    let Ok(phone) = ShellPhone::kept(&app2) else {
         return;
     };
-    let phone: &'static ShellPhone = PHONE.get_or_init(|| made);
     let files = phone.files();
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
