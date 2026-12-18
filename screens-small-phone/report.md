@@ -1,668 +1,210 @@
-# Screen check: org.plentysoftware.calculator.debug
+# Screens check: org.plentysoftware.calculator.debug
 
 ## Problems
 
-None found.
-Screen: small-phone, 720x1280, text 1x
-
-
-## light
-
-
-![light: first open 1](shots/001-light-first-open-1.png)  
-light: first open 1
-
-![light: first open 2](shots/002-light-first-open-2.png)  
-light: first open 2
-
-![light: first open 3](shots/003-light-first-open-3.png)  
-light: first open 3
-
-![light: main screen](shots/004-light-main-screen.png)  
-light: main screen
-
-![light: tab 0](shots/005-light-tab-0.png)  
-light: tab 0
-
-![light: tab .](shots/006-light-tab.png)  
-light: tab .
-
-![light: tab =](shots/007-light-tab.png)  
-light: tab =
-
-![light: top bar Basic. Tap to switch to the converter or a tool.](shots/008-light-top-bar-basic-tap-to-switch-to-the-converter-or-a-tool.png)  
-light: top bar Basic. Tap to switch to the converter or a tool.
-
-![light: top bar History](shots/009-light-top-bar-history.png)  
-light: top bar History
-
-![light: settings](shots/010-light-settings.png)  
-light: settings
-
-![Settings > Your data](shots/011-settings-your-data.png)  
-Settings > Your data
-
-- Settings > Your data: opened a new screen
-
-![Settings > Your data > Choose what to export](shots/012-settings-your-data-choose-what-to-export.png)  
-Settings > Your data > Choose what to export
-
-- Settings > Your data > Choose what to export: opened a dialog
-
-![Settings > Your data > About Choose what to export](shots/013-settings-your-data-about-choose-what-to-export.png)  
-Settings > Your data > About Choose what to export
-
-- Settings > Your data > About Choose what to export: opened a dialog
-
-- Settings > Your data > Choose what to import: opened another app (com.google.android.documentsui)
-
-![Settings > Your data > About Choose what to import](shots/014-settings-your-data-about-choose-what-to-import.png)  
-Settings > Your data > About Choose what to import
-
-- Settings > Your data > About Choose what to import: opened a dialog
-
-![Settings > Your data > Move to a new phone](shots/015-settings-your-data-move-to-a-new-phone.png)  
-Settings > Your data > Move to a new phone
-
-- Settings > Your data > Move to a new phone: opened a new screen
-
-![Settings > Your data > About Move to a new phone](shots/016-settings-your-data-about-move-to-a-new-phone.png)  
-Settings > Your data > About Move to a new phone
-
-- Settings > Your data > About Move to a new phone: opened a dialog
-
-![Settings > Your data > What's stored](shots/017-settings-your-data-what-s-stored.png)  
-Settings > Your data > What's stored
-
-- Settings > Your data > What's stored: opened a dialog
-
-![Settings > Your data > About What's stored](shots/018-settings-your-data-about-what-s-stored.png)  
-Settings > Your data > About What's stored
-
-- Settings > Your data > About What's stored: opened a dialog
-
-![Settings > Recycle bin](shots/019-settings-recycle-bin.png)  
-Settings > Recycle bin
-
-- Settings > Recycle bin: opened a new screen
-
-![Settings > Numbers and keys](shots/020-settings-numbers-and-keys.png)  
-Settings > Numbers and keys
-
-- Settings > Numbers and keys: opened a new screen
-
-![Settings > Numbers and keys > Angles, Degrees](shots/021-settings-numbers-and-keys-angles-degrees.png)  
-Settings > Numbers and keys > Angles, Degrees
-
-- Settings > Numbers and keys > Angles, Degrees: opened a dialog
-
-![Settings > Numbers and keys > About Angles](shots/022-settings-numbers-and-keys-about-angles.png)  
-Settings > Numbers and keys > About Angles
-
-- Settings > Numbers and keys > About Angles: opened a dialog
-
-![Settings > Numbers and keys > Decimal places, Auto](shots/023-settings-numbers-and-keys-decimal-places-auto.png)  
-Settings > Numbers and keys > Decimal places, Auto
-
-- Settings > Numbers and keys > Decimal places, Auto: opened a dialog
-
-![Settings > Numbers and keys > About Decimal places](shots/024-settings-numbers-and-keys-about-decimal-places.png)  
-Settings > Numbers and keys > About Decimal places
-
-- Settings > Numbers and keys > About Decimal places: opened a dialog
-
-- Settings > Numbers and keys > Commas in big numbers: changed something on the page
-
-![Settings > Numbers and keys > Commas in big numbers (changed)](shots/025-settings-numbers-and-keys-commas-in-big-numbers-changed.png)  
-Settings > Numbers and keys > Commas in big numbers (changed)
-
-![Settings > Numbers and keys > About Commas in big numbers](shots/026-settings-numbers-and-keys-about-commas-in-big-numbers.png)  
-Settings > Numbers and keys > About Commas in big numbers
-
-- Settings > Numbers and keys > About Commas in big numbers: opened a dialog
-
-- Settings > Numbers and keys > Answers as fractions: changed something on the page
-
-![Settings > Numbers and keys > Answers as fractions (changed)](shots/027-settings-numbers-and-keys-answers-as-fractions-changed.png)  
-Settings > Numbers and keys > Answers as fractions (changed)
-
-![Settings > Numbers and keys > About Answers as fractions](shots/028-settings-numbers-and-keys-about-answers-as-fractions.png)  
-Settings > Numbers and keys > About Answers as fractions
-
-- Settings > Numbers and keys > About Answers as fractions: opened a dialog
-
-![Settings > Numbers and keys > Open in, Where I left off](shots/029-settings-numbers-and-keys-open-in-where-i-left-off.png)  
-Settings > Numbers and keys > Open in, Where I left off
-
-- Settings > Numbers and keys > Open in, Where I left off: opened a dialog
-
-![Settings > Numbers and keys > About Open in](shots/030-settings-numbers-and-keys-about-open-in.png)  
-Settings > Numbers and keys > About Open in
-
-- Settings > Numbers and keys > About Open in: opened a dialog
-
-- Settings > Numbers and keys > Vibrate on each key: changed something on the page
-
-![Settings > Numbers and keys > Vibrate on each key (changed)](shots/031-settings-numbers-and-keys-vibrate-on-each-key-changed.png)  
-Settings > Numbers and keys > Vibrate on each key (changed)
-
-![Settings > Numbers and keys > About Vibrate on each key](shots/032-settings-numbers-and-keys-about-vibrate-on-each-key.png)  
-Settings > Numbers and keys > About Vibrate on each key
-
-- Settings > Numbers and keys > About Vibrate on each key: opened a dialog
-
-- Settings > Numbers and keys > Keep history: changed something on the page
-
-![Settings > Numbers and keys > Keep history (changed)](shots/033-settings-numbers-and-keys-keep-history-changed.png)  
-Settings > Numbers and keys > Keep history (changed)
-
-![Settings > Numbers and keys > About Keep history](shots/034-settings-numbers-and-keys-about-keep-history.png)  
-Settings > Numbers and keys > About Keep history
-
-- Settings > Numbers and keys > About Keep history: opened a dialog
-
-![Settings > Converter](shots/035-settings-converter.png)  
-Settings > Converter
-
-- Settings > Converter: opened a new screen
-
-- Settings > Converter > Currency rates: changed something on the page
-
-![Settings > Converter > Currency rates (changed)](shots/036-settings-converter-currency-rates-changed.png)  
-Settings > Converter > Currency rates (changed)
-
-![Settings > Converter > About Currency rates](shots/037-settings-converter-about-currency-rates.png)  
-Settings > Converter > About Currency rates
-
-- Settings > Converter > About Currency rates: opened a dialog
-
-- Settings > Converter > Update the rates now, 2026-12-08: changed something on the page
-
-![Settings > Converter > Update the rates now, 2026-12-08 (changed)](shots/038-settings-converter-update-the-rates-now-2026-12-08-changed.png)  
-Settings > Converter > Update the rates now, 2026-12-08 (changed)
-
-![Settings > Tools](shots/039-settings-tools.png)  
-Settings > Tools
-
-- Settings > Tools: opened a new screen
-
-![Settings > Tools > Fuel prices typed in, Cents a litre](shots/040-settings-tools-fuel-prices-typed-in-cents-a-litre.png)  
-Settings > Tools > Fuel prices typed in, Cents a litre
-
-- Settings > Tools > Fuel prices typed in, Cents a litre: opened a dialog
-
-![Settings > Tools > About Fuel prices typed in](shots/041-settings-tools-about-fuel-prices-typed-in.png)  
-Settings > Tools > About Fuel prices typed in
-
-- Settings > Tools > About Fuel prices typed in: opened a dialog
-
-![Settings > Permissions](shots/042-settings-permissions.png)  
-Settings > Permissions
-
-- Settings > Permissions: opened a new screen
-
-- Settings > Permissions > Camera, Allowed: opened another app (com.android.settings)
-
-![Settings > Permissions > About Camera](shots/043-settings-permissions-about-camera.png)  
-Settings > Permissions > About Camera
-
-- Settings > Permissions > About Camera: opened a dialog
-
-- Settings > Permissions > App permissions: opened another app (com.android.settings)
-
-![Settings > Permissions > About App permissions](shots/044-settings-permissions-about-app-permissions.png)  
-Settings > Permissions > About App permissions
-
-- Settings > Permissions > About App permissions: opened a dialog
-
-![Settings > Make it yours](shots/045-settings-make-it-yours.png)  
-Settings > Make it yours
-
-- Settings > Make it yours: opened a new screen
-
-![Settings > Make it yours > Light or dark, Follow phone](shots/046-settings-make-it-yours-light-or-dark-follow-phone.png)  
-Settings > Make it yours > Light or dark, Follow phone
-
-- Settings > Make it yours > Light or dark, Follow phone: opened a dialog
-
-![Settings > Make it yours > About Light or dark](shots/047-settings-make-it-yours-about-light-or-dark.png)  
-Settings > Make it yours > About Light or dark
-
-- Settings > Make it yours > About Light or dark: opened a dialog
-
-![Settings > Make it yours > Style, Plenty](shots/048-settings-make-it-yours-style-plenty.png)  
-Settings > Make it yours > Style, Plenty
-
-- Settings > Make it yours > Style, Plenty: opened a dialog
-
-![Settings > Make it yours > About Style](shots/049-settings-make-it-yours-about-style.png)  
-Settings > Make it yours > About Style
-
-- Settings > Make it yours > About Style: opened a dialog
-
-- Settings > Make it yours > True black in dark mode: changed something on the page
-
-![Settings > Make it yours > True black in dark mode (changed)](shots/050-settings-make-it-yours-true-black-in-dark-mode-changed.png)  
-Settings > Make it yours > True black in dark mode (changed)
-
-![Settings > Make it yours > About True black in dark mode](shots/051-settings-make-it-yours-about-true-black-in-dark-mode.png)  
-Settings > Make it yours > About True black in dark mode
-
-- Settings > Make it yours > About True black in dark mode: opened a dialog
-
-- Settings > Make it yours > Use the Plenty Apps colours: changed something on the page
-
-![Settings > Make it yours > Use the Plenty Apps colours (changed)](shots/052-settings-make-it-yours-use-the-plenty-apps-colours-changed.png)  
-Settings > Make it yours > Use the Plenty Apps colours (changed)
-
-![Settings > Make it yours > About Use the Plenty Apps colours](shots/053-settings-make-it-yours-about-use-the-plenty-apps-colours.png)  
-Settings > Make it yours > About Use the Plenty Apps colours
-
-- Settings > Make it yours > About Use the Plenty Apps colours: opened a dialog
-
-![Settings > Make it yours > Accent colour, Orange #FF8A4C](shots/054-settings-make-it-yours-accent-colour-orange-ff8a4c.png)  
-Settings > Make it yours > Accent colour, Orange #FF8A4C
-
-- Settings > Make it yours > Accent colour, Orange #FF8A4C: opened a dialog
-
-![Settings > Make it yours > About Accent colour](shots/055-settings-make-it-yours-about-accent-colour.png)  
-Settings > Make it yours > About Accent colour
-
-- Settings > Make it yours > About Accent colour: opened a dialog
-
-![Settings > Make it yours > Theme colour, Orange #B3471D](shots/056-settings-make-it-yours-theme-colour-orange-b3471d.png)  
-Settings > Make it yours > Theme colour, Orange #B3471D
-
-- Settings > Make it yours > Theme colour, Orange #B3471D: opened a dialog
-
-![Settings > Make it yours > About Theme colour](shots/057-settings-make-it-yours-about-theme-colour.png)  
-Settings > Make it yours > About Theme colour
-
-- Settings > Make it yours > About Theme colour: opened a dialog
-
-![Settings > Make it yours > Corners, Round](shots/058-settings-make-it-yours-corners-round.png)  
-Settings > Make it yours > Corners, Round
-
-- Settings > Make it yours > Corners, Round: opened a dialog
-
-![Settings > Make it yours > About Corners](shots/059-settings-make-it-yours-about-corners.png)  
-Settings > Make it yours > About Corners
-
-- Settings > Make it yours > About Corners: opened a dialog
-
-![Settings > Make it yours > Spacing, Normal](shots/060-settings-make-it-yours-spacing-normal.png)  
-Settings > Make it yours > Spacing, Normal
-
-- Settings > Make it yours > Spacing, Normal: opened a dialog
-
-![Settings > Make it yours > About Spacing](shots/061-settings-make-it-yours-about-spacing.png)  
-Settings > Make it yours > About Spacing
-
-- Settings > Make it yours > About Spacing: opened a dialog
-
-![Settings > Make it yours > Names under the tabs, Always](shots/062-settings-make-it-yours-names-under-the-tabs-always.png)  
-Settings > Make it yours > Names under the tabs, Always
-
-- Settings > Make it yours > Names under the tabs, Always: opened a dialog
-
-![Settings > Make it yours > About Names under the tabs](shots/063-settings-make-it-yours-about-names-under-the-tabs.png)  
-Settings > Make it yours > About Names under the tabs
-
-- Settings > Make it yours > About Names under the tabs: opened a dialog
-
-- Settings > Make it yours > Add the calculator widget: opened another app (com.google.android.apps.nexuslauncher)
-
-![Settings > Make it yours > About Add the calculator widget](shots/064-settings-make-it-yours-about-add-the-calculator-widget.png)  
-Settings > Make it yours > About Add the calculator widget
-
-- Settings > Make it yours > About Add the calculator widget: opened a dialog
-
-![Settings > Make it yours > Add the Quick Settings tile](shots/065-settings-make-it-yours-add-the-quick-settings-tile.png)  
-Settings > Make it yours > Add the Quick Settings tile
-
-- Settings > Make it yours > Add the Quick Settings tile: opened a dialog
-
-![Settings > Make it yours > About Add the Quick Settings tile](shots/066-settings-make-it-yours-about-add-the-quick-settings-tile.png)  
-Settings > Make it yours > About Add the Quick Settings tile
-
-- Settings > Make it yours > About Add the Quick Settings tile: opened a dialog
-
-![Settings > Accessibility](shots/067-settings-accessibility.png)  
-Settings > Accessibility
-
-- Settings > Accessibility: opened a new screen
-
-- Settings > Accessibility > Bold text: changed something on the page
-
-![Settings > Accessibility > Bold text (changed)](shots/068-settings-accessibility-bold-text-changed.png)  
-Settings > Accessibility > Bold text (changed)
-
-![Settings > Accessibility > About Bold text](shots/069-settings-accessibility-about-bold-text.png)  
-Settings > Accessibility > About Bold text
-
-- Settings > Accessibility > About Bold text: opened a dialog
-
-- Settings > Accessibility > High contrast: changed something on the page
-
-![Settings > Accessibility > High contrast (changed)](shots/070-settings-accessibility-high-contrast-changed.png)  
-Settings > Accessibility > High contrast (changed)
-
-![Settings > Accessibility > About High contrast](shots/071-settings-accessibility-about-high-contrast.png)  
-Settings > Accessibility > About High contrast
-
-- Settings > Accessibility > About High contrast: opened a dialog
-
-- Settings > Accessibility > Easier reading spacing: changed something on the page
-
-![Settings > Accessibility > Easier reading spacing (changed)](shots/072-settings-accessibility-easier-reading-spacing-changed.png)  
-Settings > Accessibility > Easier reading spacing (changed)
-
-![Settings > Accessibility > About Easier reading spacing](shots/073-settings-accessibility-about-easier-reading-spacing.png)  
-Settings > Accessibility > About Easier reading spacing
-
-- Settings > Accessibility > About Easier reading spacing: opened a dialog
-
-- Settings > Accessibility > Show ticks on switches: changed something on the page
-
-![Settings > Accessibility > Show ticks on switches (changed)](shots/074-settings-accessibility-show-ticks-on-switches-changed.png)  
-Settings > Accessibility > Show ticks on switches (changed)
-
-![Settings > Accessibility > About Show ticks on switches](shots/075-settings-accessibility-about-show-ticks-on-switches.png)  
-Settings > Accessibility > About Show ticks on switches
-
-- Settings > Accessibility > About Show ticks on switches: opened a dialog
-
-- Settings > Accessibility > Bigger buttons: changed something on the page
-
-![Settings > Accessibility > Bigger buttons (changed)](shots/076-settings-accessibility-bigger-buttons-changed.png)  
-Settings > Accessibility > Bigger buttons (changed)
-
-![Settings > Accessibility > About Bigger buttons](shots/077-settings-accessibility-about-bigger-buttons.png)  
-Settings > Accessibility > About Bigger buttons
-
-- Settings > Accessibility > About Bigger buttons: opened a dialog
-
-- Settings > Accessibility > No swiping: changed something on the page
-
-![Settings > Accessibility > No swiping (changed)](shots/078-settings-accessibility-no-swiping-changed.png)  
-Settings > Accessibility > No swiping (changed)
-
-![Settings > Accessibility > About No swiping](shots/079-settings-accessibility-about-no-swiping.png)  
-Settings > Accessibility > About No swiping
-
-- Settings > Accessibility > About No swiping: opened a dialog
-
-- Settings > Accessibility > Less motion: changed something on the page
-
-![Settings > Accessibility > Less motion (changed)](shots/080-settings-accessibility-less-motion-changed.png)  
-Settings > Accessibility > Less motion (changed)
-
-![Settings > Accessibility > About Less motion](shots/081-settings-accessibility-about-less-motion.png)  
-Settings > Accessibility > About Less motion
-
-- Settings > Accessibility > About Less motion: opened a dialog
-
-- Settings > Accessibility > Messages stay longer: changed something on the page
-
-![Settings > Accessibility > Messages stay longer (changed)](shots/082-settings-accessibility-messages-stay-longer-changed.png)  
-Settings > Accessibility > Messages stay longer (changed)
-
-![Settings > Accessibility > About Messages stay longer](shots/083-settings-accessibility-about-messages-stay-longer.png)  
-Settings > Accessibility > About Messages stay longer
-
-- Settings > Accessibility > About Messages stay longer: opened a dialog
-
-- Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
-
-![Settings > Language and region](shots/084-settings-language-and-region.png)  
-Settings > Language and region
-
-- Settings > Language and region: opened a new screen
-
-![Settings > Language and region > Language, English](shots/085-settings-language-and-region-language-english.png)  
-Settings > Language and region > Language, English
-
-- Settings > Language and region > Language, English: opened a dialog
-
-![Settings > Language and region > About Language](shots/086-settings-language-and-region-about-language.png)  
-Settings > Language and region > About Language
-
-- Settings > Language and region > About Language: opened a dialog
-
-![Settings > Language and region > Region, As the phone: United States](shots/087-settings-language-and-region-region-as-the-phone-united-stat.png)  
-Settings > Language and region > Region, As the phone: United States
-
-- Settings > Language and region > Region, As the phone: United States: opened a dialog
-
-![Settings > Language and region > About Region](shots/088-settings-language-and-region-about-region.png)  
-Settings > Language and region > About Region
-
-- Settings > Language and region > About Region: opened a dialog
-
-![Settings > Language and region > Format](shots/089-settings-language-and-region-format.png)  
-Settings > Language and region > Format
-
-- Settings > Language and region > Format: opened a new screen
-
-![Settings > Format](shots/090-settings-format.png)  
-Settings > Format
-
-- Settings > Format: opened a new screen
-
-![Settings > Format > Units, Region default: Imperial](shots/091-settings-format-units-region-default-imperial.png)  
-Settings > Format > Units, Region default: Imperial
-
-- Settings > Format > Units, Region default: Imperial: opened a dialog
-
-![Settings > Format > About Units](shots/092-settings-format-about-units.png)  
-Settings > Format > About Units
-
-- Settings > Format > About Units: opened a dialog
-
-![Settings > Format > Temperature, Region default: Fahrenheit (°F)](shots/093-settings-format-temperature-region-default-fahrenheit-f.png)  
-Settings > Format > Temperature, Region default: Fahrenheit (°F)
-
-- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
-
-![Settings > Format > About Temperature](shots/094-settings-format-about-temperature.png)  
-Settings > Format > About Temperature
-
-- Settings > Format > About Temperature: opened a dialog
-
-![Settings > Format > Currency, Region default: US Dollar (USD)](shots/095-settings-format-currency-region-default-us-dollar-usd.png)  
-Settings > Format > Currency, Region default: US Dollar (USD)
-
-- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
-
-![Settings > Format > About Currency](shots/096-settings-format-about-currency.png)  
-Settings > Format > About Currency
-
-- Settings > Format > About Currency: opened a dialog
-
-![Settings > Format > Date format, Region default: 12/08/2026](shots/097-settings-format-date-format-region-default-12-08-2026.png)  
-Settings > Format > Date format, Region default: 12/08/2026
-
-- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
-
-![Settings > Format > About Date format](shots/098-settings-format-about-date-format.png)  
-Settings > Format > About Date format
-
-- Settings > Format > About Date format: opened a dialog
-
-![Settings > Format > Time format, Region default: 12-hour](shots/099-settings-format-time-format-region-default-12-hour.png)  
-Settings > Format > Time format, Region default: 12-hour
-
-- Settings > Format > Time format, Region default: 12-hour: opened a dialog
-
-![Settings > Format > About Time format](shots/100-settings-format-about-time-format.png)  
-Settings > Format > About Time format
-
-- Settings > Format > About Time format: opened a dialog
-
-![Settings > Format > First day of the week, Region default: Sunday](shots/101-settings-format-first-day-of-the-week-region-default-sunday.png)  
-Settings > Format > First day of the week, Region default: Sunday
-
-- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
-
-![Settings > Format > About First day of the week](shots/102-settings-format-about-first-day-of-the-week.png)  
-Settings > Format > About First day of the week
-
-- Settings > Format > About First day of the week: opened a dialog
-
-![Settings > Privacy and security](shots/103-settings-privacy-and-security.png)  
-Settings > Privacy and security
-
-- Settings > Privacy and security: opened a new screen
-
-![Settings > Privacy and security > App lock, Off](shots/104-settings-privacy-and-security-app-lock-off.png)  
-Settings > Privacy and security > App lock, Off
-
-- Settings > Privacy and security > App lock, Off: opened a dialog
-
-![Settings > Privacy and security > About App lock](shots/105-settings-privacy-and-security-about-app-lock.png)  
-Settings > Privacy and security > About App lock
-
-- Settings > Privacy and security > About App lock: opened a dialog
-
-- Settings > Privacy and security > Hide from screenshots: changed something on the page
-
-![Settings > Privacy and security > Hide from screenshots (changed)](shots/106-settings-privacy-and-security-hide-from-screenshots-changed.png)  
-Settings > Privacy and security > Hide from screenshots (changed)
-
-![Settings > Privacy and security > About Hide from screenshots](shots/107-settings-privacy-and-security-about-hide-from-screenshots.png)  
-Settings > Privacy and security > About Hide from screenshots
-
-- Settings > Privacy and security > About Hide from screenshots: opened a dialog
-
-- Settings > Help: opened another app (com.android.chrome)
-
-![Settings > About](shots/108-settings-about.png)  
-Settings > About
-
-- Settings > About: opened a new screen
-
-- Settings > About > Version, 0.20.3 (9): changed something on the page
-
-![Settings > About > Version, 0.20.3 (9) (changed)](shots/109-settings-about-version-0-20-3-9-changed.png)  
-Settings > About > Version, 0.20.3 (9) (changed)
-
-![Settings > About > About Version](shots/110-settings-about-about-version.png)  
-Settings > About > About Version
-
-- Settings > About > About Version: opened a dialog
-
-- Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
-
-- Settings > About > What's new: opened another app (com.android.chrome)
-
-- Settings > About > Fossify: opened another app (com.android.chrome)
-
-![Settings > About > About Fossify](shots/111-settings-about-about-fossify.png)  
-Settings > About > About Fossify
-
-- Settings > About > About Fossify: opened a dialog
-
-- Settings > About > Currency rates: Frankfurter: opened another app (com.android.chrome)
-
-
-## dark (true black)
-
-
-![dark (true black): first open 1](shots/112-dark-true-black-first-open-1.png)  
-dark (true black): first open 1
-
-![dark (true black): first open 2](shots/113-dark-true-black-first-open-2.png)  
-dark (true black): first open 2
-
-![dark (true black): first open 3](shots/114-dark-true-black-first-open-3.png)  
-dark (true black): first open 3
-
-![dark (true black): main screen](shots/115-dark-true-black-main-screen.png)  
-dark (true black): main screen
-
-![dark (true black): tab 0](shots/116-dark-true-black-tab-0.png)  
-dark (true black): tab 0
-
-![dark (true black): tab .](shots/117-dark-true-black-tab.png)  
-dark (true black): tab .
-
-![dark (true black): tab =](shots/118-dark-true-black-tab.png)  
-dark (true black): tab =
-
-![dark (true black): top bar Basic. Tap to switch to the converter or a tool.](shots/119-dark-true-black-top-bar-basic-tap-to-switch-to-the-converter.png)  
-dark (true black): top bar Basic. Tap to switch to the converter or a tool.
-
-![dark (true black): top bar History](shots/120-dark-true-black-top-bar-history.png)  
-dark (true black): top bar History
-
-![dark (true black): settings](shots/121-dark-true-black-settings.png)  
-dark (true black): settings
-
-![Settings > Your data](shots/122-settings-your-data.png)  
-Settings > Your data
-
-- Settings > Your data: opened a new screen
-
-![Settings > Recycle bin](shots/123-settings-recycle-bin.png)  
-Settings > Recycle bin
-
-- Settings > Recycle bin: opened a new screen
-
-![Settings > Numbers and keys](shots/124-settings-numbers-and-keys.png)  
-Settings > Numbers and keys
-
-- Settings > Numbers and keys: opened a new screen
-
-![Settings > Converter](shots/125-settings-converter.png)  
-Settings > Converter
-
-- Settings > Converter: opened a new screen
-
-![Settings > Tools](shots/126-settings-tools.png)  
-Settings > Tools
-
-- Settings > Tools: opened a new screen
-
-![Settings > Permissions](shots/127-settings-permissions.png)  
-Settings > Permissions
-
-- Settings > Permissions: opened a new screen
-
-![Settings > Make it yours](shots/128-settings-make-it-yours.png)  
-Settings > Make it yours
-
-- Settings > Make it yours: opened a new screen
-
-![Settings > Accessibility](shots/129-settings-accessibility.png)  
-Settings > Accessibility
-
-- Settings > Accessibility: opened a new screen
-
-![Settings > Language and region](shots/130-settings-language-and-region.png)  
-Settings > Language and region
-
-- Settings > Language and region: opened a new screen
-
-![Settings > Format](shots/131-settings-format.png)  
-Settings > Format
-
-- Settings > Format: opened a new screen
-
-![Settings > Privacy and security](shots/132-settings-privacy-and-security.png)  
-Settings > Privacy and security
-
-- Settings > Privacy and security: opened a new screen
-
-- Settings > Help: opened another app (com.android.chrome)
-
-![Settings > About](shots/133-settings-about.png)  
-Settings > About
-
-- Settings > About: opened a new screen
-
-
-## The icon on the home screen
-
-
-![app drawer](shots/134-app-drawer.png)  
-app drawer
+None.
+
+The app's language: en-AU.
+Made-up content: tools/screens_seed.sh (done).
+
+## small-phone
+
+- `001.png` small-phone: first open 1
+- `002.png` small-phone: first open 2
+  - (no Plenty Connect in Settings: Join Plenty Connect not checked)
+- `003.png` small-phone: main screen
+- `004.png` small-phone: Settings
+- `005.png` small-phone: Settings › Your data
+  - Your data: opened Your data
+- `006.png` small-phone: Settings › Your data › Choose what to export (over the page)
+  - Choose what to export: opened a dialog
+  - Choose what to import: opened another app or Android's own screen
+- `007.png` small-phone: Settings › Your data › Lock exports and backups (switched)
+  - Lock exports and backups: switched on, then back
+- `008.png` small-phone: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+- `009.png` small-phone: Settings › Your data › Transfer between devices › Save to a folder (over the page)
+  - Save to a folder: opened a dialog asking for a password: No password
+  - No password: opened another app or Android's own screen
+  - Share: did nothing on screen
+- `010.png` small-phone: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: opened another app or Android's own screen
+  - Save your history as a file: opened another app or Android's own screen
+  - Bring in a history file: opened another app or Android's own screen
+  - What's stored: did nothing on screen
+- `011.png` small-phone: Settings › Backups
+  - Backups: opened Backups
+  - Backup folder, Not chosen: opened another app or Android's own screen
+- `012.png` small-phone: Settings › Backups › How often, Every day (over the page)
+  - How often, Every day: opened a dialog
+- `013.png` small-phone: Settings › Backups › Keep, The newest 7 (over the page)
+  - Keep, The newest 7: opened a dialog
+- `014.png` small-phone: Settings › Backups › Password for backups (switched)
+  - Password for backups: switched on, then back
+- `015.png` small-phone: Settings › Backups › Back up now, Never (over the page)
+  - Back up now, Never: changed the page
+- `016.png` small-phone: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `017.png` small-phone: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched on, then back
+- `018.png` small-phone: Settings › Recycle bin › Cancel (over the page)
+  - Cancel: changed the page
+- `019.png` small-phone: Settings › Numbers and keys
+  - Numbers and keys: opened Numbers and keys
+- `020.png` small-phone: Settings › Numbers and keys › Angles, Degrees (over the page)
+  - Angles, Degrees: opened a dialog
+- `021.png` small-phone: Settings › Numbers and keys › Decimal places, Auto (over the page)
+  - Decimal places, Auto: opened a dialog
+- `022.png` small-phone: Settings › Numbers and keys › Thousands marks. 1,284,000 or 1284000. The mark follows your region. (switched)
+  - Thousands marks. 1,284,000 or 1284000. The mark follows your region.: switched on, then back
+- `023.png` small-phone: Settings › Numbers and keys › Thousands marks (switched)
+  - Thousands marks: switched on, then back
+- `024.png` small-phone: Settings › Numbers and keys › Answers as fractions (switched)
+  - Answers as fractions: switched on, then back
+  - Open in, Where I left off: did nothing on screen
+- `025.png` small-phone: Settings › Numbers and keys › Vibrate on each key (switched)
+  - Vibrate on each key: switched on, then back
+- `026.png` small-phone: Settings › Numbers and keys › Keep history. The last 200 sums, on this phone (switched)
+  - Keep history. The last 200 sums, on this phone: switched on, then back
+- `027.png` small-phone: Settings › Numbers and keys › Keep history (switched)
+  - Keep history: switched on, then back
+- `028.png` small-phone: Settings › Converter
+  - Converter: opened Converter
+- `029.png` small-phone: Settings › Converter › Currency rates (switched)
+  - Currency rates: switched on, then back
+- `030.png` small-phone: Settings › Tools
+  - Tools: opened Tools
+- `031.png` small-phone: Settings › Tools › Round cash to 5c. Adds a cash total to GST and Tip and split (switched)
+  - Round cash to 5c. Adds a cash total to GST and Tip and split: switched on, then back
+- `032.png` small-phone: Settings › Tools › Round cash to 5c (switched)
+  - Round cash to 5c: switched on, then back
+- `033.png` small-phone: Settings › Tools › Fuel prices in, Cents a litre (over the page)
+  - Fuel prices in, Cents a litre: opened a dialog
+- `034.png` small-phone: Settings › Tools › Electricity price, Not set (over the page)
+  - Electricity price, Not set: opened a dialog
+- `035.png` small-phone: Settings › Tools › Paint covers, 16 m² a litre (over the page)
+  - Paint covers, 16 m² a litre: opened a dialog
+- `036.png` small-phone: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `037.png` small-phone: Settings › Make it yours › Theme, True black (over the page)
+  - Theme, True black: opened a dialog
+- `038.png` small-phone: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `039.png` small-phone: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `040.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `041.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+  - Corners, Round: did nothing on screen
+- `042.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `043.png` small-phone: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `044.png` small-phone: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `045.png` small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
+- `046.png` small-phone: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched on, then back
+- `047.png` small-phone: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched on, then back
+- `048.png` small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
+- `049.png` small-phone: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched on, then back
+- `050.png` small-phone: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched on, then back
+- `051.png` small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
+- `052.png` small-phone: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched on, then back
+- `053.png` small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
+- `054.png` small-phone: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched on, then back
+- `055.png` small-phone: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched on, then back
+- `056.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
+- `057.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched on, then back
+  - Phone's accessibility settings: opened another app or Android's own screen
+- `058.png` small-phone: Settings › Language and region
+  - Language and region: opened Language and region
+- `059.png` small-phone: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `060.png` small-phone: Settings › Language and region › Region, As the phone: Australia (over the page)
+  - Region, As the phone: Australia: opened a dialog
+- `061.png` small-phone: Settings › Language and region › Format
+  - Format: opened Format
+- `062.png` small-phone: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+  - Units, Region default: Metric: opened a dialog
+- `063.png` small-phone: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+  - Temperature, Region default: Celsius (°C): opened a dialog
+- `064.png` small-phone: Settings › Language and region › Format › Currency, Region default: AUD (over the page)
+  - Currency, Region default: AUD: opened a dialog
+- `065.png` small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+  - Thousands marks, $1,234.00: opened a dialog
+- `066.png` small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+  - Energy, Region default: Kilojoules (kJ): opened a dialog
+- `067.png` small-phone: Settings › Language and region › Format › Date format, Region default: 18/12/2026 (over the page)
+  - Date format, Region default: 18/12/2026: opened a dialog
+- `068.png` small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+- `069.png` small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+  - First day of the week, Region default: Monday: opened a dialog
+- `070.png` small-phone: Settings › Format
+  - Format: opened Format
+- `071.png` small-phone: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `072.png` small-phone: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `073.png` small-phone: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched on, then back
+- `074.png` small-phone: Settings › Privacy and security › Currency rates (Frankfurter) (switched)
+  - Currency rates (Frankfurter): switched on, then back
+- `075.png` small-phone: Settings › Privacy and security › Offline mode (switched)
+  - Offline mode: switched on, then back
+- `076.png` small-phone: Settings › Privacy and security › Use a proxy or Tor, Off (over the page)
+  - Use a proxy or Tor, Off: opened a dialog
+- `077.png` small-phone: Settings › Privacy and security › What this app sent. Nothing this month
+  - What this app sent. Nothing this month: opened What this app sent
+- `078.png` small-phone: Settings › Privacy and security › Share privately (switched)
+  - Share privately: switched (no change shown), then back
+- `079.png` small-phone: Settings › Privacy and security › Plain file names (switched)
+  - Plain file names: switched on, then back
+- `080.png` small-phone: Settings › Privacy and security › Lock exports and backups (switched)
+  - Lock exports and backups: switched on, then back
+- `081.png` small-phone: Settings › Help
+  - Help: opened Help
+  - Why doesn't it sync or back up to my server?: did nothing on screen
+  - Does it go online?: did nothing on screen
+  - How do I switch to the converter or a tool?: did nothing on screen
+  - How does the converter work?: did nothing on screen
+  - How do the memory keys work?: did nothing on screen
+  - How do percentages work?: did nothing on screen
+  - Where are the scientific keys?: did nothing on screen
+  - How do I copy an answer or paste a number?: did nothing on screen
+  - How much history does it keep?: did nothing on screen
+  - Can I change decimal places or number grouping?: did nothing on screen
+  - Can it use a decimal comma?: did nothing on screen
+  - How do backups work?: did nothing on screen
+  - How do I add up my shifts for the week?: did nothing on screen
+  - Is it really free? What's the catch?: did nothing on screen
+  - Do I need a server or an account?: did nothing on screen
+  - How do I keep my things safe?: did nothing on screen
+  - How do I get updates?: did nothing on screen
+  - More help on the web: opened another app or Android's own screen
+- `082.png` small-phone: Settings › About
+  - About: opened About
+- `083.png` small-phone: Settings › About › App version, 0.22.0 (over the page)
+  - App version, 0.22.0: changed the page
+- `084.png` small-phone: Settings › About › Core version, 0.33.0 (over the page)
+  - Core version, 0.33.0: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.: did nothing on screen
+  - Privacy: opened another app or Android's own screen
+  - Plenty Software: opened another app or Android's own screen
