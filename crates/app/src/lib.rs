@@ -208,21 +208,11 @@ impl State {
         }
     }
 
-    /// The privacy round's pieces Calculator turns on (docs/PRIVACY-ROUND.md): offline mode, a proxy or Tor for the
-    /// currency rates, What this app sent, and Is this app genuine? in About.
+    /// The privacy round's pieces Calculator turns on (Plenty Core 0.33.0's `privacy_round`): offline mode, a proxy
+    /// or Tor for the currency rates, What this app sent, Share privately and plain file names (it shares its export),
+    /// Lock exports, and Is this app genuine? in About.
     fn privacy(&self) -> plenty_ui::privacy::Privacy {
-        let now = now_ms();
-        plenty_ui::privacy::Privacy {
-            pieces: plenty_ui::privacy::Pieces {
-                offline: true,
-                proxy: true,
-                sent: true,
-                ..Default::default()
-            },
-            genuine: self.genuine,
-            sent: sent_lines(),
-            now: (now, self.offset),
-        }
+        plenty_shell::privacy_round::privacy(pieces(), self.genuine, now_ms(), self.offset)
     }
 }
 
@@ -782,53 +772,42 @@ fn press(st: &mut State, id: &str) -> Option<String> {
     said
 }
 
+/// Help: Calculator's own questions, then the family's (Plenty Core 0.33.0's HelpScreen), with More help on the web
+/// (plentysoftware.org, never GitHub) and Send feedback.
+fn open_help(win: &CalcWindow) {
+    let own: Vec<(String, String)> = (1..=HELP_QUESTIONS)
+        .map(|i| (w(&format!("calc_help_q{i}")), w(&format!("calc_help_a{i}"))))
+        .collect();
+    let items: Vec<HelpItem> = plenty_ui::help::items(&own)
+        .into_iter()
+        .map(|(q, a)| HelpItem {
+            question: q.into(),
+            answer: a.into(),
+        })
+        .collect();
+    win.set_help_items(ModelRc::new(VecModel::from(items)));
+    win.set_screen(10);
+}
+
+/// How many of Calculator's own questions Help has (`calc_help_q1`…).
+const HELP_QUESTIONS: usize = 14;
+
 /// The app's version (About, the settings file).
 pub const VERSION: &str = "0.22.0";
 
-static SENT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
-
-/// The privacy round's Going online pieces, set at start (and again whenever one changes): offline mode and the
-/// proxy for the currency rates, and every outside address reached noted for What this app sent (`sent.json` in the
-/// app's files; nothing personal, only hosts and times).
-fn privacy_start(files: Option<&std::path::Path>, shared: &plenty_ui::shared::Shared) {
-    privacy_changed(shared);
-    let Some(files) = files else { return };
-    let path = files.join("sent.json");
-    let _ = SENT.set(path.clone());
-    plenty_sync::outside::set_recorder(Some(Box::new(move |address: &str| {
-        let _ = plenty_privacy::sent::record_in(&path, address, now_ms());
-    })));
-}
-
-/// Offline mode and the proxy as the switches now say.
-fn privacy_changed(shared: &plenty_ui::shared::Shared) {
-    let _ = plenty_sync::outside::set(shared.offline, &shared.proxy);
-}
-
-/// What this app sent, the most recent first (for Privacy and security).
-fn sent_lines() -> Vec<plenty_ui::privacy::SentLine> {
-    let Some(path) = SENT.get() else {
-        return Vec::new();
-    };
-    let mut log = plenty_privacy::sent::SentLog::load(path);
-    log.forget_old(now_ms());
-    log.summary()
-        .into_iter()
-        .map(|s| plenty_ui::privacy::SentLine {
-            host: s.host,
-            times: s.times,
-            last: s.last,
-        })
-        .collect()
-}
-
-/// Clears What this app sent.
-fn clear_sent() {
-    if let Some(path) = SENT.get() {
-        let mut log = plenty_privacy::sent::SentLog::load(path);
-        log.clear();
-        let _ = log.save(path);
+/// The privacy round's pieces Calculator shows (Settings › Privacy and security, and what `privacy_round` acts on).
+fn pieces() -> plenty_ui::privacy::Pieces {
+    plenty_ui::privacy::Pieces {
+        lock_exports: true,
+        ..plenty_shell::privacy_round::online_pieces(true)
     }
+}
+
+/// The privacy round (Plenty Core 0.33.0's `privacy_round`) at the start: offline mode and the proxy for the currency
+/// rates, What this app sent, Share privately, plain file names and Lock exports.
+fn privacy_start(files: Option<&std::path::Path>, shared: &plenty_ui::shared::Shared) {
+    plenty_shell::privacy_round::start(files.map(std::path::Path::to_path_buf), pieces());
+    let _ = plenty_shell::privacy_round::apply(shared);
 }
 
 /// Fetches the currency rates on another thread (Frankfurter, https only, 2 MB at most); the answer comes back to
@@ -895,6 +874,13 @@ fn do_action(
             win.set_confirm_button(button.into());
             win.set_confirm_danger(danger);
             win.set_dialog(5);
+        }
+        // Help and Send feedback: the app's own pages (Plenty Core 0.33.0's HelpScreen and FeedbackScreen)
+        Do::Help => open_help(win),
+        Do::Feedback => {
+            win.set_feedback_details(phone.feedback_details().into());
+            win.set_feedback_from(win.get_screen());
+            win.set_screen(11);
         }
         Do::ResetSettings => {
             let mut s = st.borrow_mut();
@@ -1054,7 +1040,15 @@ fn ask_password(win: &CalcWindow, copy: bool) {
     if copy {
         win.set_w_pass_title(word("plenty_protect_title").into());
         win.set_w_pass_body(word("plenty_protect_body").into());
-        win.set_w_pass_cancel(word("plenty_protect_skip").into());
+        // with Lock exports and backups on, a password is needed: Cancel, not Skip
+        win.set_w_pass_cancel(
+            word(if plenty_shell::privacy_round::lock_exports() {
+                "cancel"
+            } else {
+                "plenty_protect_skip"
+            })
+            .into(),
+        );
     } else {
         win.set_w_pass_title(word("plenty_backup_password").into());
         win.set_w_pass_body(word("plenty_backup_password_info").into());
@@ -1080,6 +1074,20 @@ fn take_copy(
     drop(s);
     let mut name = everything::file_name(&day);
     let bytes = match password {
+        // Lock exports and backups on (the privacy round): the open age format, which free tools on any computer open
+        Some(p) if plenty_shell::privacy_round::lock_exports() => {
+            let mut out = Vec::new();
+            match plenty_privacy::lock::lock(p, plain.as_slice(), &mut out) {
+                Ok(_) => {
+                    name = plenty_privacy::lock::locked_name(&name);
+                    out
+                }
+                Err(e) => {
+                    win.set_message(e.to_string().into());
+                    return;
+                }
+            }
+        }
         Some(p) => match plenty_crypto::locked::lock(p, &plain, plenty_crypto::locked::ROUNDS) {
             Ok(b) => {
                 name.push_str(".locked");
@@ -2227,8 +2235,20 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                     set_own(&mut s, key, v);
                 }
                 s.keep();
-                if key == "plenty_offline" || key == "plenty_proxy" {
-                    privacy_changed(&s.saved.shared);
+                if [
+                    "plenty_offline",
+                    "plenty_proxy",
+                    "plenty_share_privately",
+                    "plenty_plain_names",
+                    "plenty_lock_exports",
+                ]
+                .contains(&key)
+                {
+                    if let Some(problem) = plenty_shell::privacy_round::apply(&s.saved.shared) {
+                        if let Some(win) = w_set.upgrade() {
+                            win.set_message(problem.into());
+                        }
+                    }
                 }
                 if key == "plenty_secure_screen" {
                     phone.secure_screen(s.saved.shared.hide_screens);
@@ -2250,6 +2270,41 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
     }
     if st.borrow().saved.shared.hide_screens {
         phone.secure_screen(true);
+    }
+    // Help's More help on the web, and Send feedback's Email it and Report on GitHub (Plenty Core 0.33.0)
+    {
+        let st = st.clone();
+        let phone = phone.clone();
+        win.on_help_web(move || {
+            let app = st.borrow().ctx().app;
+            if let Some(plenty_ui::actions::Do::Open(url)) =
+                plenty_ui::actions::action("help_web", &app, &phone.android())
+            {
+                phone.open_link(&url);
+            }
+        });
+    }
+    {
+        let st = st.clone();
+        let phone = phone.clone();
+        let w2 = win.as_weak();
+        win.on_feedback_send(move |email, message, details| {
+            let app = st.borrow().ctx().app;
+            let form = plenty_ui::feedback::Form::new(&app, &phone.feedback_details());
+            let link = if email {
+                form.email(message.as_str(), details)
+            } else {
+                form.github(message.as_str(), details)
+            };
+            match link {
+                Some(l) => phone.open_link(&l),
+                None => {
+                    if let Some(win) = w2.upgrade() {
+                        win.set_message(w("plenty_core_feedback_empty").into());
+                    }
+                }
+            }
+        });
     }
     // Choose what to export or import: the file picked, then the ticks
     {
@@ -2401,7 +2456,8 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             let Some(win) = w2.upgrade() else { return };
             win.set_dialog(0);
             let pass_for = st.borrow_mut().pass_for.take();
-            if let Some(kind) = pass_for {
+            // Lock exports and backups is on: no password, no copy
+            if let Some(kind) = pass_for.filter(|_| !plenty_shell::privacy_round::lock_exports()) {
                 // No password: the copy goes as it is
                 take_copy(&win, &st, phone.as_ref(), &kind, None);
             }
@@ -2525,6 +2581,8 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
             match tapped {
                 Tapped::Open(url) => phone.open_link(&url),
                 Tapped::Move(_) => {}
+                // no Plenty Connect in Calculator, so never a Join Plenty Connect row
+                Tapped::Join => {}
                 Tapped::Opened => {
                     // phones before Android 14 don't say when a screenshot is tried: ask once here instead
                     let s = st.borrow();
@@ -2820,7 +2878,9 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         win.set_message(w("calc_rates_updating").into());
                         fetch_rates(&win);
                     }
-                    plenty_ui::privacy::CLEAR_SENT => clear_sent(),
+                    plenty_ui::privacy::CLEAR_SENT => {
+                        let _ = plenty_shell::privacy_round::action(&id);
+                    }
                     "clear_recent" => {
                         let mut s = st.borrow_mut();
                         s.saved.data.recent.clear();
@@ -2830,9 +2890,7 @@ pub fn run(win: &CalcWindow, files: Option<PathBuf>, offset: i64, phone: Rc<dyn 
                         show_bin(&win, &st.borrow());
                         win.set_screen(5);
                     }
-                    "help" | "plenty_help" => {
-                        phone.open_link("https://github.com/plentysoftware/plenty-calculator#help")
-                    }
+                    "plenty_help" => open_help(&win),
                     other => {
                         let app = st.borrow().ctx().app;
                         match plenty_ui::actions::action(other, &app, &phone.android()) {
@@ -3099,6 +3157,10 @@ pub trait Phone {
     /// Is this app genuine? (Some(true): signed with the Plenty app key alone; None when the phone didn't say.)
     fn genuine(&self) -> Option<bool> {
         None
+    }
+    /// Send feedback's details: the app's version, Android's and the phone's model, as the form shows them.
+    fn feedback_details(&self) -> String {
+        String::new()
     }
     /// A new intent reached the open screen (the tile, a shortcut or the widget while the app is open: Plenty Core
     /// 0.16.0's `took_new_intent`), so where it asks to open is read again.
