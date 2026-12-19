@@ -154,8 +154,8 @@ Made-up content: tools/screens_seed.sh (done).
   - Thousands marks, $1,234.00: opened a dialog
 - `069.png` large-text: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `070.png` large-text: Settings › Language and region › Format › Date format, Region default: 18/12/2026 (over the page)
-  - Date format, Region default: 18/12/2026: opened a dialog
+- `070.png` large-text: Settings › Language and region › Format › Date format, Region default: 19/12/2026 (over the page)
+  - Date format, Region default: 19/12/2026: opened a dialog
 - `071.png` large-text: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `072.png` large-text: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
@@ -179,7 +179,7 @@ Made-up content: tools/screens_seed.sh (done).
 - `081.png` large-text: Settings › Privacy and security › Share privately (switched)
   - Share privately: switched on, then back
 - `082.png` large-text: Settings › Privacy and security › Plain file names (switched)
-  - Plain file names: switched on, then back
+  - Plain file names: switched (no change shown), then back
 - `083.png` large-text: Settings › Privacy and security › Lock exports and backups (switched)
   - Lock exports and backups: switched on, then back
 - `084.png` large-text: Settings › Help
