@@ -1,133 +1,128 @@
 # screens-sideways: success
 
-- commit: e38108651e288c74ee16f66a6b6df167aa818300
+- commit: 9b3a099749f476108b719607af38564026b21fde
 - ref: main
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/48404336669
-- time: 2026-12-09T22:13:52Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/50406536103
+- time: 2026-12-19T00:09:58Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Numbers and keys > Decimal places, Auto: opened a dialog
-- Settings > Numbers and keys > About Decimal places: opened a dialog
-- Settings > Numbers and keys > Commas in big numbers: changed something on the page
-- Settings > Numbers and keys > About Commas in big numbers: opened a dialog
-- Settings > Numbers and keys > Answers as fractions: changed something on the page
-- Settings > Numbers and keys > About Answers as fractions: opened a dialog
-- Settings > Numbers and keys > Open in, Where I left off: opened a dialog
-- Settings > Numbers and keys > About Open in: opened a dialog
-- Settings > Numbers and keys > Vibrate on each key: changed something on the page
-- Settings > Numbers and keys > About Vibrate on each key: opened a dialog
-- Settings > Numbers and keys > Keep history: changed something on the page
-- Settings > Numbers and keys > About Keep history: opened a dialog
-- Settings > Converter: opened a new screen
-- Settings > Converter > Currency rates: changed something on the page
-- Settings > Converter > About Currency rates: opened a dialog
-- Settings > Converter > Update the rates now, 2026-12-09: changed something on the page
-- Settings > Tools: opened a new screen
-- Settings > Tools > Fuel prices typed in, Cents a litre: opened a dialog
-- Settings > Tools > About Fuel prices typed in: opened a dialog
-- Settings > Permissions: opened a new screen
-- Settings > Permissions > Camera, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Camera: opened a dialog
-- Settings > Permissions > App permissions: opened another app (com.android.settings)
-- Settings > Permissions > About App permissions: opened a dialog
-- Settings > Make it yours: opened a new screen
-- Settings > Make it yours > Light or dark, Follow phone: opened a dialog
-- Settings > Make it yours > About Light or dark: opened a dialog
-- Settings > Make it yours > Style, Plenty: opened a dialog
-- Settings > Make it yours > About Style: opened a dialog
-- Settings > Make it yours > True black in dark mode: changed something on the page
-- Settings > Make it yours > About True black in dark mode: opened a dialog
-- Settings > Make it yours > Use the Plenty Apps colours: changed something on the page
-- Settings > Make it yours > About Use the Plenty Apps colours: opened a dialog
-- Settings > Make it yours > Accent colour, Orange #FF8A4C: opened a dialog
-- Settings > Make it yours > About Accent colour: opened a dialog
-- Settings > Make it yours > Theme colour, Orange #B3471D: opened a dialog
-- Settings > Make it yours > About Theme colour: opened a dialog
-- Settings > Make it yours > Corners, Round: opened a dialog
-- Settings > Make it yours > About Corners: opened a dialog
-- Settings > Make it yours > Spacing, Normal: opened a dialog
-- Settings > Make it yours > About Spacing: opened a dialog
-- Settings > Make it yours > Names under the tabs, Always: opened a dialog
-- Settings > Make it yours > About Names under the tabs: opened a dialog
-- Settings > Make it yours > Add the calculator widget: opened another app (com.google.android.apps.nexuslauncher)
-- Settings > Make it yours > About Add the calculator widget: opened a dialog
-- Settings > Make it yours > Add the Quick Settings tile: opened a dialog
-- Settings > Make it yours > About Add the Quick Settings tile: opened a dialog
-- Settings > Accessibility: opened a new screen
-- Settings > Accessibility > Bold text: changed something on the page
-- Settings > Accessibility > About Bold text: opened a dialog
-- Settings > Accessibility > High contrast: changed something on the page
-- Settings > Accessibility > About High contrast: opened a dialog
-- Settings > Accessibility > Easier reading spacing: changed something on the page
-- Settings > Accessibility > About Easier reading spacing: opened a dialog
-- Settings > Accessibility > Show ticks on switches: changed something on the page
-- Settings > Accessibility > About Show ticks on switches: opened a dialog
-- Settings > Accessibility > Bigger buttons: changed something on the page
-- Settings > Accessibility > About Bigger buttons: opened a dialog
-- Settings > Accessibility > No swiping: changed something on the page
-- Settings > Accessibility > About No swiping: opened a dialog
-- Settings > Accessibility > Less motion: changed something on the page
-- Settings > Accessibility > About Less motion: opened a dialog
-- Settings > Accessibility > Messages stay longer: changed something on the page
-- Settings > Accessibility > About Messages stay longer: opened a dialog
-- Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
-- Settings > Language and region: opened a new screen
-- Settings > Language and region > Language, English: opened a dialog
-- Settings > Language and region > About Language: opened a dialog
-- Settings > Language and region > Region, As the phone: United States: opened a dialog
-- Settings > Language and region > About Region: opened a dialog
-- Settings > Language and region > Format: opened a new screen
-- Settings > Format: opened a new screen
-- Settings > Format > Units, Region default: Imperial: opened a dialog
-- Settings > Format > About Units: opened a dialog
-- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
-- Settings > Format > About Temperature: opened a dialog
-- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
-- Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
-- Settings > Format > About Date format: opened a dialog
-- Settings > Format > Time format, Region default: 12-hour: opened a dialog
-- Settings > Format > About Time format: opened a dialog
-- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
-- Settings > Format > About First day of the week: opened a dialog
-- Settings > Privacy and security: opened a new screen
-- Settings > Privacy and security > App lock, Off: opened a dialog
-- Settings > Privacy and security > About App lock: opened a dialog
-- Settings > Privacy and security > Hide from screenshots: changed something on the page
-- Settings > Privacy and security > About Hide from screenshots: opened a dialog
-- Settings > Help: opened another app (com.android.chrome)
-- Settings > About: opened a new screen
-- Settings > About > Version, 0.20.4 (10): changed something on the page
-- Settings > About > About Version: opened a dialog
-- Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
-- Settings > About > Privacy: opened another app (com.android.chrome)
-- Settings > About > About Privacy: opened a dialog
-- Settings > About > What's new: opened a web page in the browser
-- Settings > About > Fossify: opened another app (com.android.chrome)
-- Settings > About > About Fossify: opened a dialog
-- Settings > About > Currency rates: Frankfurter: opened a web page in the browser
-
-## dark (true black)
-
-- Settings > Your data: opened a new screen
-- Settings > Recycle bin: opened a new screen
-- Settings > Numbers and keys: opened a new screen
-- Settings > Converter: opened a new screen
-- Settings > Tools: opened a new screen
-- Settings > Permissions: opened a new screen
-- Settings > Make it yours: opened a new screen
-- Settings > Accessibility: opened a new screen
-- Settings > Language and region: opened a new screen
-- Settings > Format: opened a new screen
-- Settings > Privacy and security: opened a new screen
-- Settings > Help: opened another app (com.android.chrome)
-- Settings > About: opened a new screen
-
-## The icon on the home screen
-
-0 problems
+walk: sideways: Settings › Your data
+walk: sideways: Settings › Your data › Choose what to export
+walk: sideways: Settings › Your data › Choose what to import
+walk: sideways: Settings › Your data › Lock exports and backups
+walk: sideways: Settings › Your data › Transfer between devices
+walk: sideways: Settings › Your data › Transfer between devices › Save to a folder
+walk: sideways: Settings › Your data › Transfer between devices › Share
+walk: sideways: Settings › Your data › Transfer between devices › Send to a device nearby
+walk: sideways: Settings › Your data › Transfer between devices › From a file
+walk: sideways: Settings › Your data › Save your history as a file
+walk: sideways: Settings › Your data › Bring in a history file
+walk: sideways: Settings › Your data › What's stored
+walk: sideways: Settings › Backups
+walk: sideways: Settings › Backups › Backup folder, Not chosen
+walk: sideways: Settings › Backups › How often, Every day
+walk: sideways: Settings › Backups › Keep, The newest 7
+walk: sideways: Settings › Backups › Password for backups
+walk: sideways: Settings › Backups › Cancel
+walk: sideways: Settings › Backups › Back up now, Never
+walk: sideways: Settings › Recycle bin
+walk: sideways: Settings › Recycle bin › Use the recycle bin
+walk: sideways: Settings › Recycle bin › Cancel
+walk: sideways: Settings › Numbers and keys
+walk: sideways: Settings › Numbers and keys › Angles, Degrees
+walk: sideways: Settings › Numbers and keys › Decimal places, Auto
+walk: sideways: Settings › Numbers and keys › Thousands marks. 1,284,000 or 1284000. The mark follows your region.
+walk: sideways: Settings › Numbers and keys › Thousands marks
+walk: sideways: Settings › Numbers and keys › Answers as fractions
+walk: sideways: Settings › Numbers and keys › Open in, Where I left off
+walk: sideways: Settings › Numbers and keys › Vibrate on each key
+walk: sideways: Settings › Numbers and keys › Keep history. The last 200 sums, on this phone
+walk: sideways: Settings › Numbers and keys › Keep history
+walk: sideways: Settings › Converter
+walk: sideways: Settings › Converter › Currency rates
+walk: sideways: Settings › Tools
+walk: sideways: Settings › Tools › Round cash to 5c. Adds a cash total to GST and Tip and split
+walk: sideways: Settings › Tools › Round cash to 5c
+walk: sideways: Settings › Tools › Fuel prices in, Cents a litre
+walk: sideways: Settings › Tools › Electricity price, Not set
+walk: sideways: Settings › Tools › Paint covers, 16 m² a litre
+walk: sideways: Settings › Make it yours
+walk: sideways: Settings › Make it yours › Theme, True black
+walk: sideways: Settings › Make it yours › App colour
+walk: sideways: Settings › Make it yours › Accent
+walk: sideways: Settings › Make it yours › Same colours in every Plenty app
+walk: sideways: Settings › Make it yours › Style, Plenty
+walk: sideways: Settings › Make it yours › Corners, Round
+walk: sideways: Settings › Make it yours › Spacing, Normal
+walk: sideways: Settings › Accessibility
+walk: sideways: Settings › Accessibility › Text size, Normal
+walk: sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: sideways: Settings › Accessibility › Bold text
+walk: sideways: Settings › Accessibility › High contrast
+walk: sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: sideways: Settings › Accessibility › Easier reading spacing
+walk: sideways: Settings › Accessibility › Show ticks on switches
+walk: sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: sideways: Settings › Accessibility › Bigger buttons
+walk: sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: sideways: Settings › Accessibility › No swiping
+walk: sideways: Settings › Accessibility › Less motion
+walk: sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: sideways: Settings › Accessibility › Messages stay longer
+walk: sideways: Settings › Accessibility › Phone's accessibility settings
+walk: sideways: Settings › Language and region
+walk: sideways: Settings › Language and region › Language, English
+walk: sideways: Settings › Language and region › Region, As the phone: Australia
+walk: sideways: Settings › Language and region › Format
+walk: sideways: Settings › Language and region › Format › Units, Region default: Metric
+walk: sideways: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: sideways: Settings › Language and region › Format › Currency, Region default: AUD
+walk: sideways: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: sideways: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: sideways: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
+walk: sideways: Settings › Format
+walk: sideways: Settings › Privacy and security
+walk: sideways: Settings › Privacy and security › App lock, Off
+walk: sideways: Settings › Privacy and security › Hide from screenshots
+walk: sideways: Settings › Privacy and security › Currency rates (Frankfurter)
+walk: sideways: Settings › Privacy and security › Offline mode
+walk: sideways: Settings › Privacy and security › Use a proxy or Tor, Off
+walk: sideways: Settings › Privacy and security › What this app sent. Nothing this month
+walk: sideways: Settings › Privacy and security › Share privately
+walk: sideways: Settings › Privacy and security › Plain file names
+walk: sideways: Settings › Privacy and security › Lock exports and backups
+walk: sideways: Settings › Help
+walk: sideways: Settings › Help › Why doesn't it sync or back up to my server?
+walk: sideways: Settings › Help › Does it go online?
+walk: sideways: Settings › Help › How do I switch to the converter or a tool?
+walk: sideways: Settings › Help › How does the converter work?
+walk: sideways: Settings › Help › How do the memory keys work?
+walk: sideways: Settings › Help › How do percentages work?
+walk: sideways: Settings › Help › Where are the scientific keys?
+walk: sideways: Settings › Help › How do I copy an answer or paste a number?
+walk: sideways: Settings › Help › How much history does it keep?
+walk: sideways: Settings › Help › Can I change decimal places or number grouping?
+walk: sideways: Settings › Help › Can it use a decimal comma?
+walk: sideways: Settings › Help › How do backups work?
+walk: sideways: Settings › Help › How do I add up my shifts for the week?
+walk: sideways: Settings › Help › Is it really free? What's the catch?
+walk: sideways: Settings › Help › Do I need a server or an account?
+walk: sideways: Settings › Help › How do I keep my things safe?
+walk: sideways: Settings › Help › How do I get updates?
+walk: sideways: Settings › Help › More help on the web
+walk: sideways: Settings › About
+walk: sideways: Settings › About › App version, 0.22.0
+walk: sideways: Settings › About › Core version, 0.33.0
+walk: sideways: Settings › About › Made by, Plenty Software
+walk: sideways: Settings › About › What's new
+walk: sideways: Settings › About › This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.
+walk: sideways: Settings › About › Privacy
+walk: sideways: Settings › Plenty Software
+84 screenshots, 0 problems: screens-out/report.md
 ```
