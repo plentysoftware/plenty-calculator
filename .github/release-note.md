@@ -15,6 +15,9 @@ The family alignment update: Plenty Calculator moves from Plenty Core 0.11.1 to 
 
 **New**
 
+- **Help and Send feedback** are pages in the app: your questions answered, More help on the web, and a short form that goes from your own email or GitHub.
+- **Lock exports and backups** locks your copy with a password in the open age format.
+- Choices take one tap (no Use button).
 - **Privacy and security › Going online:** Offline mode (no currency rates are fetched), a proxy or Tor (Orbot) for the currency rates, and **What this app sent** (every outside address reached this month, nothing personal).
 - **About › Is this app genuine?** checks this copy is Plenty Software's own build.
 
