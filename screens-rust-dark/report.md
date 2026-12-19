@@ -99,57 +99,58 @@ Made-up content: tools/screens_seed.sh (done).
   - Same colours in every Plenty app: switched on, then back
 - `042.png` dark: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-  - Corners, Round: did nothing on screen
-- `043.png` dark: Settings › Make it yours › Spacing, Normal (over the page)
+- `043.png` dark: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `044.png` dark: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
   - Accessibility: did nothing on screen
-- `044.png` dark: Settings › Language and region
+- `045.png` dark: Settings › Language and region
   - Language and region: opened Language and region
-- `045.png` dark: Settings › Language and region › Language, English (over the page)
+- `046.png` dark: Settings › Language and region › Language, English (over the page)
   - Language, English: opened a dialog
-- `046.png` dark: Settings › Language and region › Region, As the phone: Australia (over the page)
+- `047.png` dark: Settings › Language and region › Region, As the phone: Australia (over the page)
   - Region, As the phone: Australia: opened a dialog
-- `047.png` dark: Settings › Language and region › Format
+- `048.png` dark: Settings › Language and region › Format
   - Format: opened Format
-- `048.png` dark: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+- `049.png` dark: Settings › Language and region › Format › Units, Region default: Metric (over the page)
   - Units, Region default: Metric: opened a dialog
-- `049.png` dark: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+- `050.png` dark: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
   - Temperature, Region default: Celsius (°C): opened a dialog
-- `050.png` dark: Settings › Language and region › Format › Currency, Region default: AUD (over the page)
+- `051.png` dark: Settings › Language and region › Format › Currency, Region default: AUD (over the page)
   - Currency, Region default: AUD: opened a dialog
-- `051.png` dark: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `052.png` dark: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `052.png` dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+- `053.png` dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `053.png` dark: Settings › Language and region › Format › Date format, Region default: 18/12/2026 (over the page)
-  - Date format, Region default: 18/12/2026: opened a dialog
-- `054.png` dark: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `054.png` dark: Settings › Language and region › Format › Date format, Region default: 19/12/2026 (over the page)
+  - Date format, Region default: 19/12/2026: opened a dialog
+- `055.png` dark: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `055.png` dark: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+- `056.png` dark: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `056.png` dark: Settings › Format
+- `057.png` dark: Settings › Format
   - Format: opened Format
-- `057.png` dark: Settings › Privacy and security
+- `058.png` dark: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `058.png` dark: Settings › Privacy and security › App lock, Off (a list of 16)
+- `059.png` dark: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `059.png` dark: Settings › Privacy and security › Hide from screenshots (switched)
+- `060.png` dark: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
-- `060.png` dark: Settings › Privacy and security › Currency rates (Frankfurter) (switched)
+- `061.png` dark: Settings › Privacy and security › Currency rates (Frankfurter) (switched)
   - Currency rates (Frankfurter): switched on, then back
-- `061.png` dark: Settings › Privacy and security › Offline mode (switched)
+- `062.png` dark: Settings › Privacy and security › Offline mode (switched)
   - Offline mode: switched on, then back
-- `062.png` dark: Settings › Privacy and security › Use a proxy or Tor, Off (over the page)
+- `063.png` dark: Settings › Privacy and security › Use a proxy or Tor, Off (over the page)
   - Use a proxy or Tor, Off: opened a dialog
-- `063.png` dark: Settings › Privacy and security › What this app sent. Nothing this month
+- `064.png` dark: Settings › Privacy and security › What this app sent. Nothing this month
   - What this app sent. Nothing this month: opened What this app sent
-- `064.png` dark: Settings › Privacy and security › Share privately (switched)
+- `065.png` dark: Settings › Privacy and security › Share privately (switched)
   - Share privately: switched on, then back
-- `065.png` dark: Settings › Privacy and security › Plain file names (switched)
+- `066.png` dark: Settings › Privacy and security › Plain file names (switched)
   - Plain file names: switched on, then back
-- `066.png` dark: Settings › Privacy and security › Lock exports and backups (switched)
+- `067.png` dark: Settings › Privacy and security › Lock exports and backups (switched)
   - Lock exports and backups: switched on, then back
-- `067.png` dark: Settings › Help
+- `068.png` dark: Settings › Help
   - Help: opened Help
   - Why doesn't it sync or back up to my server?: did nothing on screen
   - Does it go online?: did nothing on screen
@@ -169,14 +170,14 @@ Made-up content: tools/screens_seed.sh (done).
   - How do I keep my things safe?: did nothing on screen
   - How do I get updates?: did nothing on screen
   - More help on the web: opened another app or Android's own screen
-- `068.png` dark: Settings › About
+- `069.png` dark: Settings › About
   - About: opened About
-- `069.png` dark: Settings › About › App version, 0.22.0 (over the page)
+- `070.png` dark: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `070.png` dark: Settings › About › Core version, 0.33.0 (over the page)
+- `071.png` dark: Settings › About › Core version, 0.33.0 (over the page)
   - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
-  - What's new: opened another app or Android's own screen
+  - What's new: did nothing on screen
   - This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.: did nothing on screen
   - Privacy: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
