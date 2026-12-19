@@ -1,8 +1,10 @@
 # Plenty Calculator: status
 
-## 0.22.0 ready (18 Dec 2026, on `rust`; the main session releases)
+## 0.22.0 (beta), released 19 Dec 2026
 
-On **Plenty Core 0.32.0's content** (the submodule at Core `main` 43bf3ad, from 0.11.1; v0.32.0 is the same code). `main` was merged into `rust` first (the Takeover and Update test from 0.20.4's tag). VERSION_CODE 14. Release note: `.github/release-note.md`. Runs: **paused 18 Dec (laptop heat) while the code commit's (df3f3e9) Build, Screens and Household ran on GitHub; not yet seen green. Next: check those runs, fix anything red, fill in the run ids here.** Code, version, release note and this list are done.
+**Released** from `rust` 9b3a099 (pushed to `main` as that exact commit): Build 50373830669, Screens 50373830744, Takeover 50373830775 green on it; Release 50406536689 (release and tell-fdroid green). Three APKs (arm64 21 MB, armv7 15 MB, x86_64 23 MB), version codes 141 to 143, each checked with `apksigner`: SHA-256 `1a5e1a45…d83b`, the family key. The release body gained Help and Send feedback, Lock exports and backups, and one-tap choices after publishing (the note at 9b3a099 didn't have them; `.github/release-note.md` has them now). Releases on GitHub now: 0.22.0 and 0.21.2 (the fallback); **0.21.1's release was deleted** (its tag kept).
+
+On **Plenty Core v0.33.0** (the submodule at the tag, b75dbcd; before it Core `main` 43bf3ad, from 0.11.1; v0.32.0 is the same code). `main` was merged into `rust` first (the Takeover and Update test from 0.20.4's tag). VERSION_CODE 14.
 
 **Plenty Core 0.32.0's changes, and every older Core's since 0.11.1, done:**
 - 0.12.0: `Phone::kept` at the top of `android_main` (the app kept its own phone in a `OnceLock`, so a screen Android restarted in the same process kept the first one's: pickers and permissions did nothing until the app was closed, the card's known problem since 14 Dec).
@@ -38,8 +40,12 @@ On **Plenty Core 0.32.0's content** (the submodule at Core `main` 43bf3ad, from 
 - [x] Make it yours, Accessibility, Language and region, Format
 - [x] Privacy and security: App lock (fingerprint now declared, PIN or pattern), Hide from screenshots with Blocked for privacy, **Offline mode, a proxy or Tor, What this app sent (new)**; About with App and Core versions, Privacy last, **Is this app genuine? (new)**; Help, Send feedback, Plenty Software
 - [x] The takeover of 0.20.4 (history, settings, App lock; no first open), checked by Takeover and Update test
-- [ ] Lock exports in the `age` format (the privacy round) — **belongs in Plenty Core** (Your data's Export is Core's page); the export already takes Plenty Core's own password
+- [x] Lock exports and backups in the `age` format (Plenty Core 0.33.0): with the switch on, the copy and exports ask for a password and go out as `.age`
 - [ ] 0.20.4's own held fixes (first open after turning the phone, the key check sideways) — **needs Declan** (held since 14 Dec: "Today's 0.20.4 fixes stay held")
+
+- [x] Help and Send feedback as the app's own pages (Plenty Core 0.33.0's HelpScreen and FeedbackScreen): the app's questions from its README, then the family's; More help on the web on plentysoftware.org
+- [x] Choice dialogs act on one tap (ChoiceDialog); a dialog's only text box takes the focus
+- [x] Debug builds signed with one key kept in the repo (`android/app/debug.keystore`), so each installs over the last on the test phone
 
 **Left, and why:** the click-tests since 14 Dec (install over 0.20.4, a real backup folder over two days, App lock with a fingerprint, Send to a phone nearby between two phones: the phone round, the main session's); README screenshots (4, Standard 5 to 7), the GitHub description and F-Droid summary's tagline ("Sums, conversions and currency."), and the inbox card (the main session's, at the 0.22.0 milestone).
 
@@ -48,7 +54,7 @@ On **Plenty Core 0.32.0's content** (the submodule at Core `main` 43bf3ad, from 
 **0.21.2 (beta), 14 December 2026:** on Plenty Core 0.11.1 (the family look and Settings of the Standard 3.1.0): screenshots off with the one-time Blocked for privacy question, the header card's icon, values in one quiet colour, Backups' Keep (daily by default, 7 kept; weekly 4), Going online (Frankfurter), the bin's switch and Export, and the bin page's words fixed (0.21.1 showed "%1$d" and a missing word). Checked on the Pixel 9a with the debug build: the screenshot was blanked and the question came; every page's icon; Keep; Going online; the bin switch asks once and stays on when cancelled; Back reports clickable.
 
 **0.21.1 (beta), 14 December 2026:** the same app as 0.21.0, as one APK per phone processor (arm64, armv7, x86_64), each about a third the size.
-Releases on GitHub now: 0.21.2 and 0.21.1 (the fallback); 0.20.4's and 0.21.0's releases were removed (their tags kept). Since 17 Dec, `Takeover` and `Update test` build 0.20.4 from its tag, signed with the real key (`.github/workflows/old-kotlin-app.yml`), instead of downloading its release. The **Update test** workflow (run by hand) passed on 17 Dec (run 49844967827): 0.20.4 → 0.21.1 → 0.21.2, and 0.20.4 straight to 0.21.2, each with no first open and its history kept; `Takeover` passed the same day (run 49844954180).
+Releases on GitHub then: 0.21.2 and 0.21.1 (the fallback); 0.20.4's and 0.21.0's releases were removed (their tags kept). Since 17 Dec, `Takeover` and `Update test` build 0.20.4 from its tag, signed with the real key (`.github/workflows/old-kotlin-app.yml`), instead of downloading its release. The **Update test** workflow (run by hand) passed on 17 Dec (run 49844967827): 0.20.4 → 0.21.1 → 0.21.2, and 0.20.4 straight to 0.21.2, each with no first open and its history kept; `Takeover` passed the same day (run 49844954180).
 
 **0.21.0 (beta), released 14 December 2026: rewritten in Rust** on Plenty Core 0.10.3. On GitHub (signed with the same key as 0.20.4, version code 11) and F-Droid. 0.20.4 stays on GitHub as the fallback; the older releases (0.20.3, 0.20.1, 0.20.0, 0.4.0, 0.3.0, 0.2.0, 0.1.2, 0.1.1, 0.1.0) were removed and their tags kept.
 
