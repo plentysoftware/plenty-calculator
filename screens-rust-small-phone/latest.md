@@ -1,9 +1,9 @@
 # screens-rust-small-phone: success
 
-- commit: 9b3a099749f476108b719607af38564026b21fde
+- commit: 8d74c9d3a6494928f995276c06b56ddd9625e1e0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/50373830744
-- time: 2026-12-18T20:23:08Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/50418043080
+- time: 2026-12-19T01:20:17Z
 
 ## Errors
 ```
@@ -82,7 +82,7 @@ walk: small-phone: Settings › Language and region › Format › Temperature, 
 walk: small-phone: Settings › Language and region › Format › Currency, Region default: AUD
 walk: small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: small-phone: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: small-phone: Settings › Language and region › Format › Date format, Region default: 19/12/2026
 walk: small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: small-phone: Settings › Format
@@ -97,24 +97,6 @@ walk: small-phone: Settings › Privacy and security › Share privately
 walk: small-phone: Settings › Privacy and security › Plain file names
 walk: small-phone: Settings › Privacy and security › Lock exports and backups
 walk: small-phone: Settings › Help
-walk: small-phone: Settings › Help › Why doesn't it sync or back up to my server?
-walk: small-phone: Settings › Help › Does it go online?
-walk: small-phone: Settings › Help › How do I switch to the converter or a tool?
-walk: small-phone: Settings › Help › How does the converter work?
-walk: small-phone: Settings › Help › How do the memory keys work?
-walk: small-phone: Settings › Help › How do percentages work?
-walk: small-phone: Settings › Help › Where are the scientific keys?
-walk: small-phone: Settings › Help › How do I copy an answer or paste a number?
-walk: small-phone: Settings › Help › How much history does it keep?
-walk: small-phone: Settings › Help › Can I change decimal places or number grouping?
-walk: small-phone: Settings › Help › Can it use a decimal comma?
-walk: small-phone: Settings › Help › How do backups work?
-walk: small-phone: Settings › Help › How do I add up my shifts for the week?
-walk: small-phone: Settings › Help › Is it really free? What's the catch?
-walk: small-phone: Settings › Help › Do I need a server or an account?
-walk: small-phone: Settings › Help › How do I keep my things safe?
-walk: small-phone: Settings › Help › How do I get updates?
-walk: small-phone: Settings › Help › More help on the web
 walk: small-phone: Settings › About
 walk: small-phone: Settings › About › App version, 0.22.0
 walk: small-phone: Settings › About › Core version, 0.33.0
@@ -123,5 +105,5 @@ walk: small-phone: Settings › About › What's new
 walk: small-phone: Settings › About › This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.
 walk: small-phone: Settings › About › Privacy
 walk: small-phone: Settings › Plenty Software
-85 screenshots, 0 problems: screens-out/report.md
+84 screenshots, 0 problems: screens-out/report.md
 ```

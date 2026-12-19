@@ -150,8 +150,8 @@ Made-up content: tools/screens_seed.sh (done).
   - Thousands marks, $1,234.00: opened a dialog
 - `067.png` small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `068.png` small-phone: Settings › Language and region › Format › Date format, Region default: 18/12/2026 (over the page)
-  - Date format, Region default: 18/12/2026: opened a dialog
+- `068.png` small-phone: Settings › Language and region › Format › Date format, Region default: 19/12/2026 (over the page)
+  - Date format, Region default: 19/12/2026: opened a dialog
 - `069.png` small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
 - `070.png` small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
@@ -173,36 +173,17 @@ Made-up content: tools/screens_seed.sh (done).
 - `078.png` small-phone: Settings › Privacy and security › What this app sent. Nothing this month
   - What this app sent. Nothing this month: opened What this app sent
 - `079.png` small-phone: Settings › Privacy and security › Share privately (switched)
-  - Share privately: switched on, then back
+  - Share privately: switched (no change shown), then back
 - `080.png` small-phone: Settings › Privacy and security › Plain file names (switched)
   - Plain file names: switched on, then back
 - `081.png` small-phone: Settings › Privacy and security › Lock exports and backups (switched)
   - Lock exports and backups: switched on, then back
-- `082.png` small-phone: Settings › Help
-  - Help: opened Help
-  - Why doesn't it sync or back up to my server?: did nothing on screen
-  - Does it go online?: did nothing on screen
-  - How do I switch to the converter or a tool?: did nothing on screen
-  - How does the converter work?: did nothing on screen
-  - How do the memory keys work?: did nothing on screen
-  - How do percentages work?: did nothing on screen
-  - Where are the scientific keys?: did nothing on screen
-  - How do I copy an answer or paste a number?: did nothing on screen
-  - How much history does it keep?: did nothing on screen
-  - Can I change decimal places or number grouping?: did nothing on screen
-  - Can it use a decimal comma?: did nothing on screen
-  - How do backups work?: did nothing on screen
-  - How do I add up my shifts for the week?: did nothing on screen
-  - Is it really free? What's the catch?: did nothing on screen
-  - Do I need a server or an account?: did nothing on screen
-  - How do I keep my things safe?: did nothing on screen
-  - How do I get updates?: did nothing on screen
-  - More help on the web: opened another app or Android's own screen
-- `083.png` small-phone: Settings › About
+  - Help: did nothing on screen
+- `082.png` small-phone: Settings › About
   - About: opened About
-- `084.png` small-phone: Settings › About › App version, 0.22.0 (over the page)
+- `083.png` small-phone: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `085.png` small-phone: Settings › About › Core version, 0.33.0 (over the page)
+- `084.png` small-phone: Settings › About › Core version, 0.33.0 (over the page)
   - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
