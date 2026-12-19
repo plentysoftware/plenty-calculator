@@ -30,12 +30,12 @@ Made-up content: tools/screens_seed.sh (done).
 - `009.png` sideways: Settings › Your data › Transfer between devices › Share (over the page)
   - Share: opened a dialog asking for a password: No password
   - No password: opened another app or Android's own screen
-  - Send to a device nearby: did nothing on screen
-  - From a file: opened another app or Android's own screen
-  - Save your history as a file: opened another app or Android's own screen
+- `010.png` sideways: Settings › Your data › Transfer between devices › Send to a device nearby (over the page)
+  - Send to a device nearby: opened a dialog
+  - From a file: did nothing on screen
+  - Save your history as a file: did nothing on screen
   - Bring in a history file: opened another app or Android's own screen
-- `010.png` sideways: Settings › Your data › What's stored (over the page)
-  - What's stored: opened a dialog
+  - What's stored: did nothing on screen
 - `011.png` sideways: Settings › Backups
   - Backups: opened Backups
   - Backup folder, Not chosen: opened another app or Android's own screen
@@ -85,17 +85,17 @@ Made-up content: tools/screens_seed.sh (done).
   - Round cash to 5c: switched (no change shown), then back
 - `033.png` sideways: Settings › Tools › Fuel prices in, Cents a litre (over the page)
   - Fuel prices in, Cents a litre: opened a dialog
-- `034.png` sideways: Settings › Tools › Electricity price, Not set (over the page)
-  - Electricity price, Not set: opened a dialog
-- `035.png` sideways: Settings › Tools › Paint covers, 16 m² a litre (over the page)
+  - Electricity price, Not set: did nothing on screen
+- `034.png` sideways: Settings › Tools › Paint covers, 16 m² a litre (over the page)
   - Paint covers, 16 m² a litre: opened a dialog
-- `036.png` sideways: Settings › Make it yours
+- `035.png` sideways: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `037.png` sideways: Settings › Make it yours › Theme, True black (over the page)
+- `036.png` sideways: Settings › Make it yours › Theme, True black (over the page)
   - Theme, True black: opened a dialog
-- `038.png` sideways: Settings › Make it yours › App colour (a list of 10)
+- `037.png` sideways: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-  - Accent: did nothing on screen
+- `038.png` sideways: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
 - `039.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
 - `040.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
@@ -129,7 +129,7 @@ Made-up content: tools/screens_seed.sh (done).
 - `054.png` sideways: Settings › Accessibility › No swiping (switched)
   - No swiping: switched on, then back
 - `055.png` sideways: Settings › Accessibility › Less motion (switched)
-  - Less motion: switched (no change shown), then back
+  - Less motion: switched on, then back
 - `056.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
   - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
 - `057.png` sideways: Settings › Accessibility › Messages stay longer (switched)
@@ -152,33 +152,16 @@ Made-up content: tools/screens_seed.sh (done).
   - Thousands marks, $1,234.00: opened a dialog
 - `065.png` sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
   - Energy, Region default: Kilojoules (kJ): opened a dialog
-- `066.png` sideways: Settings › Language and region › Format › Date format, Region default: 18/12/2026 (over the page)
-  - Date format, Region default: 18/12/2026: opened a dialog
-  - Time format, Region default: 12-hour: did nothing on screen
-- `067.png` sideways: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+- `066.png` sideways: Settings › Language and region › Format › Date format, Region default: 19/12/2026 (over the page)
+  - Date format, Region default: 19/12/2026: opened a dialog
+- `067.png` sideways: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+- `068.png` sideways: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
   - First day of the week, Region default: Monday: opened a dialog
-- `068.png` sideways: Settings › Format
+- `069.png` sideways: Settings › Format
   - Format: opened Format
-- `069.png` sideways: Settings › Privacy and security
-  - Privacy and security: opened Privacy and security
-- `070.png` sideways: Settings › Privacy and security › App lock, Off (a list of 12)
-  - App lock, Off: opened a list of 12 choices
-- `071.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
-  - Hide from screenshots: switched on, then back
-- `072.png` sideways: Settings › Privacy and security › Currency rates (Frankfurter) (switched)
-  - Currency rates (Frankfurter): switched (no change shown), then back
-- `073.png` sideways: Settings › Privacy and security › Offline mode (switched)
-  - Offline mode: switched on, then back
-  - Use a proxy or Tor, Off: did nothing on screen
-- `074.png` sideways: Settings › Privacy and security › What this app sent. Nothing this month
-  - What this app sent. Nothing this month: opened What this app sent
-- `075.png` sideways: Settings › Privacy and security › Share privately (switched)
-  - Share privately: switched on, then back
-- `076.png` sideways: Settings › Privacy and security › Plain file names (switched)
-  - Plain file names: switched on, then back
-- `077.png` sideways: Settings › Privacy and security › Lock exports and backups (switched)
-  - Lock exports and backups: switched on, then back
-- `078.png` sideways: Settings › Help
+  - Privacy and security: did nothing on screen
+- `070.png` sideways: Settings › Help
   - Help: opened Help
   - Why doesn't it sync or back up to my server?: did nothing on screen
   - Does it go online?: did nothing on screen
@@ -198,14 +181,14 @@ Made-up content: tools/screens_seed.sh (done).
   - How do I keep my things safe?: did nothing on screen
   - How do I get updates?: did nothing on screen
   - More help on the web: opened another app or Android's own screen
-- `079.png` sideways: Settings › About
+- `071.png` sideways: Settings › About
   - About: opened About
-- `080.png` sideways: Settings › About › App version, 0.22.0 (over the page)
+- `072.png` sideways: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `081.png` sideways: Settings › About › Core version, 0.33.0 (over the page)
+- `073.png` sideways: Settings › About › Core version, 0.33.0 (over the page)
   - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
   - This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.: did nothing on screen
-  - Privacy: did nothing on screen
+  - Privacy: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen

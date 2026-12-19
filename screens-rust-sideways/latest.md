@@ -1,9 +1,9 @@
 # screens-rust-sideways: success
 
-- commit: 9b3a099749f476108b719607af38564026b21fde
+- commit: 8d74c9d3a6494928f995276c06b56ddd9625e1e0
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/50373830744
-- time: 2026-12-18T20:33:29Z
+- run: https://github.com/plentysoftware/plenty-calculator/actions/runs/50418043080
+- time: 2026-12-19T01:22:53Z
 
 ## Errors
 ```
@@ -83,20 +83,11 @@ walk: sideways: Settings › Language and region › Format › Temperature, Reg
 walk: sideways: Settings › Language and region › Format › Currency, Region default: AUD
 walk: sideways: Settings › Language and region › Format › Thousands marks, $1,234.00
 walk: sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
-walk: sideways: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: sideways: Settings › Language and region › Format › Date format, Region default: 19/12/2026
 walk: sideways: Settings › Language and region › Format › Time format, Region default: 12-hour
 walk: sideways: Settings › Language and region › Format › First day of the week, Region default: Monday
 walk: sideways: Settings › Format
 walk: sideways: Settings › Privacy and security
-walk: sideways: Settings › Privacy and security › App lock, Off
-walk: sideways: Settings › Privacy and security › Hide from screenshots
-walk: sideways: Settings › Privacy and security › Currency rates (Frankfurter)
-walk: sideways: Settings › Privacy and security › Offline mode
-walk: sideways: Settings › Privacy and security › Use a proxy or Tor, Off
-walk: sideways: Settings › Privacy and security › What this app sent. Nothing this month
-walk: sideways: Settings › Privacy and security › Share privately
-walk: sideways: Settings › Privacy and security › Plain file names
-walk: sideways: Settings › Privacy and security › Lock exports and backups
 walk: sideways: Settings › Help
 walk: sideways: Settings › Help › Why doesn't it sync or back up to my server?
 walk: sideways: Settings › Help › Does it go online?
@@ -124,5 +115,5 @@ walk: sideways: Settings › About › What's new
 walk: sideways: Settings › About › This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.
 walk: sideways: Settings › About › Privacy
 walk: sideways: Settings › Plenty Software
-81 screenshots, 0 problems: screens-out/report.md
+73 screenshots, 0 problems: screens-out/report.md
 ```
