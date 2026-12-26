@@ -1,8 +1,10 @@
 name: Takeover
 # The takeover test (docs/REWRITE.md): 0.20.4, the last Kotlin release, works out a sum on an emulator, then the Rust
 # app, signed with the same key, is installed over it; first open must not show and the sum must be in History.
-# 0.20.4's release is gone, so it's built from its tag, signed with the real key (old-kotlin-app.yml).
-# Needs the signing secrets (as Release does); never touches a real phone.
+# 0.20.4's release is gone, so it's built from its tag (old-kotlin-app.yml). Both are signed here with a key made for
+# the test and gone with the runner: the same key for both is what the update needs, and the Plenty Apps key never
+# reaches a job that runs a build (Update test installs over the released APKs, so it uses the real key).
+# Never touches a real phone.
 on:
   push:
     branches: [rust]
@@ -10,7 +12,8 @@ on:
 jobs:
   old:
     uses: ./.github/workflows/old-kotlin-app.yml
-    secrets: inherit
+    with:
+      sign: false
   takeover:
     needs: old
     runs-on: ubuntu-latest
@@ -38,7 +41,7 @@ jobs:
       - name: 0.20.4, built from its tag
         uses: actions/download-artifact@v4
         with:
-          name: calculator-0.20.4
+          name: calculator-0.20.4-unsigned
           path: old
       - name: Rust for Android
         run: |
@@ -51,17 +54,27 @@ jobs:
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar" ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           cargo ndk --platform 26 -t x86_64 -o jniLibs build --release
       - uses: gradle/actions/setup-gradle@v4
-      - name: The Rust app, signed with the real key
-        env:
-          KEYSTORE_B64: ${{ secrets.PLENTY_KEYSTORE_B64 }}
-          SIGNING_STORE_FILE: ${{ runner.temp }}/plenty.jks
-          SIGNING_STORE_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.PLENTY_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
+      - name: The Rust app, unsigned
+        run: ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g -p android assembleRelease
+      - name: Both signed with one key made for the test (never the Plenty Apps key)
         run: |
-          echo "$KEYSTORE_B64" | base64 -d > "$SIGNING_STORE_FILE"
-          ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx4g -p android assembleRelease
-          rm -f "$SIGNING_STORE_FILE"
+          set -euo pipefail
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          ks="$RUNNER_TEMP/takeover.jks"
+          TAKEOVER_PASS=$(head -c 24 /dev/urandom | base64 | tr -d '/+=')
+          export TAKEOVER_PASS
+          keytool -genkeypair -keystore "$ks" -storetype PKCS12 -alias takeover -keyalg RSA -keysize 2048 \
+            -validity 1 -dname "CN=Plenty Calculator takeover test" -storepass:env TAKEOVER_PASS -keypass:env TAKEOVER_PASS
+          mkdir -p test
+          for pair in "old/plenty-calculator-0.20.4.apk:test/old.apk" "android/app/build/outputs/apk/release/app-x86_64-release-unsigned.apk:test/new.apk"; do
+            in="${pair%%:*}"; out="${pair#*:}"
+            "$bt/zipalign" -p -f 4 "$in" "$out.aligned"
+            "$bt/apksigner" sign --ks "$ks" --ks-pass env:TAKEOVER_PASS --key-pass env:TAKEOVER_PASS --ks-key-alias takeover \
+              --out "$out" "$out.aligned"
+            rm -f "$out.aligned" "$out.idsig"
+          done
+          rm -f "$ks"
+          ls -l test
       - name: The takeover on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -71,9 +84,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
-            adb install old/*.apk
+            adb install test/old.apk
             python3 tools/takeover_test.py old
-            adb install -r android/app/build/outputs/apk/release/app-x86_64-release.apk
+            adb install -r test/new.apk
             python3 tools/takeover_test.py new
       - uses: actions/upload-artifact@v4
         if: always()
